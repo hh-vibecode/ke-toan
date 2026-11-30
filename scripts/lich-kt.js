@@ -13,12 +13,12 @@ const LICH = [
   ['kt-kiot-hang-dem',     '20 16 * * *', 'kt-kiot', { day_du: ['hang'] }, 170000],                          // 23:20 VN — ~40 giây
   ['kt-kiot-doi-chieu',    '50 16 * * *', 'kt-kiot', { doi_chieu: { lich: 'thang' } }, 170000],              // 23:50 VN — tháng này + tháng trước
   ['kt-kiot-doi-chieu-2',  '37 18 * * *', 'kt-kiot', { doi_chieu: { chi_cu: true, cong_no: true } }, 170000], // 01:37 VN — tháng cũ xoay vòng + công nợ (22/11: dời khỏi 00:10–01:00, Kiot treo lệnh nặng khung đó)
-  ['kt-kiot-thu-hd-1',     '40 17 * * *', 'kt-kiot', { thu_hd: { lui: [0, 1] } }, 170000],                   // 00:40 VN
-  ['kt-kiot-thu-hd-2',     '52 17 * * *', 'kt-kiot', { thu_hd: { lui: [2, 3] } }, 170000],                   // 00:52
-  ['kt-kiot-thu-hd-3',     '57 17 * * *', 'kt-kiot', { thu_hd: { lui: [4, 5] } }, 170000],                   // 00:57
-  ['kt-kiot-thu-hd-4',     '7 18 * * *',  'kt-kiot', { thu_hd: { lui: [6, 7] } }, 170000],                   // 01:07
-  ['kt-kiot-thu-hd-5',     '12 18 * * *', 'kt-kiot', { thu_hd: { lui: [8, 9] } }, 170000],                   // 01:12
-  ['kt-kiot-thu-hd-6',     '22 18 * * *', 'kt-kiot', { thu_hd: { lui: [10, 11] } }, 170000],                 // 01:22
+  ['kt-kiot-thu-hd-1',     '52 18 * * *', 'kt-kiot', { thu_hd: { lui: [0, 1] } }, 170000],                   // 01:52 VN (30/11: dời khỏi 00:40–01:12 — 9 đêm lượt đầu khung đó gần như luôn lỗi, từ 01:33 100% OK)
+  ['kt-kiot-thu-hd-2',     '57 18 * * *', 'kt-kiot', { thu_hd: { lui: [2, 3] } }, 170000],                   // 01:57
+  ['kt-kiot-thu-hd-3',     '7 19 * * *',  'kt-kiot', { thu_hd: { lui: [4, 5] } }, 170000],                   // 02:07
+  ['kt-kiot-thu-hd-4',     '12 19 * * *', 'kt-kiot', { thu_hd: { lui: [6, 7] } }, 170000],                   // 02:12
+  ['kt-kiot-thu-hd-5',     '22 19 * * *', 'kt-kiot', { thu_hd: { lui: [8, 9] } }, 170000],                   // 02:22
+  ['kt-kiot-thu-hd-6',     '27 19 * * *', 'kt-kiot', { thu_hd: { lui: [10, 11] } }, 170000],                 // 02:27
   ['kt-kiot-thu-hd-ngay',  '10 1-15 * * *', 'kt-kiot', { thu_hd: { tu_dong: true } }, 170000],               // 08:10–22:10 VN, chỉ khi có phiếu thu mới
   ['kt-luu-luong',         '55 16 * * *', 'kt-luu-luong', {}, 60000],                                        // 23:55 VN
   ['kt-meinvoice',         '25 17 * * *', 'kt-meinvoice', {}, 170000],                                       // 00:25 VN

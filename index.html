@@ -1280,8 +1280,8 @@ body.co-xn{padding-top:34px}body.co-xn .sb{top:34px;height:calc(100vh - 34px)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.454';
-const APP_VERSION='26/11/2026 14:12';
+const APP_SO='1.455';
+const APP_VERSION='30/11/2026 11:08';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -9062,7 +9062,7 @@ const LOGIC2=[
  ['kiot','So khớp Kiot','23:50 mỗi đêm so lại tháng này + tháng trước: hoá đơn, trả hàng, sổ quỹ, phiếu nhập, đơn đặt — thiếu / lệch tự bù.','App thừa chỉ báo, không xoá.','15/10'],
  ['kiot','So khớp Kiot','Phiếu app có mà Kiot không còn trong tháng (mọi nhóm: HĐ, trả hàng, đơn đặt, phiếu nhập, sổ quỹ) → hỏi Kiot từng phiếu theo id (≤ 10 / nhóm / lần so): "không còn tồn tại" = Kiot đã xoá, còn trả về = đổi ngày / trạng thái. Chuông "Doanh thu Tx lệch Kiot" ghi mã + tình trạng; bấm → bảng phiếu lệch (tình trạng, ngày, chi nhánh, người bán, khách / NCC, tiền, phiếu liên quan, link Kiot).','Kiot API không cho biết AI xoá — xem web Kiot: Thiết lập → Lịch sử thao tác. Sổ quỹ không hỏi được từng phiếu (ghi chưa rõ). Phiếu app thừa không tự xoá khỏi app. Đơn đặt Kiot không còn mà CHƯA có tiền (không trả trên phiếu, không phiếu cọc TTDH) = báo giá → ghi riêng "bỏ qua", không tính lệch, không lên chuông (anh 09/11).','09/11'],
  ['kiot','So khớp Kiot','So công nợ toàn bộ khách / NCC mỗi đêm; lệch ghi đè theo Kiot.','','15/10'],
- ['kiot','Phiếu thu chia hoá đơn','Kiot không đổi ngày sửa hoá đơn khi khách trả sau → app kéo lại bảng chia phiếu thu vào hoá đơn: đêm 6 lượt × 2 tháng (00:40–01:22, 12 tháng gần nhất) + mỗi giờ 08:10–22:10 khi có phiếu thu mới. Sau mỗi lượt: "đã trả" hoá đơn ghi theo Kiot.','Tháng nào quá 26 tiếng chưa kéo lại → chuông. Dùng cho Đối soát "phiếu thu gắn thiếu", hoa hồng, công nợ.','21/11'],
+ ['kiot','Phiếu thu chia hoá đơn','Kiot không đổi ngày sửa hoá đơn khi khách trả sau → app kéo lại bảng chia phiếu thu vào hoá đơn: đêm 6 lượt × 2 tháng (01:52–02:27, 12 tháng gần nhất) + mỗi giờ 08:10–22:10 khi có phiếu thu mới. Sau mỗi lượt: "đã trả" hoá đơn ghi theo Kiot.','Tháng nào quá 26 tiếng chưa kéo lại → chuông. Dùng cho Đối soát "phiếu thu gắn thiếu", hoa hồng, công nợ.','21/11'],
  ['kiot','So khớp Kiot','Kéo đầy đủ hàng hoá 23:20 → so tồn kho trước khi ghi đè.','','14/10'],
  ['kiot','Cảnh báo','Chuông báo: kéo lỗi, quá 4 tiếng không kéo được, lịch so khớp không chạy, còn lệch không tự bù được.','Cùng vấn đề chỉ báo lại sau 12 tiếng.','14/10'],
 ];
@@ -9167,17 +9167,17 @@ const LICH_KT={'kt-kiot':['Kéo Kiot','15 phút / lần · phút 02, 17, 32, 47'
   'kt-ton-kho':['Chụp tồn cuối ngày','23:40','Lưu giá trị tồn từng cơ sở; ngày cuối tháng lưu từng mã (sau lượt kéo đủ hàng 23:20)','dem'],
   'kt-kiot-doi-chieu':['So khớp doanh thu Kiot (lượt 1)','23:50','Tháng này + tháng trước: hoá đơn, trả hàng, sổ quỹ, phiếu nhập, đơn đặt — so từng mã, tự bù','dem'],
   'kt-luu-luong':['Chụp lưu lượng Supabase','23:55','CSDL, kho tệp, đĩa, lượt gọi, máy chủ → Log lưu lượng','dem'],
-  'kt-kiot-doi-chieu-2':['So khớp Kiot (lượt 2)','00:10','1 tháng cũ xoay vòng + công nợ toàn bộ khách / NCC','dem'],
   'kt-pb-ds':['Phân bổ theo doanh số','00:15','Tính lại tỷ lệ phân bổ chi phí theo doanh số','dem'],
   'kt-meinvoice':['Kéo hoá đơn meInvoice','00:25','Hoá đơn công ty tổng tháng này + tháng trước','dem'],
   'kt-meinvoice-bot':['Kéo hoá đơn đầu vào (MISA)','00:35','HĐ mua vào tháng này + tháng trước, tự gắn phiếu chi + phiếu thu ↔ HĐ bán ra','dem'],
-  'kt-kiot-thu-hd-1':['Phiếu thu chia HĐ (lượt 1)','00:40','Tháng này + tháng trước','dem'],
-  'kt-kiot-thu-hd-2':['Phiếu thu chia HĐ (lượt 2)','00:52','Lùi 2–3 tháng','dem'],
-  'kt-kiot-thu-hd-3':['Phiếu thu chia HĐ (lượt 3)','00:57','Lùi 4–5 tháng','dem'],
-  'kt-kiot-thu-hd-4':['Phiếu thu chia HĐ (lượt 4)','01:07','Lùi 6–7 tháng','dem'],
   'kt-khach-nguon':['Nguồn khách online / offline','01:10','Làm mới nguồn khách theo đơn','dem'],
-  'kt-kiot-thu-hd-5':['Phiếu thu chia HĐ (lượt 5)','01:12','Lùi 8–9 tháng','dem'],
-  'kt-kiot-thu-hd-6':['Phiếu thu chia HĐ (lượt 6)','01:22','Lùi 10–11 tháng','dem'],
+  'kt-kiot-doi-chieu-2':['So khớp Kiot (lượt 2)','01:37','1 tháng cũ xoay vòng + công nợ toàn bộ khách / NCC','dem'],
+  'kt-kiot-thu-hd-1':['Phiếu thu chia HĐ (lượt 1)','01:52','Tháng này + tháng trước','dem'],
+  'kt-kiot-thu-hd-2':['Phiếu thu chia HĐ (lượt 2)','01:57','Lùi 2–3 tháng','dem'],
+  'kt-kiot-thu-hd-3':['Phiếu thu chia HĐ (lượt 3)','02:07','Lùi 4–5 tháng','dem'],
+  'kt-kiot-thu-hd-4':['Phiếu thu chia HĐ (lượt 4)','02:12','Lùi 6–7 tháng','dem'],
+  'kt-kiot-thu-hd-5':['Phiếu thu chia HĐ (lượt 5)','02:22','Lùi 8–9 tháng','dem'],
+  'kt-kiot-thu-hd-6':['Phiếu thu chia HĐ (lượt 6)','02:27','Lùi 10–11 tháng','dem'],
   'kt-kiem-he-thong':['Kiểm hệ thống Supabase','09:00 ngày 15 + cuối tháng','Dung lượng, khoá RLS, lịch lỗi → chuông Supreme','thang'],
   'dong_bo_sheet':['Đồng bộ sheet đề nghị (máy anh)','Theo lịch Windows','Sheet ĐNTT → phiếu chi','may'],
   'nap_file_dong_tien':['Kéo file dòng tiền (máy anh)','Theo lịch Windows','File dòng tiền Drive → Log so khớp','may']};
