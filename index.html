@@ -1280,8 +1280,8 @@ body.co-xn{padding-top:34px}body.co-xn .sb{top:34px;height:calc(100vh - 34px)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.455';
-const APP_VERSION='30/11/2026 11:08';
+const APP_SO='1.456';
+const APP_VERSION='30/11/2026 11:55';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -3863,7 +3863,7 @@ async function ttkMo(){const c=S.cache.ncc_ct;if(!c)return;const n=c.ncc,X=n.the
       <label>Cách ghi${tuChi?`<select class="m-in" id="ttk-cach"><option value="da_tt">Đã chi tiền — ghi ngay</option><option value="">Đề nghị chi — chờ duyệt</option></select>`:`<div style="padding:7px 0">${pill('Đề nghị chi — chờ duyệt','info')}</div>`}</label>
       <label>Người thụ hưởng<input class="m-in" id="ttk-ten" value="${esc(X.chu_tk||n.ten||'')}"></label>
       <label>Ngân hàng<input class="m-in" id="ttk-nh" value="${esc(X.ngan_hang||'')}"></label>
-      <label>Số tài khoản nhận${stk.length>1?`<select class="m-in" id="ttk-stk">${stk.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:`<input class="m-in" id="ttk-stk" value="${esc(stk[0]||'')}" placeholder="${stk.length?'':'Hồ sơ chưa có số tài khoản'}">`}</label>
+      <label>Số tài khoản nhận${stk.length>1?`<select class="m-in" id="ttk-stk">${stk.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:`<input class="m-in" id="ttk-stk" value="${esc(stk[0]||'')}" placeholder="${stk.length?'':'Hồ sơ chưa có — gõ số, app lưu vào hồ sơ'}">`}</label>
       <label>Bộ phận<select class="m-in" id="ttk-bp">${opts(bp,bp0,'— chọn —')}</select></label>
       <label style="grid-column:span 4">Nội dung<input class="m-in" id="ttk-nd" placeholder="Tự điền theo khoản đã chọn"></label></div>
     <div class="ttk-tong" id="ttk-tong"></div>
@@ -3896,6 +3896,9 @@ async function ttkLuu(){const c=S.cache.ncc_ct,n=c.ncc,{ch,vnd,tong,thieu,vuot}=
   if(!confirm(`${cach==='da_tt'?'Ghi ĐÃ CHI TIỀN':'Tạo ĐỀ NGHỊ CHI'} ${fmt(tong)} đ cho ${n.ten}?\n${ch.length} khoản · phiếu chi tự tạo trên Thu chi`))return;
   const b=$('#ttk-luu');b.disabled=true;let id;
   try{id=await rpc('kt_tt_lap',{p_dong:{ncc_id:n.id,phieu:ph,khoan:kh,nhap:nh}})}catch(e){b.disabled=false;return alert(e.message)}
+  // 30/11 kế toán (chị Trang): đề nghị cho đơn vị vận chuyển không hiện STK — hồ sơ chưa có số TK thì lưu số vừa gõ vào hồ sơ
+  if(!(n.stk||[]).length&&ph.thu_huong_stk&&n.nguon!=='kiot')try{await rpc('kt_luu_ncc',{p_dong:{id:n.id,ten:n.ten,loai:n.loai,mst:n.mst,sdt:n.sdt,email:n.email,lien_he:n.lien_he,dia_chi:n.dia_chi,ghi_chu:n.ghi_chu,
+    them:{...(n.them||{}),...(ph.thu_huong_nh?{ngan_hang:ph.thu_huong_nh}:{}),chu_tk:ph.thu_huong_ten},stk:[ph.thu_huong_stk]}})}catch(e){}
   toast((cach==='da_tt'?'Đã thanh toán · ':'Đã tạo đề nghị chi · ')+maPh('chi',id));dong2();S.cache.chi=null;S.cache.hs_d=null;S.cache.ncc_gd=null;
   try{await poDS(true);await nccMo(n.id,n.nguon==='kiot'?'gd':'kn')}catch(e){alert(e.message)}
   if(/^ncc_|^vc_lg$|^po$|^tt_nn$/.test(S.page))render()}
@@ -4036,7 +4039,7 @@ function nccVe(){const c=S.cache.ncc_ct;if(!c)return;const n=c.ncc,f=S.f,g=nccGh
   // 16/11 kế toán: NCC nội địa — nhóm "Thông tin chung" (nhóm NCC, công ty / HKD, MST, địa chỉ ĐKKD, ngân hàng + số TK); Liên hệ không còn địa chỉ; Thanh toán chỉ điều kiện TT
   const chung=ngoai?'':nhom('Thông tin chung',[o('Nhóm NCC',X.nhom),o('Tên công ty / HKD',X.ten_cong_ty),o('Mã số thuế',n.mst),o('Địa chỉ ĐKKD',n.dia_chi),o('Ngân hàng',X.ngan_hang),o('Số tài khoản',(n.stk||[]).join(', '))]);
   const lienHe=nhom('Liên hệ',[o('Điện thoại',n.sdt),o('Email',n.email),ngoai?o('Địa chỉ',n.dia_chi):'',o('Người liên hệ',[n.lien_he,X.chuc_vu].filter(Boolean).join(' · '))]);
-  const thanhToan=!ngoai?nhom('Thanh toán',[o('Điều kiện thanh toán',X.dieu_kien_tt)]):nhom('Thanh toán',[o('Số tài khoản nhận tiền',(n.stk||[]).join(', ')),o('Mã số thuế',n.mst),o('Điều kiện thanh toán',X.dieu_kien_tt),o('Tiền tệ',X.tien_te&&X.tien_te!=='VND'?X.tien_te+(+X.ty_gia?' · tỷ giá '+fmt(X.ty_gia):''):'')]);
+  const thanhToan=!ngoai?nhom('Thanh toán',[o('Điều kiện thanh toán',X.dieu_kien_tt)]):nhom('Thanh toán',[o('Chủ tài khoản',X.chu_tk),o('Ngân hàng',X.ngan_hang),o('Số tài khoản nhận tiền',(n.stk||[]).join(', ')),o('Mã số thuế',n.mst),o('Điều kiện thanh toán',X.dieu_kien_tt),o('Tiền tệ',X.tien_te&&X.tien_te!=='VND'?X.tien_te+(+X.ty_gia?' · tỷ giá '+fmt(X.ty_gia):''):'')]);
   const khac=!ngoai?'':nhom('Nhập khẩu',[o('Quốc gia',X.quoc_gia),o(/trung/i.test(X.quoc_gia||'')?'Tên tiếng Trung':'Tên nước ngoài',X.ten_goc),o('Tên giao dịch',X.ten_giao_dich&&X.ten_giao_dich!==n.ten?X.ten_giao_dich:''),o('Loại hình',X.loai_hinh),o('Ngành hàng',X.nganh_hang),o('Điều kiện giao hàng',X.dieu_kien_giao),
     o('Hồ sơ nhập khẩu',nNk?{h:`<div class="gd-pcs" style="max-width:none">${c.lo_nk.map(z=>`<span class="gd-pc lnk-c" title="${esc(z.ten)} · ${esc((LNK_TT[z.trang_thai]||[''])[0])}" onclick="closeModal();lnkMo(${z.id})">${esc(z.ma)}</span>`).join('')}</div>`}:'')]);
   const ghi=n.ghi_chu?nhom('Ghi chú',[`<div class="nv-gc">${esc(n.ghi_chu)}</div>`]):'';
@@ -5782,12 +5785,13 @@ function formNCC(id,loai){const n=id?(S.cache.ncc_ct||{}).ncc||{}:{loai:loai||'n
     ${o('mst','Mã số thuế',n.mst)}${o('dieu_kien_tt','Điều kiện thanh toán',X.dieu_kien_tt,'','T/T 30% – 70% trước khi giao hàng')}
     <label>Tiền tệ giao dịch<select name="tien_te">${['VND','USD','CNY','EUR'].map(t=>`<option ${(X.tien_te||'VND')===t?'selected':''}>${t}</option>`).join('')}</select></label>
     <label>Tỷ giá quy đổi (đ)${moneyIn('ty_gia',X.ty_gia||'')}</label>${o('dieu_kien_giao','Điều kiện giao hàng',X.dieu_kien_giao,'full','FOB Xiamen Port…')}
+    ${o('chu_tk','Chủ tài khoản',X.chu_tk,'','Tên in trên tài khoản ngân hàng')}${o('ngan_hang','Ngân hàng',X.ngan_hang,'','VD: Techcombank')}
     <label class="full">Số tài khoản nhận tiền<textarea name="stk" rows="2" placeholder="Mỗi số 1 dòng — phiếu chi chuyển vào số này tự vào NCC">${esc((n.stk||[]).join('\n'))}</textarea></label>
     ${SEC('4. Ghi chú')}
     <label class="full">Ghi chú<input name="ghi_chu" value="${esc(n.ghi_chu||'')}"></label></div>${acts}`)}
 // 16/11: chỉ ghi các ô CÓ trên form — ô form kia không có (vd tên giao dịch khi sửa NCC nội địa) giữ nguyên giá trị cũ trong them
 async function luuNCC(id){const f=$('#f'),e=k=>f.querySelector(`[name=${k}]`),v=k=>{const x=e(k);return x?x.value:''},X=id?{...((S.cache.ncc_ct||{}).ncc||{}).them}:{};
-  const them={...X};['nhom','ten_cong_ty','ngan_hang','ten_giao_dich','ten_goc','viet_tat','quoc_gia','loai_hinh','nganh_hang','chuc_vu','dieu_kien_tt','tien_te','dieu_kien_giao'].forEach(k=>{if(!e(k))return;const x=v(k).trim();if(x&&x!=='__moi')them[k]=x;else delete them[k]});
+  const them={...X};['nhom','ten_cong_ty','ngan_hang','chu_tk','ten_giao_dich','ten_goc','viet_tat','quoc_gia','loai_hinh','nganh_hang','chuc_vu','dieu_kien_tt','tien_te','dieu_kien_giao'].forEach(k=>{if(!e(k))return;const x=v(k).trim();if(x&&x!=='__moi')them[k]=x;else delete them[k]});
   if(e('ty_gia')){if(v('ty_gia'))them.ty_gia=so(v('ty_gia'));else delete them.ty_gia}
   const o={id,ten:v('ten'),loai:v('loai'),mst:v('mst'),sdt:v('sdt'),email:v('email'),lien_he:v('lien_he'),dia_chi:v('dia_chi'),ghi_chu:v('ghi_chu'),them,stk:v('stk').split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean)};
   let nid;try{nid=await rpc('kt_luu_ncc',{p_dong:o})}catch(e){return alert(e.message)}toast('Đã lưu nhà cung cấp');S.cache.ncc_chon=null;S.cache.hs_d=null;
