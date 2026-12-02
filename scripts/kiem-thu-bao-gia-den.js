@@ -44,14 +44,14 @@ const TEN = 'THỬ HỆ THỐNG Báo giá đèn', NCC = 'THỬ HỆ THỐNG NCC 
     await chup('bgd-1-bang');
 
     // 2. Sửa tại ô: bấm đúp ô Chưa lắp của Đèn A → gõ 850 → Enter
-    await ev(`(()=>{const tr=[...document.querySelectorAll('#modal .bg-x tr')].find(t=>t.textContent.includes('Đèn THỬ A'));tr.children[12].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))})()`); await ngu(300);
+    await ev(`(()=>{const tr=[...document.querySelectorAll('#modal .bg-x tr')].find(t=>t.textContent.includes('Đèn THỬ A'));tr.children[12].click()})()`); await ngu(300);
     await ev(`(()=>{const i=document.querySelector('#modal .bg-o input');i.value='850';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()`); await ngu(3000);
     const a = (await sql(`select gia, gia_chua_lap, lich_su from kt_bao_gia where ncc_id = ${nid} and ten = 'Đèn THỬ A 5 bông'`))[0];
-    kq(+a.gia === 1000 && +a.gia_chua_lap === 850, 'Bấm đúp ô Chưa lắp → lưu 850, giữ giá đã lắp 1000', JSON.stringify(a));
+    kq(+a.gia === 1000 && +a.gia_chua_lap === 850, 'Bấm 1 lần ô Chưa lắp → lưu 850, giữ giá đã lắp 1000', JSON.stringify(a));
     const oA = await ev(`(()=>{const tr=[...document.querySelectorAll('#modal .bg-x tr')].find(t=>t.textContent.includes('Đèn THỬ A'));return tr.children[11].textContent.trim()+'|'+tr.children[12].textContent.trim()})()`);
     kq(oA === '1.000|850', 'Vẽ lại: ô Đã lắp 1.000 (không hiện "trước" sai), ô Chưa lắp 850', oA);
     // sửa giá đã lắp → lịch sử + "trước"
-    await ev(`(()=>{const tr=[...document.querySelectorAll('#modal .bg-x tr')].find(t=>t.textContent.includes('Đèn THỬ A'));tr.children[11].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))})()`); await ngu(300);
+    await ev(`(()=>{const tr=[...document.querySelectorAll('#modal .bg-x tr')].find(t=>t.textContent.includes('Đèn THỬ A'));tr.children[11].click()})()`); await ngu(300);
     await ev(`(()=>{const i=document.querySelector('#modal .bg-o input[name=gia]');i.value='1200';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()`); await ngu(3000);
     const a2 = (await sql(`select gia, gia_chua_lap from kt_bao_gia where ncc_id = ${nid} and ten = 'Đèn THỬ A 5 bông'`))[0];
     const oA2 = await ev(`(()=>{const tr=[...document.querySelectorAll('#modal .bg-x tr')].find(t=>t.textContent.includes('Đèn THỬ A'));return tr.children[11].textContent.trim()+'|'+tr.children[12].textContent.trim()})()`);

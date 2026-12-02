@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.466';
-const APP_VERSION='02/12/2026 16:13';
+const APP_SO='1.467';
+const APP_VERSION='02/12/2026 16:23';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -4789,11 +4789,12 @@ async function bgNcc(nid){const BG=await bgDS(),nc=await nccDS(),n=nc.ncc.find(x
   const giaO=(x,k)=>`<b>${teTD?(x[k]!=null?(teTD==='VND'?fmt(x[k]):fmtTe(x[k])):'<span class="muted">—</span>'):bgGia(x,k)}</b>${bgTruoc(x,k)}`;
   // 02/12/2026 anh: "k mở ra popup nữa, sửa thì cho sửa thẳng vào hàng" + "click 2 cái ra trỏ để text, trỏ ra chỗ khác click hoặc enter là tự lưu, giống excel"
   // → bấm đúp 1 ô = ô gõ tại chỗ; Enter / bấm ra ngoài = lưu ngay (kt_bg_luu cả dòng), Esc = huỷ. Ô ảnh bấm đúp = chọn ảnh mới. — Monsieur Claude
-  const eo=(k,inner,cls)=>`<td class="${cls}"${g?` ondblclick="bgSuaO(this,${x_id},'${k}')" title="Bấm đúp để sửa"`:''}>${inner}</td>`;let x_id=0;
+  // 02/12/2026 anh: "cho click 1 lần, không cần click đúp" → bấm 1 lần vào ô = sửa; ô ảnh: bấm vào ảnh = xem ảnh, bấm chỗ trống trong ô = đổi ảnh. — Monsieur Claude
+  const eo=(k,inner,cls)=>`<td class="${cls}"${g?` onclick="bgSuaO(this,${x_id},'${k}')" style="cursor:text" title="Bấm để sửa"`:''}>${inner}</td>`;let x_id=0;
   const nhomL=nh!=null?[nh]:nhoms,o=(k,v)=>eo(k,esc(v||''),'ten'),dong=x=>(x_id=x.id,`<tr>
       <td class="c">${g?`<input type="checkbox" ${sel.has(x.id)?'checked':''} onchange="bgChon(${x.id},this.checked)">`:''}</td><td class="c muted">${++stt}</td>
       ${eo('ma_tht',esc(x.ma_tht||''),'nw')}${eo('ma_ncc',esc(x.ma_ncc||''),'nw')}
-      <td class="c"${g?` ondblclick="bgAnhO(${x.id})" title="Bấm đúp để đổi ảnh"`:''}>${x.anh_ct?(A[x.anh_ct]?`<img src="${esc(A[x.anh_ct])}" class="po-anh" onclick="window.open('${esc(A[x.anh_ct])}')">`:'<span class="badge">Ảnh</span>'):/^https?:\/\//i.test(x.anh||'')?`<img src="${esc(x.anh)}" class="po-anh" onclick="window.open(this.src)">`:''}</td>
+      <td class="c"${g?` onclick="bgAnhO(${x.id})" style="cursor:pointer" title="Bấm để đổi ảnh"`:''}>${x.anh_ct?(A[x.anh_ct]?`<img src="${esc(A[x.anh_ct])}" class="po-anh" onclick="event.stopPropagation();window.open('${esc(A[x.anh_ct])}')">`:'<span class="badge">Ảnh</span>'):/^https?:\/\//i.test(x.anh||'')?`<img src="${esc(x.anh)}" class="po-anh" onclick="event.stopPropagation();window.open(this.src)">`:''}</td>
       ${eo('ten',`<b>${esc(x.ten)}</b>${x.la_mau?' <span class="badge">Mẫu</span>':''}`,'ten')}${o('mau',x.mau)}${o('kt',x.kt)}${o('chat_lieu',x.chat_lieu)}${o('quy_cach',x.quy_cach)}${eo('dvt',esc(x.dvt||''),'c')}
       ${eo('gia',giaO(x,'gia'),'num nw')}${CL?eo('gia_chua_lap',bgDen(x)||x.gia_chua_lap!=null?giaO(x,'gia_chua_lap'):'','num nw'):''}
       ${eo('ngay',`${fmtD(x.ngay)}${bgCu(x)?'<div class="dx-gy">cần hỏi lại</div>':''}`,'nw c '+(bgCu(x)?'warn-t':''))}
@@ -4804,7 +4805,7 @@ async function bgNcc(nid){const BG=await bgDS(),nc=await nccDS(),n=nc.ncc.find(x
       <input class="m-in" type="search" style="width:220px" placeholder="Tìm trong NCC này..." value="${esc(q)}" onchange="S.f.bg_nq=this.value;bgNcc(${nid})"></div>
     <div class="bg-bar">${g?`<button class="m-btn sm" onclick="bgForm(null,${nid})">+ Thêm sản phẩm</button><button class="m-btn sm out" onclick="this.nextElementSibling.click()">⬆ Tải file báo giá lên</button><input type="file" hidden accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" onchange="bgNhap(this.files[0],${nid});this.value=''">
       <button class="m-btn sm out" onclick="bgExcel(null)">⬇ File mẫu</button>`:''}${ds.length?`<button class="m-btn sm out" onclick="bgExcel(${nid})">⬇ Tải báo giá xuống</button>`:''}
-      <span style="margin-left:auto"></span>${g?(sel.size?`<button class="m-btn sm pri" onclick="bgTaoPO(${nid})">Tạo PO từ ${sel.size} sản phẩm đã chọn</button>`:'<span class="muted" style="font-size:12px">Bấm đúp ô để sửa · tick sản phẩm để tạo PO</span>'):''}</div>
+      <span style="margin-left:auto"></span>${g?(sel.size?`<button class="m-btn sm pri" onclick="bgTaoPO(${nid})">Tạo PO từ ${sel.size} sản phẩm đã chọn</button>`:'<span class="muted" style="font-size:12px">Bấm vào ô để sửa · tick sản phẩm để tạo PO</span>'):''}</div>
     <div class="scroll"><table class="m-t sk-t bg-t bg-x"><colgroup><col style="width:34px"><col style="width:44px"><col style="width:90px"><col style="width:96px"><col style="width:70px"><col><col style="width:76px"><col style="width:92px"><col style="width:84px"><col style="width:104px"><col style="width:54px"><col style="width:96px">${CL?'<col style="width:104px">':''}<col style="width:90px"><col style="width:130px"><col style="width:54px"></colgroup>
       <tr class="sk-nh"><th rowspan="2"></th><th rowspan="2">STT</th><th colspan="9" class="sk-a">Hàng hoá</th><th colspan="${CL?3:2}" class="sk-c">Giá báo${teTD?' ('+esc(teTD)+')':''}</th><th rowspan="2">Ghi chú</th><th rowspan="2"></th></tr>
       <tr class="sk-cot">${['Mã THT','Mã NCC','Hình ảnh','Tên hàng','Màu','Kích thước','Chất liệu','Quy cách','ĐVT'].map(t=>`<th class="sk-a2">${t}</th>`).join('')}${CL?'<th class="sk-c2">Đã lắp đặt</th><th class="sk-c2">Chưa lắp đặt</th>':'<th class="sk-c2">Đơn giá</th>'}<th class="sk-c2">Ngày báo</th></tr>
