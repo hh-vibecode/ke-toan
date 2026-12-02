@@ -1260,6 +1260,18 @@ body.co-xn{padding-top:34px}body.co-xn .sb{top:34px;height:calc(100vh - 34px)}
 #page.gon table.m-t tr.tong td{position:sticky;bottom:0;z-index:2;background:var(--bg2);border-top:1px solid var(--border)}
 #page.gon table.m-t td .m-btn.sm{height:28px}
 #page.gon .pill,#page.gon .m-pill{white-space:nowrap}
+/* 02/12/2026 anh: "dữ liệu đủ nhiều để kéo xuống thì lock hàng tiêu đề lại" — mọi bảng m-t (trang + cửa sổ): bảng vừa ngang → tiêu đề dính theo trang / cửa sổ;
+   bảng rộng phải cuộn ngang → khung bảng tự cuộn dọc (cao tối đa 1 màn) để tiêu đề vẫn dính. Tầng tiêu đề thứ 2 dính ngay dưới tầng 1 (khoaTD tính top). — Monsieur Claude */
+#page{--td0:var(--gon-top,64px)}.modal{--td0:0px}
+.scroll:has(>table){max-height:calc(100vh - 140px);overflow:auto;--td0:0px}.modal .scroll:has(>table){max-height:calc(90vh - 150px)}
+.scroll.vua:has(>table){max-height:none;overflow:visible}#page .scroll.vua{--td0:var(--gon-top,64px)}.modal .scroll.vua{--td0:inherit}
+tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}tr.td-dinh>th.td-nen{background:var(--surface)}
+.sk-t tr.td-dinh>th{box-shadow:inset -1px 0 0 var(--text),inset 0 -1px 0 var(--text)}.sk-t tr.td-dinh.sk-cot>th,.sk-t tr.td-dinh>th[rowspan]{box-shadow:inset -1px 0 0 var(--text),inset 0 -2px 0 var(--text)}
+.bg-o{display:flex;flex-direction:column;gap:4px}.bg-o .m-in{width:100%;min-width:0;max-width:none;height:30px;padding:0 8px;font-size:12.5px;box-sizing:border-box}
+.sk-t tr.td-dinh th.sk-a{background:linear-gradient(rgba(46,160,67,.24),rgba(46,160,67,.24)) var(--surface)!important}.sk-t tr.td-dinh th.sk-a2{background:linear-gradient(rgba(46,160,67,.09),rgba(46,160,67,.09)) var(--surface)!important}
+.sk-t tr.td-dinh th.sk-b{background:linear-gradient(rgba(230,126,34,.26),rgba(230,126,34,.26)) var(--surface)!important}.sk-t tr.td-dinh th.sk-b2{background:linear-gradient(rgba(230,126,34,.09),rgba(230,126,34,.09)) var(--surface)!important}
+.sk-t tr.td-dinh th.sk-c{background:linear-gradient(rgba(52,120,246,.22),rgba(52,120,246,.22)) var(--surface)!important}.sk-t tr.td-dinh th.sk-c2{background:linear-gradient(rgba(52,120,246,.08),rgba(52,120,246,.08)) var(--surface)!important}
+@media print{.scroll,.scroll:has(>table){max-height:none!important;overflow:visible!important}tr.td-dinh>th{position:static}}
 .ncc-ma{color:var(--text2);font-variant-numeric:tabular-nums}
 .kd-the{margin-left:4px}.kd-the .m-pill{font-size:10.5px;padding:2px 7px}
 /* menu trái: mục con 1 dòng, nghiệp vụ đang mở giữ trên đầu khi cuộn */
@@ -1280,8 +1292,8 @@ body.co-xn{padding-top:34px}body.co-xn .sb{top:34px;height:calc(100vh - 34px)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.457';
-const APP_VERSION='02/12/2026 12:03';
+const APP_SO='1.458';
+const APP_VERSION='02/12/2026 14:10';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -2091,7 +2103,16 @@ function gonHoa(el){
 function gonGan(el){const on=(PAGES[S.page]||{}).nv==='cong_no';el.classList.toggle('gon',on);if(!on)return;gonHoa(el);
   if(!el._gonRo&&window.ResizeObserver){let w=0;el._gonRo=new ResizeObserver(()=>{if(el.clientWidth===w||!el.classList.contains("gon"))return;w=el.clientWidth;requestAnimationFrame(()=>gonHoa(el))});el._gonRo.observe(el)}
   if(!el._gonObs){let h=0;el._gonObs=new MutationObserver(()=>{if(h||!el.classList.contains('gon'))return;h=requestAnimationFrame(()=>{h=0;gonHoa(el)})});el._gonObs.observe(el,{childList:true,subtree:true})}}
-window.addEventListener('resize',()=>{clearTimeout(window._gonRs);window._gonRs=setTimeout(()=>{const el=$('#page');if(el&&el.classList.contains('gon'))gonHoa(el)},200)});
+window.addEventListener('resize',()=>{clearTimeout(window._gonRs);window._gonRs=setTimeout(()=>{const el=$('#page');if(el&&el.classList.contains('gon'))gonHoa(el);khoaTD()},200)});
+// 02/12/2026 anh: "lock cái hàng tiêu đề lại, kéo xong k thấy tiêu đề khó chịu lắm" — mọi bảng m-t: các hàng tiêu đề đầu bảng (toàn ô th) dính đỉnh khi cuộn;
+// tầng 2 dính ngay dưới tầng 1; khung .scroll bảng vừa ngang = không tự cuộn (dính theo trang / cửa sổ), bảng rộng = tự cuộn dọc (CSS td-dinh / vua). — Monsieur Claude
+function khoaTD(){document.querySelectorAll('.modal>div').forEach(d=>{const v=-parseFloat(getComputedStyle(d).paddingTop||0)+'px';if(d.parentElement.style.getPropertyValue('--td0')!==v)d.parentElement.style.setProperty('--td0',v)});const hd=document.querySelector('.hd');document.documentElement.style.setProperty('--gon-top',((hd?hd.offsetHeight:64)+(document.body.classList.contains('co-xn')?34:0))+'px');
+  document.querySelectorAll('#page table,.modal table').forEach(t=>{const s=t.parentElement;if(s.closest('table'))return;
+    if(s&&s.classList.contains('scroll')){const vua=t.scrollWidth<=s.clientWidth+1;if(s.classList.contains('vua')!==vua)s.classList.toggle('vua',vua)}
+    const R=t.rows;if(!R.length)return;const y0=R[0].offsetTop;
+    for(const r of R){if(!r.cells.length||r.classList.contains('tong')||[...r.cells].some(c=>c.tagName!=='TH'))break;
+      if(!r.classList.contains('td-dinh'))r.classList.add('td-dinh');const v=`calc(var(--td0, 0px) + ${Math.max(0,r.offsetTop-y0-1)}px)`;for(const c of r.cells){if(c.style.top!==v)c.style.top=v;if(!c.dataset.tdn){c.dataset.tdn=1;const b=getComputedStyle(c).backgroundColor;if(b==="transparent"||/rgba\(.*,\s*0\)$/.test(b))c.classList.add("td-nen")}}}})}
+{let h=0;new MutationObserver(()=>{if(h)return;h=requestAnimationFrame(()=>{h=0;khoaTD()})}).observe(document.body,{childList:true,subtree:true})}
 function doiGiaoDien(){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
   r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('kt_theme',r.dataset.theme)}catch(e){}}
 function head(title,right=''){return `<div class="top"><div class="title">${title}</div><div class="right">${right}</div></div>`}
@@ -2106,13 +2127,13 @@ let _mDown=false;document.addEventListener('mouseup',()=>{_mDown=false},true);
 document.addEventListener('mousedown',e=>{_mDown=true;const m=$('#modal');if(m&&m.contains(e.target)){const el=e.target.closest(M_FOC),b=el?null:e.target.closest('[onclick]'),k=b&&b.getAttribute('onclick');
   _mNav={k:'bam',i:el?[...m.querySelectorAll(M_FOC)].indexOf(el):-1,t:Date.now(),nut:k?{k,t:b.textContent.trim(),i:[...m.querySelectorAll('[onclick]')].filter(x=>x.getAttribute('onclick')===k).indexOf(b)}:null}}},true);
 function modal(html,drawer){const o=$('#modal'),h2=e=>((e&&e.querySelector('h2'))||{}).textContent;
-  const cu=o&&o.firstElementChild?{h:h2(o),top:o.firstElementChild.scrollTop,sl:[...o.querySelectorAll('.scroll')].map(e=>e.scrollLeft),
+  const cu=o&&o.firstElementChild?{h:h2(o),top:o.firstElementChild.scrollTop,sl:[...o.querySelectorAll('.scroll')].map(e=>[e.scrollLeft,e.scrollTop]),
     fi:[...o.querySelectorAll(M_FOC)].indexOf(document.activeElement),nav:_mNav&&Date.now()-_mNav.t<600?_mNav:null}:null;
   closeModal(1);const m=document.createElement('div');m.className='modal'+(drawer?' drawer':'');m.id='modal';
   m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m);setTimeout(ganCT,0);
   if(cu&&cu.h!=null&&cu.h===h2(m)&&_mDown&&cu.nav&&cu.nav.k==='bam'&&cu.nav.nut){const z=cu.nav.nut;
     document.addEventListener('mouseup',function f(){document.removeEventListener('mouseup',f,true);setTimeout(()=>{if(!m.isConnected)return;const n=[...m.querySelectorAll('[onclick]')].filter(x=>x.getAttribute('onclick')===z.k)[z.i];if(n&&!n.disabled&&n.textContent.trim()===z.t)n.click()},0)},true)}
-  if(cu&&cu.h!=null&&cu.h===h2(m)){m.firstElementChild.scrollTop=cu.top;m.querySelectorAll('.scroll').forEach((e,i)=>{if(cu.sl[i])e.scrollLeft=cu.sl[i]});
+  if(cu&&cu.h!=null&&cu.h===h2(m)){m.firstElementChild.scrollTop=cu.top;m.querySelectorAll('.scroll').forEach((e,i)=>{const v=cu.sl[i];if(v){e.scrollLeft=v[0];e.scrollTop=v[1]}});
     const F=[...m.querySelectorAll(M_FOC)],n=cu.nav,i=n&&n.k==='bam'?n.i:n&&n.k==='tab'&&cu.fi>=0?cu.fi+(n.lui?-1:1):-1;
     if(i>=0&&F[i])setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!m.contains(a)){F[i].focus({preventScroll:true});if(F[i].select&&F[i].tagName==='INPUT')try{F[i].select()}catch(e){}}},0)}
   return m}
@@ -4754,21 +4775,24 @@ async function bgNcc(nid){const BG=await bgDS(),nc=await nccDS(),n=nc.ncc.find(x
   const ds=BG.filter(x=>(+x.ncc_id||0)===+nid),nhoms=[...new Set(ds.map(x=>x.nhom||''))].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b,'vi')),nh=f.bg_nh,q=f.bg_nq||'',sel=new Set(f.bg_sel||[]);
   const l=ds.filter(x=>(nh==null||(x.nhom||'')===nh)&&(!q||khopTim(q,[x.ma_ncc,x.ma_tht,x.ten,x.mau,x.kt,x.chat_lieu,x.quy_cach,x.ghi_chu]))),A=S.cache.bg_anh=S.cache.bg_anh||{};
   const te=[...new Set(ds.map(x=>x.tien_te).filter(Boolean))],teTD=te.length===1?te[0]:'';let stt=0;
-  const nhomL=nh!=null?[nh]:nhoms,o=v=>`<td class="ten">${esc(v||'')}</td>`,dong=x=>`<tr${g?` class="click" onclick="if(!event.target.closest('input,.m-link,img'))bgForm(${x.id})"`:''}>
+  // 02/12/2026 anh: "k mở ra popup nữa, sửa thì cho sửa thẳng vào hàng" + "click 2 cái ra trỏ để text, trỏ ra chỗ khác click hoặc enter là tự lưu, giống excel"
+  // → bấm đúp 1 ô = ô gõ tại chỗ; Enter / bấm ra ngoài = lưu ngay (kt_bg_luu cả dòng), Esc = huỷ. Ô ảnh bấm đúp = chọn ảnh mới. — Monsieur Claude
+  const eo=(k,inner,cls)=>`<td class="${cls}"${g?` ondblclick="bgSuaO(this,${x_id},'${k}')" title="Bấm đúp để sửa"`:''}>${inner}</td>`;let x_id=0;
+  const nhomL=nh!=null?[nh]:nhoms,o=(k,v)=>eo(k,esc(v||''),'ten'),dong=x=>(x_id=x.id,`<tr>
       <td class="c">${g?`<input type="checkbox" ${sel.has(x.id)?'checked':''} onchange="bgChon(${x.id},this.checked)">`:''}</td><td class="c muted">${++stt}</td>
-      <td class="nw">${esc(x.ma_tht||'')}</td><td class="nw">${esc(x.ma_ncc||'')}</td>
-      <td class="c">${x.anh_ct?(A[x.anh_ct]?`<img src="${esc(A[x.anh_ct])}" class="po-anh" onclick="window.open('${esc(A[x.anh_ct])}')">`:'<span class="badge">Ảnh</span>'):/^https?:\/\//i.test(x.anh||'')?`<img src="${esc(x.anh)}" class="po-anh" onclick="window.open(this.src)">`:''}</td>
-      <td class="ten"><b>${esc(x.ten)}</b>${x.la_mau?' <span class="badge">Mẫu</span>':''}</td>${o(x.mau)}${o(x.kt)}${o(x.chat_lieu)}${o(x.quy_cach)}<td class="c">${esc(x.dvt||'')}</td>
-      <td class="num nw"><b>${teTD?(x.gia!=null?(teTD==='VND'?fmt(x.gia):fmtTe(x.gia)):'—'):bgGia(x)}</b>${(x.lich_su||[]).length?`<div class="dx-gy" title="${esc(x.lich_su.map(h=>fmtD(h.ngay)+': '+h.gia+' '+h.tien_te).join(' · '))}">trước: ${esc(String(x.lich_su[x.lich_su.length-1].gia))}</div>`:''}</td>
-      <td class="nw c ${bgCu(x)?'warn-t':''}">${fmtD(x.ngay)}${bgCu(x)?'<div class="dx-gy">cần hỏi lại</div>':''}</td>
-      <td class="ten"><div class="kd-2d dx-gy" title="${esc(x.ghi_chu||'')}">${esc(x.ghi_chu||'')}</div></td>
-      <td class="c nw">${g?`<span class="m-link" title="Sửa" onclick="bgForm(${x.id})">✏</span>&nbsp; <span class="m-link" title="Xoá" style="color:var(--bad)" onclick="bgXoa(${x.id})">✕</span>`:''}</td></tr>`;
+      ${eo('ma_tht',esc(x.ma_tht||''),'nw')}${eo('ma_ncc',esc(x.ma_ncc||''),'nw')}
+      <td class="c"${g?` ondblclick="bgAnhO(${x.id})" title="Bấm đúp để đổi ảnh"`:''}>${x.anh_ct?(A[x.anh_ct]?`<img src="${esc(A[x.anh_ct])}" class="po-anh" onclick="window.open('${esc(A[x.anh_ct])}')">`:'<span class="badge">Ảnh</span>'):/^https?:\/\//i.test(x.anh||'')?`<img src="${esc(x.anh)}" class="po-anh" onclick="window.open(this.src)">`:''}</td>
+      ${eo('ten',`<b>${esc(x.ten)}</b>${x.la_mau?' <span class="badge">Mẫu</span>':''}`,'ten')}${o('mau',x.mau)}${o('kt',x.kt)}${o('chat_lieu',x.chat_lieu)}${o('quy_cach',x.quy_cach)}${eo('dvt',esc(x.dvt||''),'c')}
+      ${eo('gia',`<b>${teTD?(x.gia!=null?(teTD==='VND'?fmt(x.gia):fmtTe(x.gia)):'—'):bgGia(x)}</b>${(x.lich_su||[]).length?`<div class="dx-gy" title="${esc(x.lich_su.map(h=>fmtD(h.ngay)+': '+h.gia+' '+h.tien_te).join(' · '))}">trước: ${esc(String(x.lich_su[x.lich_su.length-1].gia))}</div>`:''}`,'num nw')}
+      ${eo('ngay',`${fmtD(x.ngay)}${bgCu(x)?'<div class="dx-gy">cần hỏi lại</div>':''}`,'nw c '+(bgCu(x)?'warn-t':''))}
+      ${eo('ghi_chu',`<div class="kd-2d dx-gy" title="${esc(x.ghi_chu||'')}">${esc(x.ghi_chu||'')}</div>`,'ten')}
+      <td class="c nw">${g?`<span class="m-link" title="Xoá" style="color:var(--bad)" onclick="bgXoa(${x.id})">✕</span>`:''}</td></tr>`);
   const m=modal(`<h2>Báo giá · ${esc(n.ten)} <span class="badge">${fmt(ds.length)} sản phẩm</span></h2>
     <div class="bg-bar"><div class="m-seg bg-nh"><button class="${nh==null?'on':''}" onclick="S.f.bg_nh=null;bgNcc(${nid})">Tất cả · ${ds.length}</button>${nhoms.map(k=>`<button class="${nh===k?'on':''}" onclick="S.f.bg_nh=${esc(JSON.stringify(k))};bgNcc(${nid})">${esc(k||'Chưa chia nhóm')} · ${ds.filter(x=>(x.nhom||'')===k).length}</button>`).join('')}</div>
       <input class="m-in" type="search" style="width:220px" placeholder="Tìm trong NCC này..." value="${esc(q)}" onchange="S.f.bg_nq=this.value;bgNcc(${nid})"></div>
     <div class="bg-bar">${g?`<button class="m-btn sm" onclick="bgForm(null,${nid})">+ Thêm sản phẩm</button><button class="m-btn sm out" onclick="this.nextElementSibling.click()">⬆ Tải file báo giá lên</button><input type="file" hidden accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" onchange="bgNhap(this.files[0],${nid});this.value=''">
       <button class="m-btn sm out" onclick="bgExcel(null)">⬇ File mẫu</button>`:''}${ds.length?`<button class="m-btn sm out" onclick="bgExcel(${nid})">⬇ Tải báo giá xuống</button>`:''}
-      <span style="margin-left:auto"></span>${g?(sel.size?`<button class="m-btn sm pri" onclick="bgTaoPO(${nid})">Tạo PO từ ${sel.size} sản phẩm đã chọn</button>`:'<span class="muted" style="font-size:12px">Tick sản phẩm để tạo PO</span>'):''}</div>
+      <span style="margin-left:auto"></span>${g?(sel.size?`<button class="m-btn sm pri" onclick="bgTaoPO(${nid})">Tạo PO từ ${sel.size} sản phẩm đã chọn</button>`:'<span class="muted" style="font-size:12px">Bấm đúp ô để sửa · tick sản phẩm để tạo PO</span>'):''}</div>
     <div class="scroll"><table class="m-t sk-t bg-t bg-x"><colgroup><col style="width:34px"><col style="width:44px"><col style="width:90px"><col style="width:96px"><col style="width:70px"><col><col style="width:76px"><col style="width:92px"><col style="width:84px"><col style="width:104px"><col style="width:54px"><col style="width:96px"><col style="width:90px"><col style="width:130px"><col style="width:54px"></colgroup>
       <tr class="sk-nh"><th rowspan="2"></th><th rowspan="2">STT</th><th colspan="9" class="sk-a">Hàng hoá</th><th colspan="2" class="sk-c">Giá báo${teTD?' ('+esc(teTD)+')':''}</th><th rowspan="2">Ghi chú</th><th rowspan="2"></th></tr>
       <tr class="sk-cot">${['Mã THT','Mã NCC','Hình ảnh','Tên hàng','Màu','Kích thước','Chất liệu','Quy cách','ĐVT'].map(t=>`<th class="sk-a2">${t}</th>`).join('')}<th class="sk-c2">Đơn giá</th><th class="sk-c2">Ngày báo</th></tr>
@@ -4778,6 +4802,29 @@ async function bgNcc(nid){const BG=await bgDS(),nc=await nccDS(),n=nc.ncc.find(x
   const can=[...new Set(l.map(x=>x.anh_ct).filter(id=>id&&!A[id]))];
   if(can.length){try{const r=await ctFn({viec:'xem',ids:can.slice(0,200)});(r.ds||[]).forEach(z=>{if(z.url)A[z.id]=z.url});if($('#modal')&&S.f.bg_n===nid)bgNcc(nid)}catch(e){}}}
 function bgChon(id,on){const s=new Set(S.f.bg_sel||[]);on?s.add(id):s.delete(id);S.f.bg_sel=[...s];bgNcc(S.f.bg_n)}
+// sửa tại ô (giống Excel): tên kèm nhóm hàng, đơn giá kèm tiền tệ; các ô khác 1 ô gõ
+const BG_O={ten:[['ten',''],['nhom','list']],gia:[['gia','so'],['tien_te','sel']],ngay:[['ngay','date']]},bgGiaO=x=>x.gia==null?'':String(x.gia).replace('.',',');
+function bgSuaO(td,id,k){if(td.querySelector('input,select'))return;const x=(S.cache.bg_d||[]).find(z=>z.id===id);if(!x)return;
+  const F=BG_O[k]||[[k,'']],cu=td.innerHTML,nhoms=[...new Set((S.cache.bg_d||[]).filter(z=>+z.ncc_id===+x.ncc_id).map(z=>z.nhom).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+  td.innerHTML=`<div class="bg-o">${F.map(([f,t])=>t==='sel'?`<select class="m-in" name="${f}">${['CNY','USD','VND'].map(v=>`<option ${x[f]===v?'selected':''}>${v}</option>`).join('')}</select>`
+    :`<input class="m-in" name="${f}"${t==='date'?' type="date"':''}${t==='so'?' inputmode="decimal"':''}${t==='list'?' list="bg-nhom-o" placeholder="Nhóm hàng"':''} value="${esc(f==='gia'?bgGiaO(x):x[f]??'')}">`).join('')}</div>`
+    +(F.some(f=>f[1]==='list')?`<datalist id="bg-nhom-o">${nhoms.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`:'');
+  let xong=false;const md=e=>{if(!td.contains(e.target))ket(1)};document.addEventListener('mousedown',md,true);   // bấm chuột ra ngoài ô = lưu
+  const ket=luu=>{if(xong)return;xong=true;td.onkeydown=td.onfocusout=null;document.removeEventListener('mousedown',md,true);if(luu)bgLuuO(td,x,cu);else{td.innerHTML=cu;bgVeSau()}};
+  td.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ket(1)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ket(0)}};
+  td.onfocusout=()=>setTimeout(()=>{if(!td.contains(document.activeElement))ket(1)},0);
+  const i=td.querySelector('input,select');i.focus();if(i.select)i.select()}
+async function bgLuuO(td,x,cu){const o=formData(td),v=f=>f==='gia'?bgGiaO(x):String(x[f]??'');
+  if(!Object.keys(o).some(f=>String(o[f]??'').trim()!==v(f).trim())){td.innerHTML=cu;bgVeSau();return}
+  const p={id:x.id,ncc_id:x.ncc_id,ncc_ten:x.ncc_ten||'',anh_ct:x.anh_ct||null,anh:x.anh||null,tg_sx:x.tg_sx??null};
+  for(const f of ['ma_tht','ma_ncc','nhom','ten','mau','kt','chat_lieu','quy_cach','dvt','tien_te','ngay','ghi_chu'])p[f]=f in o?o[f]:(x[f]??'');
+  p.gia=String('gia' in o?o.gia:bgGiaO(x)).replace(/\./g,'').replace(',','.');td.style.opacity=.45;
+  try{await rpc('kt_bg_luu',{p_dong:p});toast('Đã lưu');await bgDS(true);td.style.opacity='';td.innerHTML=Object.values(o).map(z=>esc(z)).filter(Boolean).join(' · ');window._bgVe=1;bgVeSau()}
+  catch(e){alert(e.message);td.innerHTML=cu;td.style.opacity=''}}
+// đang gõ ô khác thì chưa vẽ lại cửa sổ (vẽ lại xoá mất ô đang gõ) — vẽ khi ô cuối cùng xong
+function bgVeSau(){if(!window._bgVe||document.querySelector('#modal .bg-o'))return;window._bgVe=0;if($('#modal'))bgNcc(S.f.bg_n)}
+function bgAnhO(id){const x=(S.cache.bg_d||[]).find(z=>z.id===id);if(!x)return;const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=async()=>{if(!f.files[0])return;toast('Đang tải ảnh…');try{await bgUpAnh(id,f.files[0]);await bgDS(true);toast('Đã đổi ảnh');if($('#modal'))bgNcc(S.f.bg_n)}catch(e){alert(e.message)}};f.click()}
 // Phiếu khai báo giá lẻ (+ Thêm sản phẩm / ✏ Sửa): cùng nhóm ô như dòng Hàng đặt của PO, bỏ SL đặt / MOQ. san = điền sẵn từ đơn đặt / PO (19/11 kế toán: "nút thêm vào báo giá").
 async function bgForm(id,nid,san){const BG=await bgDS(),g=nccGhi(),NC=(await nccDS()).ncc,x=id?BG.find(z=>z.id===id):{ncc_id:nid||null,tien_te:bgKN()==='noi'?'VND':'CNY',ngay:homNay(),...(san||{})};if(!x)return;
   window._bgSan=id?null:(san||null);
