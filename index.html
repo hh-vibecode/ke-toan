@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.463';
-const APP_VERSION='02/12/2026 15:03';
+const APP_SO='1.464';
+const APP_VERSION='02/12/2026 15:16';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -10234,20 +10234,46 @@ const skKyTxt=kq=>fmtD(kq.tu)+' – '+fmtD(kq.den);
 // thông tin — kéo từ phiếu thu sang), sử dụng hình thức vận chuyển nào") → 1 dòng / phiếu thu chuyển khoản (mặc định TK công ty): HĐ điện tử đã gắn (như trang Phiếu thu),
 // chứng từ Kiot của phiếu (kt_dc_vc), hình thức vận chuyển đọc từ ghi chú hoá đơn / đơn đặt Kiot (+ ô COD): đơn vị vận chuyển · xe khách · nhân viên giao · khách tự lấy,
 // kèm thu COD, ai chịu phí ship, khách có lấy hoá đơn không (theo ghi chú). Lọc / thẻ / tìm dùng dữ liệu đã tải. — Monsieur Claude
-const VC_DV=[['Nhất Tín',/nhất\s*tín/],['Viettel Post',/viettel/],['GHTK',/ghtk|giao hàng tiết kiệm/],['GHN',/\bghn\b|giao hàng nhanh/],['J&T',/j\s*&\s*t\b/],['Bưu điện',/vn\s*post|bưu điện/],
-  ['Ahamove / Grab',/ahamove|lalamove|grab/],['Máy bay',/máy bay/],['Chành xe',/chành/],['Xe ghép',/xe ghép|ghép xe/],['Xe khách',/xe khách|nhà xe|gửi xe|bến xe|\bbx\b|ship xe/]];
+// 02/12 (rà 129 phiếu T9–T12): thêm "Nhất Tin" thiếu dấu, xe tải, Shopee; "ghép xe nhà" = xe nhà (không phải xe ghép); "gửi xe" = xe khách
+const VC_DV=[['Nhất Tín',/nh[aấ]t\s*t[ií]n/],['Viettel Post',/viettel/],['GHTK',/ghtk|giao hàng tiết kiệm/],['GHN',/\bghn\b|giao hàng nhanh/],['J&T',/j\s*&\s*t\b/],['Bưu điện',/vn\s*post|bưu điện/],
+  ['Ahamove / Grab',/ahamove|lalamove|grab/],['Shopee',/shopee/],['Máy bay',/máy bay/],['Chành xe',/chành/],['Xe tải',/xe tải/],['Xe ghép',/xe ghép|ghép xe(?! nhà)/],['Xe khách',/xe khách|nhà xe|gửi xe(?! nhà)|bến xe|\bbx\b|ship xe/]];
 const VC_NHOM={vc:['Gửi đơn vị vận chuyển','info'],giao:['Nhân viên giao','ok'],lay:['Khách tự lấy','teal'],chua:['Chưa ghi hình thức','warn']};
-function vcDoc(ct){const ds=(ct||[]).filter(c=>c.gc||c.cod),g=ds.map(c=>String(c.gc||'')).join('\n').normalize('NFC').toLowerCase().replace(/hóa/g,'hoá'),cod=ds.some(c=>c.cod)||/\bcod\b/.test(g);
+// số tiền viết tay trong ghi chú → đồng: 6tr2 = 6.200.000 · 1tr25 = 1.250.000 · 1,5tr · 3.900k = 3.900.000 · 3tr · 1.300.000 · 45.000đ ·
+// 10.570 (viết tắt nghìn: ×1000 khi không vượt giá trị hoá đơn)
+function vcSoTien(t,tong){t=String(t).toLowerCase().replace(/\s+/g,'');let m;
+  if((m=t.match(/^(\d+)(?:tr|triệu)(\d*)$/)))return +m[1]*1e6+(m[2]?+m[2]/10**m[2].length*1e6:0);
+  if((m=t.match(/^(\d+)[,.](\d{1,2})(?:tr|triệu)$/)))return Math.round(+(m[1]+'.'+m[2])*1e6);
+  if((m=t.match(/^([\d.,]+)(?:k|nghìn|ngàn)$/)))return +m[1].replace(/[.,]/g,'')*1e3;
+  if((m=t.match(/^([\d.,]+)(?:đ|vnđ|vnd)?$/))){const n=+m[1].replace(/[.,]/g,'');return n>=100&&n<1e6&&tong&&n*1e3<=tong*1.05?n*1e3:n}
+  return null}
+const vcCod=(gc,tong)=>{const m=String(gc).toLowerCase().match(/cod[ \t]*[:\-=]?[ \t]*(\d[\d.,]*[ \t]*(?:tr(?:iệu)?[ \t]*\d*|triệu|k(?![a-zà-ỹ])|nghìn|ngàn|đ|vnđ|vnd)?)/);return m?vcSoTien(m[1],tong):null};   // cùng dòng (không đọc sang dòng dưới)
+const vcThuong=t=>String(t||'').normalize('NFC').toLowerCase().replace(/hóa/g,'hoá');
+// người chịu phí ship của 1 ghi chú
+function vcPhi(g){if(/phần còn lại/.test(g)&&/(chịu|trả)/.test(g)&&/(người nhận|khách)/.test(g)&&/(người gửi|mình|cty|công ty|shop)/.test(g))return '2 bên';
+  if(/miễn (phí )?(ship|vc|vận chuyển|cước)|freeship|free ship/.test(g))return 'Miễn phí';
+  if(/(người nhận|khách)[^.\n/]{0,12}(chịu|trả|thanh toán|tt)[^.\n/]{0,6}(phí|ship|cước|vc)|(phí|tiền|cước)[^.\n/]{0,20}(người nhận|khách) (chịu|trả|thanh toán|tt)|người nhận chịu ship|thu (phí|tiền|cước) ?(ship|vc|vận chuyển)?/.test(g))return 'Người nhận';
+  if(/(người gửi|mình|shop|công ty|cty|kho)[^.\n/]{0,6}(chịu|trả|thanh toán)|(phí|tiền|cước)[^.\n/]{0,20}(người gửi|mình) (chịu|trả)/.test(g))return 'Người gửi';
+  return ''}
+// khách có lấy hoá đơn (cả gõ sai "hóa đươn")
+const vcHD=g=>/(không|ko|k|chưa)\s*(lấy|cần|xuất)\s*(hoá|hđ|hd\b|vat)/.test(g)?'Không':/(lấy|cần|xuất)\s*(hoá|hđ|hd\b|vat)/.test(g)?'Có':'';
+function vcDoc(ct){
+  // bỏ trùng: đơn đặt cùng giá trị với 1 hoá đơn của phiếu (hoá đơn của chính đơn đó, ghi chú chép sang) · chứng từ ghi chú y hệt nhau
+  const c0=(ct||[]).filter(c=>c.gc||c.cod),hdT=new Set(c0.filter(c=>c.loai==='hd').map(c=>+c.tong)),gap=new Set();
+  const ds=c0.filter(c=>{if(c.loai==='dh'&&hdT.has(+c.tong))return false;const k=String(c.gc||'').trim()+'|'+(+c.tong);if(gap.has(k))return false;gap.add(k);return true});
+  const g=vcThuong(ds.map(c=>c.gc||'').join('\n')),cod=ds.some(c=>c.cod)||/\bcod\b/.test(g);
   let ht='',nh='chua';const dv=VC_DV.filter(([,re])=>re.test(g)).map(z=>z[0]).filter((t,i,a)=>!(t==='Xe khách'&&a.includes('Xe ghép')));   // nhiều chứng từ đi nhiều cách → hiện đủ
+  if(dv.length&&/xe nhà|xe công ty|xe cty/.test(g))dv.push('Xe nhà');   // 1 hoá đơn gửi xe khách, 1 hoá đơn đi xe nhà
   if(dv.length){ht=dv.join(' + ');nh='vc'}else if(/xe nhà|xe công ty|xe cty/.test(g)){ht='Xe nhà';nh='giao'}
   else if(ds.some(c=>hhDocDG(c.gc||'').giao.length)||/người giao|giao hàng\s*:/.test(g)){ht='Nhân viên giao';nh='giao'}
+  else if(/khách tự (đặt|book|gọi) (ship|xe|vc|vận chuyển)/.test(g)){ht='Khách tự đặt ship';nh='lay'}
   else if(/khách (tự )?(qua |đến |tới )?(lấy|nhận) (hàng )?(tại|ở)|tự lấy|khách (qua|đến|tới) lấy|cầm về|lấy tại (cửa hàng|kho|shop)/.test(g)){ht='Khách tự lấy';nh='lay'}
   else if(cod){ht='COD (chưa ghi đơn vị)';nh='vc'}
-  const m=g.match(/(?:thu\s*)?cod\s*[:\-]?\s*([\d.,]+\s*(?:k|tr|đ|vnđ|triệu)?)/),codT=cod?(m&&/\d/.test(m[1])?m[1].trim():'Có'):'';
-  const phi=/miễn (phí )?(ship|vc|vận chuyển|cước)|freeship|free ship/.test(g)?'Miễn phí':/(người nhận|khách)[^.\n/]{0,12}(chịu|trả|thanh toán|tt)[^.\n/]{0,6}(phí|ship|cước|vc)|(phí|tiền|cước)[^.\n/]{0,20}(người nhận|khách) (chịu|trả)/.test(g)?'Người nhận'
-    :/(người gửi|mình|shop|công ty|cty|kho)[^.\n/]{0,6}(chịu|trả|thanh toán)|(phí|tiền|cước)[^.\n/]{0,20}(người gửi|mình) (chịu|trả)/.test(g)?'Người gửi':'';
-  const hd=/(không|ko|k|chưa)\s*(lấy|cần|xuất)\s*(hoá đơn|hđ|hd|vat)/.test(g)?'Không':/(lấy|cần|xuất)\s*(hoá đơn|hđ|hd\b|vat)/.test(g)?'Có':'';
-  return {ht,nh,codT,phi,hd,gc:ds.map(c=>c.ma+': '+String(c.gc||'').replace(/\s*\n\s*/g,' / ')).join('\n')}}
+  // 02/12 anh: "ghi chú ghi 6tr2 sao ghi 6tr" — đọc đủ kiểu viết số tiền COD ra số đồng (vcCod); phiếu nhiều hoá đơn COD thì cộng lại
+  const codN=ds.reduce((t,c)=>{const v=vcCod(String(c.gc||''),+c.tong||0);return v==null?t:(t||0)+v},null),codT=cod?(codN!=null?codN:'Có'):'';
+  // phí ship / lấy hoá đơn: đọc từng chứng từ — khác nhau thì hiện đủ (phí) · có 1 hoá đơn khách lấy là Có (hoá đơn cần xuất)
+  const phiDs=[...new Set(ds.map(c=>vcPhi(vcThuong(c.gc))).filter(Boolean))],phi=phiDs.join(' + ');
+  const hdDs=ds.map(c=>vcHD(vcThuong(c.gc))),hd=hdDs.includes('Có')?'Có':hdDs.includes('Không')?'Không':'';
+  return {ht,nh,codT,phi,hd,hd_tron:hdDs.includes('Có')&&hdDs.includes('Không'),gc:ds.map(c=>c.ma+': '+String(c.gc||'').replace(/\s*\n\s*/g,' / ')).join('\n')}}
 async function pageDcVc(){const el=$('#page'),f=S.f,kk=S.tu+'|'+S.den;
   if(!S.cache.dcvc||S.cache.dcvc_k!==kk){el.innerHTML='<div class="m-empty">Đang tải...</div>';
     const [d,hdt]=await Promise.all([rpc('kt_dc_vc',{p_tu:S.tu,p_den:S.den}),S.cache.hdt?null:rpc('kt_hd_thu_ds',{}).catch(()=>null)]);if(hdt)S.cache.hdt=hdt;
@@ -10292,8 +10318,8 @@ function dcVcVe(){const el=$('#page'),f=S.f,D=S.cache.dcvc||[],tkF=f.vc_tk||'cty
       <th class="sk-b2">Hình thức</th><th class="sk-b2">Thu COD</th><th class="num sk-b2">Phí ship</th><th class="sk-b2">Người chịu phí ship</th></tr>
     ${l.slice(a,b).map(x=>`<tr class="click" onclick="moPhieu('PT',${x.id})" title="${esc('PT'+String(x.id).padStart(6,'0')+' · '+((tk(x.tk)||{}).ten||'')+((x.ct||[]).length?' · Kiot '+x.ct.map(c=>c.ma).join(', '):x.pma?' · Kiot '+x.pma:''))}"><td class="nw">${fmtD(x.ngay)}</td><td>${hdO(x)}</td>
       <td class="ten">${tenHD(x)?hai(esc(tenHD(x)),'',tenHD(x)):'<span class="muted">–</span>'}</td><td class="ten">${hai(esc(x.khach||x.nd||''),'',(x.khach||'')+'\n'+(x.nd||''))}</td><td class="num"><b>${fmt(x.so_tien)}</b></td>
-      <td>${x.ht?`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">${x.ht.split(' + ').map(z=>pill(z,VC_NHOM[x.nh][1])).join('')}</div>`:pill('Chưa ghi','warn')}</td><td class="nw">${tr(esc(x.codT))}</td>
-      <td class="num">${x.phi_tien!=null?fmt(x.phi_tien):'<span class="muted">–</span>'}</td><td class="nw">${tr(x.phi)}</td><td class="c">${tick(x.hd)}</td>
+      <td>${x.ht?`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">${x.ht.split(' + ').map(z=>pill(z,VC_NHOM[x.nh][1])).join('')}</div>`:pill('Chưa ghi','warn')}</td><td class="num">${typeof x.codT==='number'?fmt(x.codT):tr(esc(x.codT))}</td>
+      <td class="num">${x.phi_tien!=null?fmt(x.phi_tien):'<span class="muted">–</span>'}</td><td class="nw">${tr(x.phi)}</td><td class="c"${x.hd_tron?' title="Phiếu nhiều hoá đơn: có hoá đơn khách lấy, có hoá đơn không lấy"':''}>${tick(x.hd)}${x.hd_tron?'<div class="muted" style="font-size:11px">1 phần</div>':''}</td>
       <td><div class="muted" style="font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="${esc(x.gc)}">${esc(x.gc.replace(/^[^:]*:\s*/,''))||'–'}</div></td></tr>`).join('')||'<tr><td colspan="11" class="m-empty">Không có phiếu thu phù hợp</td></tr>'}
     ${l.length?`<tr class="tong"><td colspan="4"><b>Cộng ${fmt(l.length)} phiếu</b></td><td class="num"><b>${fmt(sumBy(l,x=>+x.so_tien||0))}</b></td><td colspan="2"></td><td class="num"><b>${l.some(x=>x.phi_tien!=null)?fmt(sumBy(l,x=>+x.phi_tien||0)):''}</b></td><td colspan="3"></td></tr>`:''}</table></div>${pg}`;
   el.innerHTML=`<section class="tq2"><div class="tq2-h" style="flex-wrap:wrap;row-gap:8px"><b class="nw">Đối chiếu vận chuyển</b><span class="badge">Phiếu thu chuyển khoản · ${esc(fmtD(S.tu))} – ${esc(fmtD(S.den))}</span>
@@ -10302,7 +10328,7 @@ function dcVcVe(){const el=$('#page'),f=S.f,D=S.cache.dcvc||[],tkF=f.vc_tk||'cty
 async function dcVcExcel(){const l=S.cache.dcvc_l||[];toast('Đang tạo file...');
   try{const E=await napExcelJS(),wb=new E.Workbook();xuSheet(wb,{ten:'Đối chiếu vận chuyển',tieuDe:'ĐỐI CHIẾU VẬN CHUYỂN — PHIẾU THU CHUYỂN KHOẢN',rows:l,
       cols:[['Ngày',x=>x.ngay,'ngay',{w:11}],['Số hoá đơn',x=>hdtGhep(x.id).map(h=>h.so_hd).join(', ')||x.coc_t||'','chu',{w:16}],['Tên khách trên hoá đơn',x=>[...new Set(hdtGhep(x.id).map(h=>h.nguoi_mua).filter(Boolean))].join(' · '),'chu',{w:28}],
-        ['Tên khách',x=>x.khach||x.nd||'','chu',{w:28}],['Số tiền',x=>+x.so_tien||0,'so',{w:14}],['Hình thức',x=>x.ht||'Chưa ghi','chu',{w:16}],['Thu COD',x=>x.codT,'chu',{w:10}],['Phí ship',x=>x.phi_tien,'so',{w:11}],
+        ['Tên khách',x=>x.khach||x.nd||'','chu',{w:28}],['Số tiền',x=>+x.so_tien||0,'so',{w:14}],['Hình thức',x=>x.ht||'Chưa ghi','chu',{w:16}],['Thu COD',x=>typeof x.codT==='number'?x.codT:null,'so',{w:12}],['Phí ship',x=>x.phi_tien,'so',{w:11}],
         ['Người chịu phí ship',x=>x.phi,'chu',{w:12}],['Khách lấy HĐ',x=>x.hd==='Có'?'✓':x.hd==='Không'?'✕':'','chu',{w:8}],['Ghi chú',x=>x.gc,'chu',{w:60}],['Số phiếu',x=>'PT'+String(x.id).padStart(6,'0'),'chu',{w:11}],['Chứng từ Kiot',x=>(x.ct||[]).map(c=>c.ma).join(', ')||x.pma||'','chu',{w:18}]]},S.tu,S.den);
     const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download='Doi-chieu-van-chuyen_'+S.tu+'_'+S.den+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Đã xuất file')}catch(e){toast('Không xuất được: '+e.message,1)}}
