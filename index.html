@@ -62,7 +62,7 @@ input.sel{cursor:text;font-weight:600}
 .kpi .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
 .kpi .s{font-size:11.5px;color:var(--text2);font-weight:600;font-variant-numeric:tabular-nums}
 .sec{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px;display:flex;gap:8px;align-items:center}
-.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;overflow:clip}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th{background:var(--bg2);padding:9px 10px;font-size:11px;font-weight:800;color:var(--muted);text-align:left;white-space:nowrap;border-bottom:2px solid var(--border)}
@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.458';
-const APP_VERSION='02/12/2026 14:10';
+const APP_SO='1.459';
+const APP_VERSION='02/12/2026 14:29';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -2106,12 +2106,14 @@ function gonGan(el){const on=(PAGES[S.page]||{}).nv==='cong_no';el.classList.tog
 window.addEventListener('resize',()=>{clearTimeout(window._gonRs);window._gonRs=setTimeout(()=>{const el=$('#page');if(el&&el.classList.contains('gon'))gonHoa(el);khoaTD()},200)});
 // 02/12/2026 anh: "lock cái hàng tiêu đề lại, kéo xong k thấy tiêu đề khó chịu lắm" — mọi bảng m-t: các hàng tiêu đề đầu bảng (toàn ô th) dính đỉnh khi cuộn;
 // tầng 2 dính ngay dưới tầng 1; khung .scroll bảng vừa ngang = không tự cuộn (dính theo trang / cửa sổ), bảng rộng = tự cuộn dọc (CSS td-dinh / vua). — Monsieur Claude
-function khoaTD(){document.querySelectorAll('.modal>div').forEach(d=>{const v=-parseFloat(getComputedStyle(d).paddingTop||0)+'px';if(d.parentElement.style.getPropertyValue('--td0')!==v)d.parentElement.style.setProperty('--td0',v)});const hd=document.querySelector('.hd');document.documentElement.style.setProperty('--gon-top',((hd?hd.offsetHeight:64)+(document.body.classList.contains('co-xn')?34:0))+'px');
-  document.querySelectorAll('#page table,.modal table').forEach(t=>{const s=t.parentElement;if(s.closest('table'))return;
-    if(s&&s.classList.contains('scroll')){const vua=t.scrollWidth<=s.clientWidth+1;if(s.classList.contains('vua')!==vua)s.classList.toggle('vua',vua)}
+function khoaTD(){const hd=document.querySelector('.hd'),top0=(hd?hd.offsetHeight:64)+(document.body.classList.contains('co-xn')?34:0);document.documentElement.style.setProperty('--gon-top',top0+'px');
+  document.querySelectorAll('#page table,.modal table').forEach(t=>{const s=t.parentElement;if(!s||s.closest('table'))return;
+    if(s.classList.contains('scroll')){const vua=t.scrollWidth<=s.clientWidth+1;if(s.classList.contains('vua')!==vua)s.classList.toggle('vua',vua)}
     const R=t.rows;if(!R.length)return;const y0=R[0].offsetTop;
+    // mốc dính theo khung cuộn THẬT gần nhất: trang = dưới thanh trên cùng · cửa sổ popup = bù padding · khung khác (.scroll tự cuộn, khung overflow:hidden) = 0
+    let base=top0;for(let a=s;a&&a!==document.body;a=a.parentElement){const c=getComputedStyle(a);if(/auto|scroll|hidden/.test(c.overflowY+c.overflowX)){base=a.parentElement&&a.parentElement.classList.contains('modal')?-parseFloat(c.paddingTop||0):0;break}}
     for(const r of R){if(!r.cells.length||r.classList.contains('tong')||[...r.cells].some(c=>c.tagName!=='TH'))break;
-      if(!r.classList.contains('td-dinh'))r.classList.add('td-dinh');const v=`calc(var(--td0, 0px) + ${Math.max(0,r.offsetTop-y0-1)}px)`;for(const c of r.cells){if(c.style.top!==v)c.style.top=v;if(!c.dataset.tdn){c.dataset.tdn=1;const b=getComputedStyle(c).backgroundColor;if(b==="transparent"||/rgba\(.*,\s*0\)$/.test(b))c.classList.add("td-nen")}}}})}
+      if(!r.classList.contains('td-dinh'))r.classList.add('td-dinh');const v=(base+Math.max(0,r.offsetTop-y0-1))+'px';for(const c of r.cells){if(c.style.top!==v)c.style.top=v;if(!c.dataset.tdn){c.dataset.tdn=1;const b=getComputedStyle(c).backgroundColor;if(b==="transparent"||/rgba\(.*,\s*0\)$/.test(b))c.classList.add("td-nen")}}}})}
 {let h=0;new MutationObserver(()=>{if(h)return;h=requestAnimationFrame(()=>{h=0;khoaTD()})}).observe(document.body,{childList:true,subtree:true})}
 function doiGiaoDien(){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
   r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('kt_theme',r.dataset.theme)}catch(e){}}
@@ -3734,11 +3736,15 @@ function nccNgoaiTabs(){return ''}
 // phân bổ + phiếu chi gắn PO) + thanh toán trung gian phân bổ cho NCC chưa gắn PO (trả trước) · Còn phải trả = đặt − đã trả; theo nguyên tệ từng PO. — Monsieur Claude
 // 24/11 kế toán (sơ đồ luồng, bước 3 "tự động ghi nhận công nợ theo đối tác"): chi phí khác ở PO có Đơn vị nhận tiền → công nợ của đơn vị đó
 // (NCC của PO: cộng vào phải trả NCC theo tiền tệ PO — poPhaiTra; đơn vị vận chuyển / logistics: theo tiền tệ khai ở dòng chi phí). PO đếm 1 lần / đơn vị.
+// 02/12/2026 kế toán: "công nợ với NCC nước ngoài clear lại, chỉ bắt đầu theo dõi từ những khoản thanh toán trung gian của tháng 11" — PO nhập khẩu cũ (nhập từ dữ liệu
+// trước, không có khoản trả nào trong app) thành nợ ảo. → công nợ NCC nước ngoài / trung gian chỉ tính PO ngày từ 01/11/2026, hoặc PO cũ đã có thanh toán trung gian
+// từ 01/11 / khoản thanh toán tại hồ sơ (kt_tt_khoan, có từ 24/11). PO cũ vẫn xem ở trang PO. Đơn vị vận chuyển giữ nguyên. — Monsieur Claude
+const NO_NN_TU='2026-11-01',poTinhNo=p=>String(p.ngay||'')>=NO_NN_TU||poTtNNTat(p).some(z=>String(z.t.ngay||'')>=NO_NN_TU)||tkDs().some(a=>p.id&&+a.po_id===+p.id);
 function nccNgoaiCN(PD,LO,NC){const M={},o=id=>M[id]=M[id]||{dat:{},tra:{},con:{},thieu:0,so_po:0,_po:new Set()},cong=(m,k,te,v)=>{m[k][te]=(m[k][te]||0)+v};
-  const POs=(PD.po||[]).filter(p=>p.trang_thai!=='huy'&&!p.la_mau);
+  const POa=(PD.po||[]).filter(p=>p.trang_thai!=='huy'&&!p.la_mau),POs=POa.filter(poTinhNo),laVC=Object.fromEntries((NC||[]).map(x=>[+x.id,x.loai==='van_chuyen']));
   const ganM=(m,d)=>{d=String(d||'').slice(0,10);if(d&&d>(m.gan||''))m.gan=d};   // 25/11: giao dịch gần nhất = ngày PO / lần chuyển tiền trung gian
   POs.filter(p=>p.loai==='nhap_khau'&&p.ncc_id).forEach(p=>{const m=o(+p.ncc_id),te=p.tien_te||'VND',d=poDaTe(p);m._po.add(p.id);ganM(m,p.ngay);cong(m,'dat',te,poPhaiTra(p));if(d==null)m.thieu++;else cong(m,'tra',te,d)});
-  POs.forEach(p=>(p.chi_phi||[]).forEach(z=>{if(!+z.dvn_id||!+z.so_tien||+z.dvn_id===+p.ncc_id)return;const m=o(+z.dvn_id);m._po.add(p.id);cong(m,'dat',z.te||'VND',+z.so_tien)}));
+  POa.forEach(p=>(p.chi_phi||[]).forEach(z=>{if(!+z.dvn_id||!+z.so_tien||+z.dvn_id===+p.ncc_id||(!laVC[+z.dvn_id]&&!poTinhNo(p)))return;const m=o(+z.dvn_id);m._po.add(p.id);cong(m,'dat',z.te||'VND',+z.so_tien)}));
   (PD.tt_nn||[]).forEach(t=>(t.phan_bo||[]).filter(z=>z.ncc_id).forEach(z=>ganM(o(+z.ncc_id),t.ngay)));
   (PD.tt_nn||[]).forEach(t=>(t.phan_bo||[]).filter(z=>z.ncc_id&&(!z.po_id||z.ncc_loai==='van_chuyen')).forEach(z=>cong(o(+z.ncc_id),'tra',ttTe(t),+z.so_tien_nt||0)));
   // 21/11: đơn vị vận chuyển — phí vận chuyển khai ở lô (Hồ sơ nhập khẩu) là phải trả; phiếu chi đã chi gắn đơn vị là đã trả
@@ -3832,7 +3838,7 @@ async function nccMo(id,tab){if(tab)S.f.ncc_tab=tab;if(!S.cache.ncc_ct||S.cache.
 // NCC Kiot → gắn phiếu nhập kt_ncc_phan_bo). Khoản chỉ giảm công nợ khi phiếu Đã chi tiền. — Monsieur Claude
 const TTK_LOAI={po:'Tiền hàng PO',cp:'Chi phí PO',lo:'Phí vận chuyển lô',nhap:'Phiếu nhập'};
 const tkCua=(f,cho)=>tkDs().filter(a=>f(a)&&(cho?TK_CHO.includes(a.tt):a.tt==='da_tt'));
-function ttkKhoan(c){const n=c.ncc,id=+n.id,K=[],P=((S.cache.po_d||{}).po||[]).filter(p=>p.trang_thai!=='huy'&&!p.la_mau),r2=v=>Math.round(v*100)/100;
+function ttkKhoan(c){const n=c.ncc,id=+n.id,K=[],P=((S.cache.po_d||{}).po||[]).filter(p=>p.trang_thai!=='huy'&&!p.la_mau&&(n.loai==='van_chuyen'||poTinhNo(p))),r2=v=>Math.round(v*100)/100;
   if(n.nguon==='kiot'){const pbCho={},ph=Object.fromEntries((c.phieu||[]).filter(p=>p.bang==='chi').map(p=>[p.id,p]));
     (c.pb||[]).forEach(b=>{const p=ph[b.chi_id];if(p&&TK_CHO.includes(p.trang_thai))pbCho[b.nhap_id]=(pbCho[b.nhap_id]||0)+ +b.so_tien});
     nccGD(c).filter(x=>x.kiot&&x.con>0).forEach(x=>K.push({key:'nh'+x.x.id,loai:'nhap',nhap_id:x.x.id,ngay:x.ngay,ct:x.so,nd:x.nd||'Nhập hàng',te:'VND',phai:x.tien,da:x.da,cho:pbCho[x.x.id]||0,mo:''}));
@@ -7245,7 +7251,7 @@ function hhTinh(d,ms){
   // phần thực thu của 1 hoá đơn rơi vào các nhóm thoả điều kiện (theo tỷ trọng tiền dòng hàng)
   const phan=(h,dk)=>{const nh=h.nh||{},tot=Object.values(nh).reduce((s,v)=>s+(+v),0);return tot?h.thu*Object.entries(nh).reduce((s,[k,v])=>s+(dk(k)?+v:0),0)/tot:(dk('(không nhóm)')?h.thu:0)};
   const NG={},ng=(ten,bp,vt)=>{const o=NG[ten]=NG[ten]||{ten,bp,vt:new Set(),sales:0,quy:0,dong:0,giao:0,cong:{},chiaQuy:[],saleKy:[],don:{}};if(vt)o.vt.add(vt);if(bp&&(!o.bp||o.bp==='khac'))o.bp=bp;return o};
-  const thamGia=(o,h,vai,tien)=>{const x=o.don[h.id]=o.don[h.id]||{h,vai:[],tien:0};if(!x.vai.includes(vai))x.vai.push(vai);x.tien+=tien||0};
+  const thamGia=(o,h,vai,tien)=>{const x=o.don[h.id]=o.don[h.id]||{h,vai:[],tien:0,tv:{}};if(!x.vai.includes(vai))x.vai.push(vai);x.tien+=tien||0;x.tv[vai]=(x.tv[vai]||0)+(tien||0)};   // tv: tiền theo từng vai (file Excel theo hoá đơn 02/12)
   // 02/11 anh: hoa hồng online 1% của anh (cs 'online') xét online theo ĐÚNG luật báo cáo MKT (bảng kt_don_nguon, cờ on_mkt) — chỉ áp cho phần này
   // A. sales online — chính sách riêng; hoa hồng chia về từng đơn theo tỷ trọng thực thu (để tra đơn)
   // 31/10 anh: "tao có tính cọc mà" → người cs 'online' (hỗ trợ vận hành) cũng tính cọc như sales: dòng cọc online + hoá đơn đã trừ cọc
@@ -7256,7 +7262,12 @@ function hhTinh(d,ms){
   // (đơn kênh trống của sales vẫn tính cho sales); chỉ bỏ luật "khách từng mua kênh online" ở cờ online: 1% hỗ trợ vận hành = đơn đạt luật báo cáo MKT (on_mkt) VÀ có kênh online
   // trên Kiot ở chính đơn đó (cờ on, SQL đã bỏ kt_khach_nguon) — đơn kênh trống mà MKT xếp "tháng đầu" không còn tính. dtR = phần tính mốc của 1 phiếu (chưa VAT, trừ dịch vụ, kết hợp 50%).
   const dtR=r=>{const dt=+r.dt||0;return dt?(dt-(+r.vat||0))*(dt-(+r.dv||0))/dt*(laKH(r.nv,r.cn)?.5:1):0};
-  const dsBan=(m,i)=>(d.dt_sale||[]).filter(r=>r.thang===m&&kiotCua[r.nv]===i),dtBan=(m,i)=>sumBy(dsBan(m,i),dtR);   // 06/11 kế toán: doanh thu xét mốc là doanh thu CHƯA VAT (trừ VAT tiền về TK 599)
+  // 02/12/2026 kế toán: "DT tính mốc sỉ có vài đơn gắn tên sales cũ có trả hàng nên không trừ trả hàng, chỉ tính bán mới → nhận diện theo tên sales phụ trách BỘ PHẬN nào;
+  // đơn đánh dưới tên Sales Admin không thuộc quyền hạn sales sỉ" → bộ phận của 1 tên người bán = chi nhánh lập nhiều hoá đơn nhất (d.nv_bp). Phiếu trả của người bán không còn trong
+  // cấu hình (sales cũ), không phải tài khoản "Sales Admin", cùng bộ phận với sales sỉ → trừ vào doanh thu xét mốc của sales sỉ đó (người sỉ đầu tiên của bộ phận). Chỉ doanh thu xét mốc. — Monsieur Claude
+  const BP=d.nv_bp||{},SI_BP={};CH.nguoi.forEach((p,i)=>{if(p.cs!=='si')return;const b=(p.kiot||[]).map(k=>BP[k]).find(Boolean);if(b&&SI_BP[b]==null)SI_BP[b]=i});
+  const traBP=(r,i)=>r.loai==='tra'&&kiotCua[r.nv]==null&&!/admin/i.test(r.nv||'')&&BP[r.nv]!=null&&SI_BP[BP[r.nv]]===i;
+  const dsBan=(m,i)=>(d.dt_sale||[]).filter(r=>r.thang===m&&(kiotCua[r.nv]===i||traBP(r,i))).map(r=>kiotCua[r.nv]===i?r:{...r,bp:1}),dtBan=(m,i)=>sumBy(dsBan(m,i),dtR);   // 06/11 kế toán: doanh thu xét mốc là doanh thu CHƯA VAT (trừ VAT tiền về TK 599)
   const SA=[];ms.forEach(m=>CH.nguoi.forEach((p,i)=>{const onl=p.cs==='online',H=HD.filter(h=>h.thang===m&&(onl?h.on_mkt&&h.on:kiotCua[h.nv]===i)),dtM=onl?0:dtBan(m,i);if(!H.length&&!dtM)return;
     const dt=onl?sumBy(H,h=>h.dt):dtM,thu=onl?sumBy(H,h=>h.thu):sumBy(H,h=>h.thu*tlS(h));
     const ht=p.ho_tro&&p.ho_tro.tu&&m>=p.ho_tro.tu.slice(0,7)&&m<(p.ho_tro.den||'9999').slice(0,7),moc=ht?+p.ho_tro.moc||600e6:600e6;
@@ -7350,16 +7361,24 @@ async function pageBCHoaHong(){const el=$('#page');el.innerHTML='<div class="m-e
 // 02/12/2026 kế toán: "check chéo số tiền tính hoa hồng với sổ quỹ tổng thu từ tiền khách trả trên Kiot không khớp" + "bổ sung trả hàng / tiền hoàn trong tháng"
 // → tab Đối chiếu: (1) sổ quỹ Kiot (Tiền khách trả + Thu tiền đặt cọc) theo chi nhánh LẬP PHIẾU ↔ tiền tính hoa hồng theo chi nhánh HOÁ ĐƠN (d.hd, trước VAT / dịch vụ),
 // kê từng phiếu làm lệch (kt_bc_hoa_hong_quy, chỉ gọi khi mở tab); (2) phiếu trả + Chi trả lại khách trong kỳ: giá trị trả · hoàn tiền · bù hoá đơn đổi · trừ hoa hồng. — Monsieur Claude
-async function hhDcHtml(K,d,ky){const kk=ky.tu+'|'+ky.den;
-  if(!S.cache.hh_quy||S.cache.hh_quy_k!==kk){S.cache.hh_quy=await rpc('kt_bc_hoa_hong_quy',{p_tu:ky.tu,p_den:ky.den});S.cache.hh_quy_k=kk}
-  const Q=S.cache.hh_quy,DS=Q.ds||[],raw=(d.hd||[]).filter(h=>ky.ms.includes(h.thang)&&!h.la_tra&&!h.la_hoan),thuTu=c=>['HT','CT','SD'].indexOf(csCuaCN(c))+1||9;
+// 02/12/2026 kế toán: file Excel cần sheet đối chiếu sổ quỹ Kiot — phần tính của tab Đối chiếu tách ra hàm chung (trang + file Excel cùng số). — Monsieur Claude
+function hhDcSo(K,d,ms,Q){
+  const DS=Q.ds||[],raw=(d.hd||[]).filter(h=>ms.includes(h.thang)&&!h.la_tra&&!h.la_hoan),thuTu=c=>['HT','CT','SD'].indexOf(csCuaCN(c))+1||9;
   const CN=[...new Set([...Object.keys(Q.quy||{}),...raw.map(h=>h.cn)])].filter(Boolean).sort((a,b)=>thuTu(a)-thuTu(b));
   const chia=new Set(DS.filter(r=>r.cn_hh&&r.cn_quy&&r.cn_quy!==r.cn_hh&&!+r.quy).map(r=>r.ma));   // 1 phiếu Kiot chia vào hoá đơn nhiều chi nhánh
   const lyDo=r=>!r.cn_hh?'khong':!r.cn_quy?'ngoai':chia.has(r.ma)?'chia':r.cn_quy!==r.cn_hh?'khac':'chenh';
   const gop=(c,f)=>sumBy(DS.filter(f),r=>(r.cn_hh===c?+r.hh:0)-(r.cn_quy===c?+r.quy:0));
-  const so=v=>{v=Math.round(v);return v?`<span class="${v<0?'neg-t':''}">${fmt(v)}</span>`:'<span class="muted">–</span>'};
   const D=CN.map(c=>{const quy=+(Q.quy||{})[c]||0,hh=sumBy(raw.filter(h=>h.cn===c),h=>+h.thu),khac=gop(c,r=>/khac|chia/.test(lyDo(r))),kt=gop(c,r=>!/khac|chia/.test(lyDo(r)));return {c,quy,hh,lech:hh-quy,khac,kt,con:Math.round(hh-quy-khac-kt)}});
   const T=k=>sumBy(D,x=>x[k]),conT=sumBy(D,x=>Math.abs(x.con));
+
+  // trả hàng + Chi trả lại khách trong kỳ (số gốc trước VAT)
+  const TR=[...K.TRA.map(h=>({ngay:h.ngay,ma:h.ma_tra,goc:h.ma,khach:h.khach,nv:h.nv,gt:+h.gt_tra||+h.tra||0,hoan:+h.hoan_tm||0,bu:+h.bu||0,tru:+h.thu||0,tra:1})),
+    ...(d.hd||[]).filter(h=>ms.includes(h.thang)&&h.la_hoan).map(h=>({ngay:h.ngay,ma:h.ma,goc:null,khach:h.khach,nv:h.nv,gt:null,hoan:-(+h.thu),bu:null,tru:+h.thu,tra:0}))].sort((a,b)=>a.ngay<b.ngay?-1:a.ngay>b.ngay?1:0);
+  return {CN,D,DS,lyDo,TR,conT,T}}
+async function hhDcHtml(K,d,ky){const kk=ky.tu+'|'+ky.den;
+  if(!S.cache.hh_quy||S.cache.hh_quy_k!==kk){S.cache.hh_quy=await rpc('kt_bc_hoa_hong_quy',{p_tu:ky.tu,p_den:ky.den});S.cache.hh_quy_k=kk}
+  const Q=S.cache.hh_quy,{D,DS,lyDo,TR,conT,T}=hhDcSo(K,d,ky.ms,Q);
+  const so=v=>{v=Math.round(v);return v?`<span class="${v<0?'neg-t':''}">${fmt(v)}</span>`:'<span class="muted">–</span>'};
   const kq=x=>Math.abs(x.con)>=1?pill('Còn lệch '+fmt(x.con),'bad'):Math.round(x.lech)?pill('Khớp sau giải thích','ok'):pill('Khớp','ok');
   const bang1=`<div class="scroll"><table class="m-t sk-t" style="min-width:980px"><colgroup><col style="width:150px"><col span="6"><col style="width:170px"></colgroup>
     <tr class="sk-nh"><th rowspan="2">Chi nhánh</th><th class="sk-c">Sổ quỹ Kiot</th><th class="sk-a">Hoa hồng</th><th rowspan="2">Lệch</th><th colspan="3" class="sk-b">Giải thích lệch</th><th rowspan="2">Kết quả</th></tr>
@@ -7372,9 +7391,6 @@ async function hhDcHtml(K,d,ky){const kk=ky.tu+'|'+ky.den;
     <tr class="sk-nh"><th rowspan="2">Ngày</th><th rowspan="2">Phiếu thu</th><th rowspan="2">Khách</th><th colspan="2" class="sk-c">Chi nhánh</th><th colspan="2" class="sk-a">Số tiền</th><th rowspan="2">Lý do</th></tr>
     <tr class="sk-cot"><th class="sk-c2">Lập phiếu</th><th class="sk-c2">Tính hoa hồng</th><th class="num sk-a2">Sổ quỹ</th><th class="num sk-a2">Tính hoa hồng</th></tr>
     ${DS.map(r=>`<tr><td class="nw">${fmtD(r.ngay)}</td><td class="nw"><b>${esc(r.ma)}</b></td><td class="ten"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(r.khach||'')}">${esc(r.khach||'')}</div></td><td>${tenCN(r.cn_quy)}</td><td>${tenCN(r.cn_hh)}</td><td class="num">${so(r.quy)}</td><td class="num">${so(r.hh)}</td><td class="c">${pill(...LD[lyDo(r)])}</td></tr>`).join('')}</table></div>`:'';
-  // trả hàng + Chi trả lại khách trong kỳ (số gốc trước VAT)
-  const TR=[...K.TRA.map(h=>({ngay:h.ngay,ma:h.ma_tra,goc:h.ma,khach:h.khach,nv:h.nv,gt:+h.gt_tra||+h.tra||0,hoan:+h.hoan_tm||0,bu:+h.bu||0,tru:+h.thu||0,tra:1})),
-    ...(d.hd||[]).filter(h=>ky.ms.includes(h.thang)&&h.la_hoan).map(h=>({ngay:h.ngay,ma:h.ma,goc:null,khach:h.khach,nv:h.nv,gt:null,hoan:-(+h.thu),bu:null,tru:+h.thu,tra:0}))].sort((a,b)=>a.ngay<b.ngay?-1:a.ngay>b.ngay?1:0);
   const bang3=`<div class="scroll"><table class="m-t sk-t" style="min-width:1100px"><colgroup><col style="width:92px"><col style="width:150px"><col><col style="width:170px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"></colgroup>
     <tr class="sk-nh"><th rowspan="2">Ngày</th><th rowspan="2">Phiếu</th><th rowspan="2">Khách</th><th rowspan="2">Người bán (HĐ gốc)</th><th colspan="3" class="sk-b">Trả hàng</th><th class="sk-a">Hoa hồng</th></tr>
     <tr class="sk-cot"><th class="num sk-b2">Giá trị trả</th><th class="num sk-b2">Hoàn tiền mặt</th><th class="num sk-b2">Bù HĐ đổi hàng</th><th class="num sk-a2">Trừ hoa hồng</th></tr>
@@ -7468,17 +7484,18 @@ function hhMocHTML(x){const si=x.p.cs==='si',M=si?HH_MOC_SI:HH_MOC_LE,thu=+x.dt|
 // A hoá đơn Kiot − B HĐ của phiếu đặt cọc tháng trước (đã tính tháng đặt) + C phiếu đặt cọc trong tháng chưa ra HĐ trong tháng − D trả hàng = Σ dt_sale. — Monsieur Claude
 function hhDcKiot(x){const r=x.dsDT||[];if(!r.length)return '';const S_=f=>sumBy(r.filter(f),v=>+(v.kiot??v.dt)||0);
   const hd=r.filter(v=>v.loai==='hd'||v.loai==='hd_coc'),A=S_(v=>v.loai==='hd'||v.loai==='hd_coc'),B=S_(v=>v.loai==='hd_coc'&&v.th_dat<x.m),
-    C=S_(v=>v.loai==='dat')-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m),D=-S_(v=>v.loai==='tra'),E=sumBy(r,v=>+v.vat||0);
+    C=S_(v=>v.loai==='dat')-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m),D=-S_(v=>v.loai==='tra'&&!v.bp),D2=-S_(v=>v.loai==='tra'&&v.bp),E=sumBy(r,v=>+v.vat||0);
   // 02/12: − phí vận chuyển / dịch vụ (nhóm DỊCH VỤ) · − 50% đơn kết hợp bán (cửa hàng Hiền Thủy / Chánh Tâm xử lý)
   const b1=v=>{const t=+v.dt||0;return t?(t-(+v.vat||0))*(t-(+v.dv||0))/t:0},dtR=(S.cache.hh_kq||{}).dtR||b1,F=sumBy(r,v=>(+v.dt||0)-(+v.vat||0)-b1(v)),G=sumBy(r,v=>b1(v)-dtR(v));
-  const dt=A-B+C-D-E-F-G,lech=Math.round(dt-(+x.dt||0));
+  const dt=A-B+C-D-D2-E-F-G,lech=Math.round(dt-(+x.dt||0));
   const d=(a,b,c)=>`<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`;
   return `<div class="hh-dc"><div class="hh-dc-h">Đối chiếu Kiot ${lech?pill('Lệch '+fmt(lech),'bad'):pill('Khớp','ok')}</div><table>
     ${d('Hoá đơn trên Kiot (người bán: '+esc((x.p.kiot||[]).join(', ')||x.p.ten)+')',hd.length+' HĐ',fmt(A))}
     ${d('− Hoá đơn của phiếu đặt đã cọc tháng trước (doanh thu tính ở tháng đặt)',r.filter(v=>v.loai==='hd_coc'&&v.th_dat<x.m).length+' HĐ',B?fmt(-B):'0')}
     ${d('+ Phiếu đặt đã cọc tạo trong tháng (tính cả giá trị phiếu)',r.filter(v=>v.loai==='dat').length+' phiếu','+'+fmt(S_(v=>v.loai==='dat')))}
     ${(()=>{const n=r.filter(v=>v.loai==='hd_coc'&&v.th_dat===x.m).length;return n?d('− Hoá đơn của phiếu đặt đó ra ngay trong tháng (đã có ở dòng hoá đơn trên)',n+' HĐ',fmt(-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m))):''})()}
-    ${d('− Trả hàng trong tháng',r.filter(v=>v.loai==='tra').length+' phiếu',fmt(-D))}
+    ${d('− Trả hàng trong tháng',r.filter(v=>v.loai==='tra'&&!v.bp).length+' phiếu',fmt(-D))}
+    ${(()=>{const t=r.filter(v=>v.loai==='tra'&&v.bp);return t.length?d('− Trả hàng HĐ của sales cũ cùng bộ phận ('+esc([...new Set(t.map(v=>v.nv))].join(', '))+')',t.length+' phiếu',fmt(-D2)):''})()}
     ${E?d('− VAT tiền khách trả vào TK công ty 599 (doanh thu xét mốc chưa VAT)',r.filter(v=>+v.vat).length+' phiếu',fmt(-E)):''}
     ${Math.round(F)?d('− Phí vận chuyển / dịch vụ trong hoá đơn (không tính hoa hồng)',r.filter(v=>+v.dv).length+' phiếu',fmt(-F)):''}
     ${Math.round(G)?d('− 50% đơn kết hợp bán (cửa hàng xử lý hưởng 50%)',r.filter(v=>Math.round(b1(v)-dtR(v))).length+' phiếu',fmt(-G)):''}
@@ -9114,7 +9131,7 @@ const LOGIC2=[
  ['chung','Cửa sổ vẽ lại giữ vị trí cuộn (14/11)','Form vẽ lại cả cửa sổ sau mỗi ô (PO, …): nếu vẫn là cùng cửa sổ (cùng tiêu đề) thì giữ vị trí cuộn dọc / ngang, con trỏ sang ô kế tiếp (Tab) hoặc ô vừa bấm — hết "nhảy lên đầu".','Kế toán 14/11: "đánh vào nó cứ bị nhảy màn lên top, tính năng chung của app".','14/11'],
  ['cong_no','Hồ sơ nhập khẩu','Khách hàng & NCC → Hồ sơ nhập khẩu: 1 hồ sơ = 1 lô / container (mã tự đặt NK-năm-số), tiến trình Đặt hàng → Đang sản xuất → Đang vận chuyển → Đang thông quan → Đã về kho → Hoàn tất. Đơn hàng (PO) nhiều NCC trong 1 container: giá trị nguyên tệ × tỷ giá (đơn → hồ sơ), hàng hoá nhập tay / đọc Excel, nối phiếu nhập Kiot khi hàng về. Chi phí (vận chuyển, thuế, hải quan…) nối phiếu chi nếu có; VAT nhập khẩu mặc định không tính giá vốn. Phân bổ giá vốn = chi phí tính giá vốn chia theo giá trị hàng (hoặc số lượng); giá vốn / đv = (giá trị hàng + chi phí phân bổ) / SL. Đơn chưa có danh sách hàng mà đã nối phiếu nhập Kiot: mượn mặt hàng + tỷ lệ của Kiot, có giá trị PO thì chia giá trị PO.','Anh 30/10 (sơ đồ Luồng xử lý tổng quát). Quyền theo trang Nhà cung cấp. Chỉ tính để tra cứu / xuất Excel — app KHÔNG ghi giá vốn vào Kiot; cột Chênh / đv so giá nhập Kiot để soát.','30/10'],
  ['cong_no','Phân phiếu vào NCC (bước 2)','Cửa sổ phiếu chi → Bước 2, cùng cột Đi tiền từ tài khoản: ô Nhà cung cấp + Bộ hồ sơ (phiếu thu tạo trên app: bước 2) — kế toán chọn NCC + hồ sơ (hoặc tạo hồ sơ mới), hoặc đánh dấu Không thuộc NCC. Gợi ý NCC theo tên người nhận / nội dung có tên NCC; trang Hồ sơ NCC có tab Chờ phân hồ sơ (phiếu chi đã chi trong kỳ chưa vào NCC) gán hàng loạt theo gợi ý.','Tick "Ghi nhớ số TK" → phiếu chi sau chuyển vào số TK đó tự vào NCC (nhãn "theo số TK"). Không áp tạm ứng / hoàn ứng / chi cá nhân / phiếu từ chối.','29/10'],
- ['cong_no','Công nợ khách — 4 phần','Nợ khách chia ngược cho hoá đơn mới nhất; phần còn nợ của MỖI hoá đơn chia theo số tiền: Sẽ trả hàng → COD chưa thu hồi → Chưa lấy hàng → còn lại = Nợ thật. Sẽ trả hàng + Nợ thật… lọc / tổng riêng; sẽ trả hàng = không thu được tiền.','Kế toán 28/10 (PA3). Kế toán sửa tay từng hoá đơn (✏ Phân loại, trả 1 phần được; "Theo ghi chú Kiot" để bỏ số tay).','28/10'],
+ ['cong_no','Công nợ khách — 4 phần','Nợ khách chia ngược cho hoá đơn mới nhất; phần còn nợ của MỖI hoá đơn chia theo số tiền: Sẽ trả hàng → COD chưa thu hồi → Chưa lấy hàng → còn lại = Nợ thật. 02/12: hoá đơn đánh dấu COD (ô COD Kiot / ghi chú) → cả phần còn nợ là COD, không tách nợ thật (số COD ghi chú chỉ để soát cọc chưa ghi Kiot; số viết tắt nghìn như "1.250" hiểu là 1.250 nghìn). Sẽ trả hàng + Nợ thật… lọc / tổng riêng; sẽ trả hàng = không thu được tiền.','Kế toán 28/10 (PA3). Kế toán sửa tay từng hoá đơn (✏ Phân loại, trả 1 phần được; "Theo ghi chú Kiot" để bỏ số tay).','28/10'],
  ['cong_no','Ghi chú hoá đơn Kiot — mẫu chuẩn','Mỗi ý 1 dòng "Nhãn: giá trị": Thu COD · Cọc · Chưa lấy hàng · Trả hàng · Đóng hàng · Giao hàng · Vận chuyển · Hoá đơn. Số tiền đọc được 1.050.000 / 3tr4 / 405k / 1 triệu. Không ghi số = cả phần còn nợ.','Vẫn hiểu kiểu cũ ("thu cod 370.000", "Diệp, Tuấn ĐH", "Cọc: không"). "Trả hàng" chỉ đọc khi là dòng có nhãn. Hoa hồng: chờ quy tắc kế toán.','28/10'],
  ['cong_no','Sẽ trả hàng — tự gỡ / nhắc','Phiếu trả hàng Kiot gắn hoá đơn (từ lúc đánh dấu) tự trừ phần sẽ trả. Quá 30 ngày chưa có phiếu trả → nhãn "Treo > 30 ngày". Ghi chú có cọc mà phần còn lại vẫn là nợ thật → nhãn "Cọc … chưa ghi Kiot?".','','28/10'],
  ['cong_no','Công nợ NCC','Giữ nguyên dấu Kiot: âm = công ty đang nợ NCC.','','14/10'],
@@ -9170,6 +9187,9 @@ const LOGIC2=[
  ['bao_cao','Hoa hồng — phí dịch vụ (02/12)','Dòng hàng nhóm DỊCH VỤ trên Kiot (phí vận chuyển, phí thu hộ, phí kiện gỗ, dịch vụ trọn gói…) không tính hoa hồng: bỏ khỏi thực thu theo tỷ trọng dòng hàng và khỏi doanh thu xét mốc.','Giảm giá cả hoá đơn chia đều các dòng.','02/12'],
  ['bao_cao','Hoa hồng — trả hàng (02/12)','Trừ ở tháng trả: tiền hoàn mặt + phần dư (giá trị trả − hoàn tiền − phần bù vào hoá đơn đổi HDD_), chỉ khi khách đã trả thừa trên hoá đơn gốc. Đổi hàng đủ bù: trừ 0. Hoá đơn chưa thu đủ: trả hàng chỉ giảm nợ.','Chi Trả Lại KH đúng bằng phần dư trong 90 ngày sau → không trừ lần 2. Bảng ở tab Đối chiếu.','02/12'],
  ['bao_cao','Hoa hồng — online (02/12)','Cờ online = kênh Kiot của CHÍNH đơn (hoặc tên khách là sàn); bỏ luật "khách từng mua kênh online". Sales online vẫn tính theo người bán. 1% hỗ trợ vận hành = đơn đạt luật báo cáo MKT VÀ có kênh online trên Kiot.','Kế toán 02/12: đơn kênh trống vẫn bị tính online (do khách từng mua kênh online).','02/12'],
+ ['cong_no','Công nợ NCC nước ngoài — mốc 01/11 (02/12)','Công nợ NCC nước ngoài / trung gian (danh sách + hồ sơ) chỉ tính PO nhập khẩu ngày từ 01/11/2026, hoặc PO cũ đã có thanh toán trung gian từ 01/11 / khoản thanh toán tại hồ sơ. PO cũ không có khoản trả trong app (dữ liệu nhập trước) không tính nợ, vẫn xem ở trang PO. Đơn vị vận chuyển không đổi.','Kế toán 02/12: clear công nợ, chỉ theo dõi từ thanh toán trung gian T11.','02/12'],
+ ['bao_cao','Hoa hồng sỉ — trả hàng sales cũ (02/12)','Doanh thu xét mốc sales sỉ trừ thêm phiếu trả của hoá đơn sales cũ cùng bộ phận (bộ phận = chi nhánh người bán lập nhiều hoá đơn nhất trong 1 năm; người bán không còn trong cấu hình). Tài khoản Sales Admin không tính cho sales sỉ. Chỉ doanh thu xét mốc, không đổi thực thu.','Kế toán 02/12: đơn gắn tên sales cũ có trả hàng mà không trừ.','02/12'],
+ ['bao_cao','Hoa hồng — file Excel (02/12)','Sheet Tổng hợp · HĐ Shidai / Hiền Thủy / Chánh Tâm (1 dòng / hoá đơn: tiền về, thực thu tính HH, bán hàng, hỗ trợ, quỹ cửa hàng, đóng gói, giao; dưới = tổng từng người của cơ sở) · Đối chiếu sổ quỹ (như tab Đối chiếu + phiếu lệch + trả hàng) · Online · Quỹ cửa hàng · Thông số.','Kế toán 02/12: báo cáo cũ khó nhìn, khó đối chiếu.','02/12'],
  ['bao_cao','Hoa hồng — đối chiếu sổ quỹ (02/12)','Tab Đối chiếu: sổ quỹ Kiot (Tiền khách trả + Thu tiền đặt cọc) theo chi nhánh lập phiếu ↔ tiền tính hoa hồng theo chi nhánh hoá đơn; kê phiếu làm lệch: thu hộ chi nhánh khác, phiếu cọc không gắn đơn (không tính).','','02/12'],
  // ── KIOT
  ['kiot','Kéo Kiot','Luồng kéo riêng của app kế toán, 15 phút / lần (phút 2, 17, 32, 47).','Chỉ đọc Kiot.','14/10'],
@@ -9648,7 +9668,48 @@ async function xuHH(tu,den,ms,loc){const d=await rpc('kt_bc_hoa_hong',{p_tu:tu,p
     cols:[['Nhân sự',r=>r.o.ten,'chu',{w:22}],['Ngày',r=>r.x.h.ngay,'ngay',{w:10}],['Số HĐ',r=>r.x.h.la_tra?(r.x.h.ma_tra||'Trả hàng')+' (trả của '+r.x.h.ma+')':r.x.h.la_coc?r.x.h.ma+' (cọc đơn '+r.x.h.ma_don+')':r.x.h.ma+(hhCocTxt(r.x.h)?' ('+hhCocTxt(r.x.h).replace(/\n/g,'; ')+')':''),'chu',{w:20}],
       ['Khách hàng',r=>r.x.h.khach||'','chu',{w:24}],['Cơ sở',r=>csTen3(csCuaCN(r.x.h.cn))||r.x.h.cn,'chu',{w:11}],['Vai trò',r=>r.x.vai.join(' · ')+(!r.x.tien&&r.x.vai.includes('Bán')&&r.o.quy?' (qua quỹ)':''),'chu',{w:16}],
       ['VAT 599 đã trừ',r=>r.x.h.vat||null,'so',{w:11}],['Thực thu',r=>r.x.h.thu,'so',{w:13}],['Hoa hồng',r=>r.x.tien?Math.round(r.x.tien):null,'so',{w:12}]]};
-  return [shNS,shCach,shOn,shQ,shDG,shTS,shDon]}
+  // 02/12/2026 kế toán: "báo cáo xuất ra khó nhìn, khó theo dõi đối chiếu — sửa theo từng cơ sở, từng hoá đơn: mỗi hoá đơn có thực thu để tính hoa hồng bao nhiêu,
+  // quỹ cửa hàng bao nhiêu, đóng gói / giao thế nào, từ đó ra tổng từng người bên dưới" + "thêm 1 sheet đối chiếu với sổ quỹ Kiot"
+  // → sheet "HĐ <cơ sở>": 1 dòng / hoá đơn (phiếu cọc, trả hàng) với tiền về, thực thu tính HH, tiền bán hàng / hỗ trợ / quỹ / đóng gói / giao của chính hoá đơn đó,
+  // khối dưới = tổng từng người của cơ sở (quỹ theo bảng chia quỹ). Sheet "Đối chiếu sổ quỹ" = tab Đối chiếu (hhDcSo). Bỏ 3 sheet trùng: Cách tính từng người,
+  // Đóng gói - giao, Đơn từng người (nay nằm trong sheet hoá đơn). Số lấy từ cùng hhTinh → khớp trang. — Monsieur Claude
+  const HDm=new Map(),dHD=h=>{let r=HDm.get(h.id);if(!r){r={h,ban:[],ht:[],quy:0,dong:[],giao:[]};HDm.set(h.id,r)}return r};
+  NGs.forEach(o=>o.ds.forEach(x=>Object.entries(x.tv||{}).forEach(([vai,t])=>{if(!Math.round(t))return;const k=/^Bán/.test(vai)?'ban':/^Đóng gói/.test(vai)?'dong':/^Giao/.test(vai)?'giao':'ht';dHD(x.h)[k].push([o.ten,t])})));
+  CHs.forEach(x=>{x.wi.forEach(h=>{const q=K.phan(h,x.dkCao)*.02+(x.cs==='CT'?0:K.phan(h,x.dkThap)*.008);if(q)dHD(h).quy+=q});x.on.forEach(h=>{if(h.thu)dHD(h).quy+=h.thu*.5*.015})});
+  if(!locT)K.HD.forEach(h=>dHD(h));   // không lọc: kê đủ mọi hoá đơn có tiền về (cả hoá đơn không ai hưởng, để đối chiếu)
+  const tenNg=a=>a.length===1?a[0][0]:a.map(([n,t])=>n+' '+fmt(Math.round(t))).join(' · '),tienNg=a=>a.length?sumBy(a,z=>z[1]):null;
+  const soHD=h=>h.la_tra?(h.ma_tra||'Trả hàng')+' (trả '+h.ma+')':h.la_hoan?h.ma+' (chi trả lại khách)':h.la_coc?h.ma+' (cọc '+h.ma_don+')':h.ma+(h.coc_trong?' (gồm cọc)':'');
+  const HDs=[...HDm.values()].map(r=>{const ban=tienNg(r.ban),ht=tienNg(r.ht),dg=tienNg(r.dong),gi=tienNg(r.giao);return {...r,cs:csCuaCN(r.h.cn)||'KHAC',tienVe:(+r.h.thu||0)+(+r.h.vat||0)+(+r.h.dv||0),
+      banT:ban,htT:ht,dongT:dg,giaoT:gi,tong:(ban||0)+(ht||0)+r.quy+(dg||0)+(gi||0)}}).sort((a,b)=>a.h.ngay<b.h.ngay?-1:a.h.ngay>b.h.ngay?1:String(a.h.ma).localeCompare(String(b.h.ma)));
+  const vtCua=o=>[...o.vt].join(' · ')||'Đóng gói / giao hàng';
+  const shHD=[['SD','Shidai'],['HT','Hiền Thủy'],['CT','Chánh Tâm'],['KHAC','Chi nhánh khác']].map(([cs,ten])=>{const rows=HDs.filter(r=>r.cs===cs);if(!rows.length)return null;
+    const tong={};const cong=(n,k,t)=>{if(!t)return;const o=tong[n]=tong[n]||{ten:n,ban:0,ht:0,quy:0,dong:0,giao:0};o[k]+=t};
+    rows.forEach(r=>{r.ban.forEach(([n,t])=>cong(n,'ban',t));r.ht.forEach(([n,t])=>cong(n,'ht',t));r.dong.forEach(([n,t])=>cong(n,'dong',t));r.giao.forEach(([n,t])=>cong(n,'giao',t))});
+    NGs.forEach(o=>o.chiaQuy.filter(c=>c.cs===cs).forEach(c=>cong(o.ten,'quy',c.tien)));
+    const ng=Object.values(tong).map(t=>{const o=NGs.find(z=>z.ten===t.ten);return {...t,vt:o?vtCua(o):'',tong:t.ban+t.ht+t.quy+t.dong+t.giao}}).filter(t=>Math.round(t.tong)).sort((a,b)=>b.tong-a.tong);
+    const qHT=Math.round(sumBy(rows,r=>r.quy)),qChia=Math.round(sumBy(ng,t=>t.quy));
+    return {ten:'HĐ '+ten,tieuDe:'HOA HỒNG THEO HOÁ ĐƠN — '+ten.toUpperCase(),phu,ghi:'thực thu tính HH = tiền về trừ VAT TK 599 và phí dịch vụ'+(qHT!==qChia&&qHT?' · quỹ hình thành '+fmt(qHT)+', chia '+fmt(qChia)+' (phần không có người nhận / làm tròn)':''),rows,
+      dong:r=>r.h.la_tra||r.h.la_hoan?{nen:'FFFDECEC'}:null,coDinhCot:2,
+      cols:[['Ngày',r=>r.h.ngay,'ngay',{w:10}],['Số HĐ / phiếu',r=>soHD(r.h),'chu',{w:17}],['Khách hàng',r=>r.h.khach||'','chu',{w:22}],['Người bán Kiot',r=>r.h.nv||'','chu',{w:16}],
+        ['Tiền về',r=>Math.round(r.tienVe),'so',{w:13}],['Thực thu tính HH',r=>Math.round(+r.h.thu||0),'so',{w:13}],
+        ['Bán hàng — người',r=>tenNg(r.ban),'chu',{w:16}],['Bán hàng',r=>r.banT,'so',{w:11}],['Hỗ trợ (online / doanh số)',r=>tenNg(r.ht),'chu',{w:16}],['Hỗ trợ',r=>r.htT,'so',{w:10}],
+        ['Quỹ cửa hàng',r=>r.quy||null,'so',{w:11}],['Đóng gói — người',r=>tenNg(r.dong),'chu',{w:15}],['Đóng gói',r=>r.dongT,'so',{w:10}],['Giao — người',r=>tenNg(r.giao),'chu',{w:15}],['Giao',r=>r.giaoT,'so',{w:10}],['Tổng HH hoá đơn',r=>r.tong||null,'so',{w:12}]],
+      sau:[{tieuDe:'TỔNG TỪNG NGƯỜI — '+ten.toUpperCase(),rows:ng,trong:'Không ai có hoa hồng ở cơ sở này',
+        cols:[['Nhân sự',t=>t.ten,'chu',{n:2}],['Vị trí',t=>t.vt,'chu'],['Bán hàng',t=>Math.round(t.ban)||null,'so'],['Hỗ trợ',t=>Math.round(t.ht)||null,'so'],['Quỹ cửa hàng',t=>Math.round(t.quy)||null,'so'],['Đóng gói',t=>Math.round(t.dong)||null,'so'],['Giao',t=>Math.round(t.giao)||null,'so'],['Tổng',t=>Math.round(t.tong),'so']]}]}}).filter(Boolean);
+  // đối chiếu sổ quỹ Kiot (cùng số tab Đối chiếu)
+  const Q=await rpc('kt_bc_hoa_hong_quy',{p_tu:tu,p_den:den}),DC=hhDcSo(K,d,ms,Q),tenCN=c=>c?csTen3(csCuaCN(c))||c:'–';
+  const LDt={khac:'Thu hộ chi nhánh khác',chia:'Chia HĐ nhiều chi nhánh',khong:'Không gắn đơn — không tính',ngoai:'Ngoài nhóm Tiền khách trả',chenh:'Chênh số tiền'};
+  const shDC={ten:'Đối chiếu sổ quỹ',tieuDe:'ĐỐI CHIẾU SỔ QUỸ KIOT — TIỀN TÍNH HOA HỒNG',phu:'Kỳ: '+kyT+' · sổ quỹ = Tiền khách trả + Thu tiền đặt cọc theo chi nhánh lập phiếu; tiền tính HH theo chi nhánh hoá đơn, trước VAT / phí dịch vụ',
+    ghi:DC.conT>=1?'CÒN LỆCH CHƯA RÕ':'khớp (sau giải thích)',rows:DC.D,
+    cols:[['Chi nhánh',x=>tenCN(x.c),'chu',{w:16}],['Sổ quỹ Kiot (khách trả + cọc)',x=>Math.round(x.quy),'so',{w:16}],['Tiền tính hoa hồng',x=>Math.round(x.hh),'so',{w:16}],['Lệch',x=>Math.round(x.lech),'so',{w:14}],
+      ['Thu ở chi nhánh khác',x=>Math.round(x.khac),'so',{w:15}],['Không tính / chênh',x=>Math.round(x.kt),'so',{w:15}],['Còn lệch',x=>Math.round(x.con),'so',{w:13}],['Kết quả',x=>Math.abs(x.con)>=1?'Còn lệch '+fmt(x.con):Math.round(x.lech)?'Khớp sau giải thích':'Khớp','chu',{w:22,tong:false}]],
+    sau:[{tieuDe:'PHIẾU THU LÀM LỆCH ('+DC.DS.length+')',rows:DC.DS,trong:'Không có phiếu lệch',
+        cols:[['Ngày',r=>r.ngay,'ngay'],['Phiếu thu',r=>r.ma,'chu'],['Khách',r=>r.khach||'','chu'],['CN lập phiếu',r=>tenCN(r.cn_quy),'chu'],['CN tính HH',r=>tenCN(r.cn_hh),'chu'],['Sổ quỹ',r=>Math.round(+r.quy)||null,'so'],['Tính HH',r=>Math.round(+r.hh)||null,'so'],['Lý do',r=>LDt[DC.lyDo(r)],'chu']]},
+      {tieuDe:'TRẢ HÀNG · TIỀN HOÀN TRONG KỲ ('+DC.TR.length+')',rows:DC.TR,trong:'Không có trả hàng / tiền hoàn',
+        cols:[['Ngày',r=>r.ngay,'ngay'],['Phiếu',r=>(r.ma||'')+(r.tra?(r.goc&&r.goc!=='?'?' (trả '+r.goc+')':''):' (chi trả lại khách)'),'chu'],['Khách',r=>r.khach||'','chu'],['Người bán (HĐ gốc)',r=>r.nv||'','chu'],
+          ['Giá trị trả',r=>r.gt,'so'],['Hoàn tiền mặt',r=>Math.round(r.hoan)||null,'so'],['Bù HĐ đổi hàng',r=>r.bu,'so'],['Trừ hoa hồng',r=>Math.round(r.tru)||null,'so']]}]};
+  shNS.ten='Tổng hợp';
+  return [shNS,...shHD,shDC,shOn,shQ,shTS]}
 async function xuatHoaHong(){const ky=bcKy(),loc={bp:S.f.hh_bp||'',ng:S.f.hh_ng||''};toast('Đang tạo file Excel hoa hồng...');
   try{const E=await napExcelJS(),wb=new E.Workbook();wb.creator='App kế toán';wb.created=new Date();
     for(const s of await xuHH(ky.tu,ky.den,ky.ms,loc))xuSheet(wb,s,ky.tu,ky.den);
@@ -9694,6 +9755,18 @@ function xuSheet(wb,s,tu,den,ws){const n=s.cols.length,DAU=3;
       o.border={top:{style:'medium',color:{argb:XANH}},bottom:V,left:V,right:V};o.alignment={horizontal:can_(c[2])};
       if(c[2]==='so')o.numFmt='#,##0;[Red]-#,##0';else if(c[2]==='pct')o.numFmt='0.0%'})}
   if(!s.rows.length){ws.getCell(DAU+1,1).value='Không có dữ liệu trong kỳ';ws.getCell(DAU+1,1).font={italic:true,color:{argb:'FF808080'}}}
+  // 02/12/2026: khối bảng phụ bên dưới bảng chính (vd tổng từng người dưới danh sách hoá đơn) — cột khối có thể gộp n cột của sheet ({n:2}). — Monsieur Claude
+  (s.sau||[]).forEach(b=>{let r=ws.rowCount+3;const pos=[];let c=1;b.cols.forEach(k=>{const m=k[3]&&k[3].n||1;pos.push([c,c+m-1]);c+=m});
+    ws.getCell(r,1).value=b.tieuDe;ws.getCell(r,1).font={bold:true,size:12,color:{argb:XANH}};ws.getRow(r).height=20;r++;
+    const ve=(vals,kieu,st)=>{b.cols.forEach((k,j)=>{const [a,e]=pos[j];if(e>a)ws.mergeCells(r,a,r,e);const o=ws.getCell(r,a),so=k[2]==='so'&&kieu!=='dau';o.value=vals[j];
+      for(let q=a;q<=e;q++){const z=ws.getCell(r,q);z.border=kieu==='tong'?{top:{style:'medium',color:{argb:XANH}},bottom:V,left:V,right:V}:VIEN;
+        if(kieu==='dau')z.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDDEBF7'}};else if(kieu==='tong')z.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7EEF7'}};else if(st)z.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF7FAFD'}}}
+      if(so)o.numFmt='#,##0;[Red]-#,##0';o.alignment={vertical:kieu==='dau'?'middle':'top',horizontal:kieu==='dau'?(k[2]==='so'?'right':'left'):can_(k[2]),wrapText:true};
+      if(kieu==='dau')o.font={bold:true,color:{argb:XANH}};else if(kieu==='tong')o.font={bold:true}});ws.getRow(r).height=kieu==='dau'?30:undefined;r++};
+    ve(b.cols.map(k=>k[0]),'dau');
+    b.rows.forEach((x,i)=>ve(b.cols.map(k=>{const v=k[1](x);if(k[2]==='so'){const n=Number(v);return v==null||v===''||!isFinite(n)?null:n}if(k[2]==='ngay')return v?fmtD(String(v).slice(0,10)):'';return v==null?'':String(v)}),'dong',i%2));
+    if(!b.rows.length){ws.getCell(r,1).value=b.trong||'Không có';ws.getCell(r,1).font={italic:true,color:{argb:'FF808080'}};r++}
+    else if(b.tong!==false)ve(b.cols.map((k,j)=>j===0?'Tổng cộng':k[2]==='so'&&!(k[3]&&k[3].tong===false)?sumBy(b.rows,x=>+k[1](x)||0):''),'tong')});
   s.cols.forEach((c,j)=>{ws.getColumn(j+1).width=c[3]&&c[3].w?c[3].w:Math.min(60,Math.max(9,w[j]+3))});
   if(s.loc!==false&&s.rows.length)ws.autoFilter={from:{row:DAU,column:1},to:{row:DAU,column:n}};
   ws.pageSetup={paperSize:9,orientation:s.doc?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:DAU+':'+DAU,
