@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.459';
-const APP_VERSION='02/12/2026 14:29';
+const APP_SO='1.460';
+const APP_VERSION='02/12/2026 14:44';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1376,7 +1376,7 @@ const can=(p,ghi)=>!!S.toi&&(S.toi.toan_quyen||((S.toi.quyen||[]).includes(p)&&(
 const coGhi=p=>can(p||S.page,true);
 // 19/10 anh: Hệ thống & cài đặt = 1 quyền riêng (Supreme / Admin / giám đốc / tick he_thong); Đổi mật khẩu mở cho mọi tài khoản
 const heThong=()=>can('he_thong')||can('chi_gd');
-const coXem=p=>p==='cd_doi_mk'?!!S.toi:/^cd_/.test(p)?heThong():/^(thue_tq|hd_vao|hd_ra|xl_hd|kho_thue|lap_hd_thue|sao_ke_hd)$/.test(p)?can('hoa_don_thue'):/^bc_(don|du_kien|ngan_sach|ton|vay|cs|hoa_hong)$/.test(p)?can('pl'):p==='lich_tt'?can('sap_tra'):/^(ho_so_ncc|ncc_noi|ncc_ngoai|lo_nk|po|bao_gia|po_nd|po_nk|dx_bs|dx_kd|vc_nd|vc_lg|bg_nd|bg_nn|gia_nd|tt_nn)$/.test(p)?can('ncc'):p==='no_kh'?can('khach_hang'):p==='no_ncc'?can('ncc'):p==='doi_soat'?can('chi')||can('tong_quan'):p==='cd_phan_quyen'?can('phan_quyen'):p==='cd_nhat_ky'||p==='cd_kiot'?can('nhat_ky'):p==='bc_dong_tien'?can('so_du')||can('pl'):p==='dong_tien'?SQ4.some(k=>can(k)):p==='pl_thuc_thu'?can('pl'):p==='chi'?can('chi')||can('chi_de_nghi')||can('chi_tt'):/^cd_/.test(p)||can(p);
+const coXem=p=>p==='cd_doi_mk'?!!S.toi:/^cd_/.test(p)?heThong():/^(thue_tq|hd_vao|hd_ra|xl_hd|kho_thue|lap_hd_thue|sao_ke_hd|dc_vc)$/.test(p)?can('hoa_don_thue'):/^bc_(don|du_kien|ngan_sach|ton|vay|cs|hoa_hong)$/.test(p)?can('pl'):p==='lich_tt'?can('sap_tra'):/^(ho_so_ncc|ncc_noi|ncc_ngoai|lo_nk|po|bao_gia|po_nd|po_nk|dx_bs|dx_kd|vc_nd|vc_lg|bg_nd|bg_nn|gia_nd|tt_nn)$/.test(p)?can('ncc'):p==='no_kh'?can('khach_hang'):p==='no_ncc'?can('ncc'):p==='doi_soat'?can('chi')||can('tong_quan'):p==='cd_phan_quyen'?can('phan_quyen'):p==='cd_nhat_ky'||p==='cd_kiot'?can('nhat_ky'):p==='bc_dong_tien'?can('so_du')||can('pl'):p==='dong_tien'?SQ4.some(k=>can(k)):p==='pl_thuc_thu'?can('pl'):p==='chi'?can('chi')||can('chi_de_nghi')||can('chi_tt'):/^cd_/.test(p)||can(p);
 // Chi: tạo đề nghị (sửa trang Chi hoặc quyền chỉ đề nghị) · sửa phiếu x (phiếu mình còn chờ duyệt) · duyệt / thanh toán (chỉ quyền chi_duyet)
 const chiTao=()=>coGhi('chi')||can('chi_de_nghi'), chiDuyet=()=>can('chi_duyet');
 // Giám đốc xác nhận lượt 2: KHÔNG đi theo Admin — chỉ Supreme hoặc tick riêng (giống hàm SQL kt_co_quyen)
@@ -1934,6 +1934,7 @@ const PAGES={
   kho_thue:{ten:'Kho sổ thuế',nv:'thue',fn:()=>pageKhoThue()},
   lap_hd_thue:{ten:'Lập hoá đơn từ kho',nv:'thue',fn:()=>pageLapHD()},
   sao_ke_hd:{ten:'Đối chiếu sao kê',nv:'thue',fn:()=>pageSaoKe()},
+  dc_vc:{ten:'Đối chiếu vận chuyển',nv:'thue',fn:()=>pageDcVc()},   // 02/12/2026 anh
   hoa_don_thue:{ten:'Đối chiếu & công việc thuế',nv:'thue',fn:()=>pageHoaDonThue()},
   // Báo cáo quản trị theo mẫu anh gửi 14/10/2026 — trước mắt 2 báo cáo (P&L + Dòng tiền); 8 nhóm đầy đủ làm dần (VIEC.md)
   pl:{ten:'1. Kết quả kinh doanh (P&L)',nv:'bao_cao',fn:()=>pageBCPL()},
@@ -9137,6 +9138,7 @@ const LOGIC2=[
  ['cong_no','Công nợ NCC','Giữ nguyên dấu Kiot: âm = công ty đang nợ NCC.','','14/10'],
  ['cong_no','Công nợ cũ','Trang công nợ nhập tay (sheet cũ) đã ẩn, chỉ để tra lại.','','08/10'],
  // ── HOÁ ĐƠN & THUẾ
+ ['thue','Đối chiếu vận chuyển (02/12)','Hoá đơn & Thuế → Đối chiếu vận chuyển: mỗi phiếu thu chuyển khoản trong kỳ (mặc định tài khoản công ty; bỏ thu khác không phải đơn hàng) · HĐ điện tử đã gắn phiếu (như trang Phiếu thu) · chứng từ Kiot của phiếu (hoá đơn được chia tiền, phiếu cục phân bổ, đơn đặt của phiếu cọc + hoá đơn của đơn đó) · hình thức vận chuyển đọc ghi chú Kiot: đơn vị (Nhất Tín, Viettel, GHTK, GHN, J&T, bưu điện, máy bay, chành, xe ghép, xe khách) → xe nhà / nhân viên giao (dòng Người giao hàng) → khách tự lấy → chỉ có COD. Kèm thu COD, ai chịu phí ship, khách có lấy hoá đơn (theo ghi chú). Thẻ "Khách lấy hoá đơn · chưa gắn" = ghi chú nói khách lấy HĐ mà phiếu chưa gắn HĐ điện tử.','Anh 02/12. Ghi chú gõ tay nên chỉ đọc được khi nhân viên ghi.','02/12'],
  ['thue','Nguồn hoá đơn','Hộ Hiền Thủy, Chánh Tâm: file 3TShop (anh xuất ra Google Sheet / kéo thả trên app).','Đọc theo tên cột.','09/10'],
  ['thue','Nguồn hoá đơn','Công ty tổng: HĐ bán từ MISA meInvoice (00:25 và 12:25), HĐ mua từ MISA Xử lý hoá đơn (00:35 và 12:35) — 2 lần / ngày (anh 03/11).','Chỉ đọc; không tính 2 ký hiệu máy tính tiền nhà hàng.','12/10'],
  ['thue','Ghép HĐ mua','Mọi phiếu chi đã trả từ 01/01 (trừ chi cá nhân) ↔ HĐ đầu vào MISA: số tiền lệch ≤ 1.000đ, ngày HĐ từ 30 ngày trước → 15 ngày sau ngày trả. Tự gắn khi 1 phiếu ↔ 1 HĐ duy nhất VÀ khớp STK người nhận (học từ lần gắn trước) / tên người nhận ≥ 50% / tên trong nội dung ≥ 80%. 1 lần trả nhiều HĐ cùng người bán: tổng HĐ = số tiền → gắn cả nhóm.','Chỉ khớp số tiền, không khớp tên / STK → không gợi ý. Không thấy → ô "Tìm HĐ MISA" (số HĐ / MST / tên) trong khung Hoá đơn đỏ.','23/10'],
@@ -10228,6 +10230,70 @@ function skBangHtml(kq,sua){const f=S.f,l=skLocDong(kq),loc=[f.sk_chieu&&(f.sk_c
       ${hdC(r.vao,r,'vao')}${hdC(r.ra,r,'ra')}<td class="sk-s">${phO(r)}</td><td>${hai(esc(String(r.gc).replace(/^Chưa (xuất HĐ|nhận HĐ đầu vào) — /,''))+(r.tay&&!kq.the?' <span class="muted">(sửa tay)</span>':''),'',r.gc)}</td></tr>`).join('')||'<tr><td colspan="15" class="m-empty">Không có dòng nào</td></tr>'}
     <tr class="tong"><td></td><td colspan="2">Tổng ${fmt(l.length)} dòng</td><td class="num neg-t">${fmt(sumBy(l,r=>r.no))}</td><td class="num pos-t">${fmt(sumBy(l,r=>r.co))}</td><td colspan="10"></td></tr></table></div>`}
 const skKyTxt=kq=>fmtD(kq.tu)+' – '+fmtD(kq.den);
+// ── ĐỐI CHIẾU VẬN CHUYỂN (02/12/2026 anh: "thêm 1 phần đối chiếu vận chuyển bên Hoá đơn & Thuế: lấy tất cả đơn chuyển tiền vào công ty, hoá đơn nào (phiếu thu có sẵn
+// thông tin — kéo từ phiếu thu sang), sử dụng hình thức vận chuyển nào") → 1 dòng / phiếu thu chuyển khoản (mặc định TK công ty): HĐ điện tử đã gắn (như trang Phiếu thu),
+// chứng từ Kiot của phiếu (kt_dc_vc), hình thức vận chuyển đọc từ ghi chú hoá đơn / đơn đặt Kiot (+ ô COD): đơn vị vận chuyển · xe khách · nhân viên giao · khách tự lấy,
+// kèm thu COD, ai chịu phí ship, khách có lấy hoá đơn không (theo ghi chú). Lọc / thẻ / tìm dùng dữ liệu đã tải. — Monsieur Claude
+const VC_DV=[['Nhất Tín',/nhất\s*tín/],['Viettel Post',/viettel/],['GHTK',/ghtk|giao hàng tiết kiệm/],['GHN',/\bghn\b|giao hàng nhanh/],['J&T',/j\s*&\s*t\b/],['Bưu điện',/vn\s*post|bưu điện/],
+  ['Ahamove / Grab',/ahamove|lalamove|grab/],['Máy bay',/máy bay/],['Chành xe',/chành/],['Xe ghép',/xe ghép|ghép xe/],['Xe khách',/xe khách|nhà xe|gửi xe|bến xe|\bbx\b|ship xe/]];
+const VC_NHOM={vc:['Gửi đơn vị vận chuyển','info'],giao:['Nhân viên giao','ok'],lay:['Khách tự lấy','teal'],chua:['Chưa ghi hình thức','warn']};
+function vcDoc(ct){const ds=(ct||[]).filter(c=>c.gc||c.cod),g=ds.map(c=>String(c.gc||'')).join('\n').normalize('NFC').toLowerCase().replace(/hóa/g,'hoá'),cod=ds.some(c=>c.cod)||/\bcod\b/.test(g);
+  let ht='',nh='chua';const dv=VC_DV.filter(([,re])=>re.test(g)).map(z=>z[0]).filter((t,i,a)=>!(t==='Xe khách'&&a.includes('Xe ghép')));   // nhiều chứng từ đi nhiều cách → hiện đủ
+  if(dv.length){ht=dv.join(' + ');nh='vc'}else if(/xe nhà|xe công ty|xe cty/.test(g)){ht='Xe nhà';nh='giao'}
+  else if(ds.some(c=>hhDocDG(c.gc||'').giao.length)||/người giao|giao hàng\s*:/.test(g)){ht='Nhân viên giao';nh='giao'}
+  else if(/khách (tự )?(qua |đến |tới )?(lấy|nhận) (hàng )?(tại|ở)|tự lấy|khách (qua|đến|tới) lấy|cầm về|lấy tại (cửa hàng|kho|shop)/.test(g)){ht='Khách tự lấy';nh='lay'}
+  else if(cod){ht='COD (chưa ghi đơn vị)';nh='vc'}
+  const m=g.match(/(?:thu\s*)?cod\s*[:\-]?\s*([\d.,]+\s*(?:k|tr|đ|vnđ|triệu)?)/),codT=cod?(m&&/\d/.test(m[1])?m[1].trim():'Có'):'';
+  const phi=/miễn (phí )?(ship|vc|vận chuyển|cước)|freeship|free ship/.test(g)?'Miễn phí':/(người nhận|khách)[^.\n/]{0,12}(chịu|trả|thanh toán|tt)[^.\n/]{0,6}(phí|ship|cước|vc)|(phí|tiền|cước)[^.\n/]{0,20}(người nhận|khách) (chịu|trả)/.test(g)?'Người nhận'
+    :/(người gửi|mình|shop|công ty|cty|kho)[^.\n/]{0,6}(chịu|trả|thanh toán)|(phí|tiền|cước)[^.\n/]{0,20}(người gửi|mình) (chịu|trả)/.test(g)?'Người gửi':'';
+  const hd=/(không|ko|k|chưa)\s*(lấy|cần|xuất)\s*(hoá đơn|hđ|hd|vat)/.test(g)?'Không':/(lấy|cần|xuất)\s*(hoá đơn|hđ|hd\b|vat)/.test(g)?'Có':'';
+  return {ht,nh,codT,phi,hd,gc:ds.map(c=>c.ma+': '+String(c.gc||'').replace(/\s*\n\s*/g,' / ')).join('\n')}}
+async function pageDcVc(){const el=$('#page'),f=S.f,kk=S.tu+'|'+S.den;
+  if(!S.cache.dcvc||S.cache.dcvc_k!==kk){el.innerHTML='<div class="m-empty">Đang tải...</div>';
+    const [d,hdt]=await Promise.all([rpc('kt_dc_vc',{p_tu:S.tu,p_den:S.den}),S.cache.hdt?null:rpc('kt_hd_thu_ds',{}).catch(()=>null)]);if(hdt)S.cache.hdt=hdt;
+    S.cache.dcvc=d.map(x=>({...x,...vcDoc(x.ct)}));S.cache.dcvc_k=kk}
+  dcVcVe()}
+function dcVcVe(){const el=$('#page'),f=S.f,D=S.cache.dcvc||[],tkF=f.vc_tk||'cty',q=boDau(f.vc_q||'').toLowerCase().trim();
+  const laCty=id=>/\bCTY\b/i.test((tk(id)||{}).ten||'');
+  const tkOK=x=>tkF==='cty'?laCty(x.tk):tkF==='tat_ca'?true:+x.tk===+tkF,csOK=x=>locCSAll()||!x.dv||locCS().includes(csCuaDV(x.dv));
+  const so=x=>hdtGhep(x.id),hdOK=x=>so(x).length>0;
+  const donHang=x=>(x.ct||[]).length||['Thu bán hàng','Thu công nợ','Thu đặt cọc'].includes((lo(x.loai)||{}).ten||'');   // bỏ thu khác (lãi NH, tiền từ TK cá nhân…) không phải đơn hàng
+  const nen=D.filter(x=>tkOK(x)&&csOK(x)&&donHang(x));
+  const LOC={vc:x=>x.nh==='vc',giao:x=>x.nh==='giao',lay:x=>x.nh==='lay',chua:x=>x.nh==='chua',co_hd:hdOK,chua_hd:x=>!hdOK(x),lay_hd:x=>x.hd==='Có'&&!hdOK(x)};
+  const l=nen.filter(x=>(!f.vc_loc||LOC[f.vc_loc](x))&&(!q||boDau([x.pma,'PT'+String(x.id).padStart(6,'0'),x.khach,x.nd,x.ht,(x.ct||[]).map(c=>c.ma).join(' '),so(x).map(h=>h.so_hd).join(' ')].join(' ')).toLowerCase().includes(q)));
+  S.cache.dcvc_l=l;
+  const th=(k,nhan,v,s,cls)=>`<div class="sk-th${f.vc_loc===k?' on':''}" onclick="S.f.vc_loc=S.f.vc_loc==='${k}'?'':'${k}';dcVcVe()"><span>${nhan}</span><b class="${cls||''}">${v}</b>${s?`<span class="muted" style="font-size:11.5px">${s}</span>`:''}</div>`;
+  const t=k=>nen.filter(LOC[k]),tien=a=>fmt(sumBy(a,x=>+x.so_tien||0));
+  const the=`<div class="bc-k sk-k"><div class="sk-th${!f.vc_loc?' on':''}" onclick="S.f.vc_loc='';dcVcVe()"><span>Tiền vào · tất cả ${fmt(nen.length)} phiếu</span><b>${tien(nen)}</b></div>
+      ${th('vc','Gửi đơn vị vận chuyển',tien(t('vc')),fmt(t('vc').length)+' phiếu')}${th('giao','Nhân viên giao · khách tự lấy',tien([...t('giao'),...t('lay')]),fmt(t('giao').length+t('lay').length)+' phiếu')}</div>
+    <div class="bc-k sk-k" style="margin-top:0">${th('co_hd','Đã gắn hoá đơn điện tử',fmt(t('co_hd').length)+' / '+fmt(nen.length))}${th('lay_hd','Khách lấy hoá đơn · chưa gắn',fmt(t('lay_hd').length),'',t('lay_hd').length?'neg-t':'')}${th('chua','Chưa ghi hình thức vận chuyển',fmt(t('chua').length),'',t('chua').length?'neg-t':'')}</div>`;
+  const TKs=[...new Set(D.map(x=>+x.tk))].sort((a,b)=>a-b);
+  const chonTK=`<select class="m-in" style="width:auto" onchange="S.f.vc_tk=this.value;dcVcVe()"><option value="cty" ${tkF==='cty'?'selected':''}>Tài khoản công ty</option><option value="tat_ca" ${tkF==='tat_ca'?'selected':''}>Mọi tài khoản ngân hàng</option>${TKs.map(id=>`<option value="${id}" ${String(tkF)===String(id)?'selected':''}>${esc((tk(id)||{}).ten||'TK '+id)}</option>`).join('')}</select>`;
+  const hai=(a,b,t)=>`<div class="sk-2"${t?` title="${esc(t)}"`:''}><div>${a}</div>${b?`<div class="muted">${b}</div>`:''}</div>`,tr=v=>v||'<span class="muted">–</span>';
+  const hdO=x=>{const h=so(x);if(!h.length)return thuCanHD(x)||x.hd==='Có'?pill('Chưa gắn',x.hd==='Có'?'bad':'warn'):'<span class="muted">–</span>';
+    return h.map(z=>`<span class="m-link" onclick="event.stopPropagation();hdXem('${esc(z.so_hd)}','CTY','${String(z.ngay_hd||z.ngay||'').slice(0,10)}','${esc(z.hd_ma)}','ra')">${esc(z.so_hd)}</span>`).join(', ')+`<div class="muted" style="font-size:11.5px">${esc([...new Set(h.map(z=>fmtD(String(z.ngay_hd||z.ngay||'').slice(0,10))))].join(', '))}</div>`};
+  const ctO=x=>{const c=x.ct||[];if(!c.length)return x.pma?hai(esc(x.pma),'không gắn hoá đơn Kiot'):'<span class="muted">Phiếu nhập trên app</span>';
+    return hai(c.map(z=>esc(z.ma)).join(', '),esc(x.pma||''),c.map(z=>z.ma+' · '+fmtD(z.ngay)+' · '+fmt(z.tong)).join('\n'))};
+  const moi=f.vc_moi||50,[a,b,trg]=phanTrang('vc',l.length,moi),pg=l.length>moi?thanhTrang('vc',l.length,moi,trg,'phiếu'):'';
+  const bang=`<div class="scroll"><table class="m-t sk-t" style="min-width:1280px"><colgroup><col style="width:88px"><col style="width:90px"><col><col style="width:110px"><col style="width:104px"><col style="width:138px"><col style="width:122px"><col style="width:82px"><col style="width:94px"><col style="width:72px"><col style="width:190px"></colgroup>
+    <tr class="sk-nh"><th colspan="4" class="sk-c">Phiếu thu chuyển khoản</th><th colspan="2" class="sk-a">Hoá đơn</th><th colspan="5" class="sk-b">Vận chuyển (ghi chú Kiot)</th></tr>
+    <tr class="sk-cot"><th class="sk-c2">Ngày</th><th class="sk-c2">Số phiếu</th><th class="sk-c2">Khách · nội dung</th><th class="num sk-c2">Số tiền</th><th class="sk-a2">HĐ điện tử</th><th class="sk-a2">Chứng từ Kiot</th>
+      <th class="sk-b2">Hình thức</th><th class="sk-b2">Thu COD</th><th class="sk-b2">Phí ship</th><th class="sk-b2">Lấy HĐ</th><th class="sk-b2">Ghi chú</th></tr>
+    ${l.slice(a,b).map(x=>`<tr class="click" onclick="moPhieu('PT',${x.id})"><td class="nw">${fmtD(x.ngay)}</td><td class="nw">${hai('PT'+String(x.id).padStart(6,'0'),esc(((tk(x.tk)||{}).ten||'').replace(/\s*-\s*\d+$/,'')))}</td>
+      <td class="ten">${hai(esc(x.khach||''),esc(x.nd||''),(x.khach||'')+'\n'+(x.nd||''))}</td><td class="num"><b>${fmt(x.so_tien)}</b></td><td>${hdO(x)}</td><td>${ctO(x)}</td>
+      <td>${x.ht?pill(x.ht,VC_NHOM[x.nh][1]):pill('Chưa ghi','warn')}</td><td class="nw">${tr(esc(x.codT))}</td><td class="nw">${tr(x.phi)}</td><td class="nw">${tr(x.hd)}</td>
+      <td><div class="muted" style="font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="${esc(x.gc)}">${esc(x.gc.replace(/^[^:]*:\s*/,''))||'–'}</div></td></tr>`).join('')||'<tr><td colspan="11" class="m-empty">Không có phiếu thu phù hợp</td></tr>'}
+    ${l.length?`<tr class="tong"><td colspan="3"><b>Cộng ${fmt(l.length)} phiếu</b></td><td class="num"><b>${fmt(sumBy(l,x=>+x.so_tien||0))}</b></td><td colspan="7"></td></tr>`:''}</table></div>${pg}`;
+  el.innerHTML=`<section class="tq2"><div class="tq2-h" style="flex-wrap:wrap;row-gap:8px"><b class="nw">Đối chiếu vận chuyển</b><span class="badge">Phiếu thu chuyển khoản · ${esc(fmtD(S.tu))} – ${esc(fmtD(S.den))}</span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${chonTK}<input class="m-in" type="search" style="width:260px" placeholder="Tìm phiếu, khách, HĐ, hình thức..." value="${esc(f.vc_q||'')}" onchange="S.f.vc_q=this.value;S.f.vc_tr=1;dcVcVe()"><button class="m-btn out" onclick="dcVcExcel()">${IC_XLS} Excel</button></span></div>
+    ${the}${bang}</section>`}
+async function dcVcExcel(){const l=S.cache.dcvc_l||[];toast('Đang tạo file...');
+  try{const E=await napExcelJS(),wb=new E.Workbook();xuSheet(wb,{ten:'Đối chiếu vận chuyển',tieuDe:'ĐỐI CHIẾU VẬN CHUYỂN — PHIẾU THU CHUYỂN KHOẢN',rows:l,
+      cols:[['Ngày',x=>x.ngay,'ngay',{w:11}],['Số phiếu',x=>'PT'+String(x.id).padStart(6,'0'),'chu',{w:11}],['Tài khoản',x=>(tk(x.tk)||{}).ten||'','chu',{w:18}],['Khách',x=>x.khach||'','chu',{w:24}],['Nội dung',x=>x.nd||'','chu',{w:30}],
+        ['Số tiền',x=>+x.so_tien||0,'so',{w:14}],['HĐ điện tử',x=>hdtGhep(x.id).map(h=>h.so_hd).join(', '),'chu',{w:14}],['Chứng từ Kiot',x=>(x.ct||[]).map(c=>c.ma).join(', ')||x.pma||'','chu',{w:18}],
+        ['Hình thức vận chuyển',x=>x.ht||'Chưa ghi','chu',{w:18}],['Thu COD',x=>x.codT,'chu',{w:10}],['Phí ship',x=>x.phi,'chu',{w:11}],['Khách lấy HĐ',x=>x.hd,'chu',{w:9}],['Ghi chú Kiot',x=>x.gc,'chu',{w:60}]]},S.tu,S.den);
+    const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download='Doi-chieu-van-chuyen_'+S.tu+'_'+S.den+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Đã xuất file')}catch(e){toast('Không xuất được: '+e.message,1)}}
 async function pageSaoKe(){const el=$('#page'),f=S.f,g=can('hoa_don_thue',true);
   if(!S.cache.sk_ds)el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const ds=S.cache.sk_ds||await rpc('kt_sao_ke_ds');S.cache.sk_ds=ds;
