@@ -94,6 +94,24 @@ async function ghi(bang: string, rows0: any[]) {
     if (!r.ok) throw new Error(`Ghi ${bang} lỗi ${r.status} ${(await r.text()).slice(0, 200)}`);
   }
 }
+// 02/12/2026 (VIEC 445): phiếu trả có hoá đơn gốc chưa có trong app (bán trước 01/01/2026) hoặc trả nhanh không hoá đơn → hoa hồng không biết
+// người bán, phiếu trả rơi mất. Hỏi Kiot: HĐ gốc → người bán / mã / khách của HĐ; không HĐ → người bán / khách trên phiếu trả. Tối đa 15 phiếu / lần,
+// lỗi không làm hỏng lần kéo. Monsieur Claude
+async function traGoc() {
+  const r = await sb('rpc/kt_tra_can_goc', {}, 'return=representation'); if (!r.ok) return 'lỗi ' + r.status;
+  const ds: any[] = await r.json(); let n = 0;
+  for (const t of ds) {
+    try {
+      let nv = null, ma = null, kh = null;
+      if (t.hoa_don_id) { const h = await kiotMot('invoices/' + t.hoa_don_id); if (h) { nv = h.soldByName ?? null; ma = h.code ?? null; kh = h.customerName ?? null; } }
+      if (!nv) { const x = await kiotMot('returns/' + t.id); if (x) { nv = x.soldByName ?? null; kh = kh ?? x.customerName ?? null; } }
+      await fetch(SB + '/rest/v1/kt_kiot_tra_hang?id=eq.' + t.id, { method: 'PATCH', headers: { ...sbH, Prefer: 'return=minimal' },
+        body: JSON.stringify({ goc_ma: ma, goc_nv: nv, goc_khach: kh, goc_luc: new Date().toISOString() }) });
+      n++;
+    } catch (_) { /* lần sau thử lại */ }
+  }
+  return n;
+}
 // 14/10/2026: danh mục nhóm hàng (cha / con) + kênh bán — vài chục dòng, kéo đầy đủ
 async function danhMuc() {
   const nhom = await kiotHet('categories', { hierachicalData: 'false' });
@@ -404,6 +422,7 @@ Deno.serve(async req => {
       kq[k] = { kieu: moc ? 'phan_sua' : 'day_du', so_dong: ds.length };
       if (moc && !body.tu) for (const x of ds) for (const d of (x.invoiceDetails || x.returnDetails || x.purchaseOrderDetails || [])) if (d.productId) phatSinh.add(Number(d.productId));
     }
+    if (kq.tra_hang) { try { const g = await traGoc(); if (g) kq.tra_goc = g; } catch (_) { /* không chặn */ } }
     // tồn giữa ngày: chỉ khi lần này không kéo đầy đủ hàng
     if (phatSinh.size && !(kq.hang && kq.hang.kieu === 'day_du')) kq.ton_cap_nhat = await tonGiuaNgay(phatSinh);
     if (kq.hoa_don || kq.hang) { const g = await sb('rpc/kt_tinh_gia_von', { p_tat_ca: false }, 'return=representation'); kq.gia_von = g.ok ? await g.json() : 'lỗi ' + g.status; }
