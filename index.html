@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.474';
-const APP_VERSION='03/12/2026 14:11';
+const APP_SO='1.475';
+const APP_VERSION='03/12/2026 14:19';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -8214,10 +8214,12 @@ async function luuNap(){const n=S.cache.kt_nap,ngay=($('#kt-ngay')||{}).value;if
   try{const r=await rpc('kt_nap_ton_thue',{p_hkd:dv,p_ngay_chot:ngay,p_ten_file:n.file,p_ds:n.ds.map(x=>({...x,ten:String(x.ten||''),nhom:String(x.nhom||''),dvt:String(x.dvt||'')}))});
     toast(`Đã lưu ${fmt(r.so_ma)} mã · kỳ ${r.ky}`);S.cache.kt_nap=null;S.f.kt_ky=r.ky;render()}catch(e){alert(e.message)}}
 function vungNap(){return `<label class="kt-up kt-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');if(event.dataTransfer.files[0])napFile3T(event.dataTransfer.files[0])">
-  <input type="file" accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" hidden onchange="if(this.files[0])napFile3T(this.files[0])">${IC_XLS}<div><b>Kéo thả file Excel / Word / PDF vào đây</b><br><span class="m-link">hoặc chọn file</span><br><span class="muted">File tồn kho 3TShop: mã hàng, tên hàng, số lượng tồn, giá vốn... — đọc ngay trên máy, không gửi file đi đâu</span></div></label>`}
+  <input type="file" accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" hidden onchange="if(this.files[0])napFile3T(this.files[0])">${IC_XLS}<div><b>Kéo thả file Excel / Word / PDF vào đây</b><br><span class="m-link">hoặc chọn file</span><br><span class="muted">File tồn kho: mã hàng, tên hàng, số lượng tồn, giá vốn... — đọc ngay trên máy, không gửi file đi đâu</span></div></label>`}
 // KHO SỔ THUẾ — khối 3 "Đối chiếu & Chốt kỳ" đủ 4 bước (14/10/2026): nạp file → chênh lệch với tồn dự kiến → điều chỉnh → khoá quý
 const LY_DO_DCT=['Kiểm kê thừa / thiếu','Hàng hỏng, huỷ','Hoá đơn chưa ghi nhận / sai mã hàng','Xuất dùng nội bộ, biếu tặng','Khác'];
 function kt34(hkd,ky,tg,d){
+  if(hkd!=='CTY')return `<section class="tq2"><div class="tq2-h"><span class="tq2-n" style="--c:var(--ok)">3</span><b>Tồn đầu</b><span class="muted">${dvThueTen(hkd)}</span><span class="badge">Nạp 1 lần · chốt ${ky?esc(ky):'—'}</span></div>
+    <div class="tq2-2"><div>${vungNap()}</div><div id="kt-nap">${S.cache.kt_nap?'':`<div class="m-kv">${[['Tồn đang dùng',ky?esc(ky):'Chưa có'],['Số mã hàng',fmt(tg.so_ma||0)],['SL tồn (file)',fmt(tg.cuoi_sl||0)],['Giá trị tồn (file)',fmt(tg.cuoi_tien||0)],['Cập nhật lúc',tg.keo_luc?fmtDT(tg.keo_luc):'—']].map(([x,y])=>`<div>${x}</div><div>${y}</div>`).join('')}</div>`}</div></div></section>`;
   const f=S.f,g=coGhi('hoa_don_thue'),khoa=d&&d.khoa,ql=['supreme','admin'].includes((S.toi||{}).vi_tri);
   const xong=[!!(d&&d.co_file),!!(d&&d.co_file&&(d.so_lech===0||d.dieu_chinh.length)),!!(d&&d.co_file&&d.so_lech===0),!!khoa];
   const buocDau=xong.indexOf(false)<0?4:xong.indexOf(false)+1,b=f.kt_b||buocDau;
@@ -8329,10 +8331,11 @@ async function pageKhoThue(){
   const buoc=(n,c,t,body)=>`<div class="kt-b" style="--c:var(--${c})"><div class="kt-bh"><span class="tq2-n" style="--c:var(--${c})">${n}</span><b>${t}</b></div>${body}</div>`;
   const k4=(c,ic,l1,v,on)=>`<div class="m-k ${on?'click':''}" style="--c:var(--${c})" ${on?`onclick="${on}"`:''}><div class="m-ic">${IC_T[ic]}</div><div><div class="l">${l1}</div><div class="v">${v}</div></div></div>`;
   setTimeout(()=>{if(S.cache.kt_nap)veNap()},0);
-  el.innerHTML=`<div class="kt-luong">${buoc(1,'info','Nhập tồn đầu kỳ','<div class="muted">Công ty THT: file NXT hằng tháng (dịch vụ bàn giao). 2 hộ: file Excel XNT. Thiếu nhóm hàng thì app tự xếp theo tên.</div>')}<span class="kt-mt">→</span>
+  // 03/12 anh: 2 HKD = file tồn nạp 1 lần, sau đó hoá đơn lập trên app trừ tồn ngay — không đối chiếu, không chốt kỳ (khác công ty)
+  el.innerHTML=`${hkd!=='CTY'?`<div class="kt-luong">${buoc(1,'info','Tồn đầu (nạp 1 lần)','<div class="muted">File Excel tồn của hộ, làm số đầu.</div>')}<span class="kt-mt">→</span>${buoc(2,'info','Lập hoá đơn trên app','<div class="muted">Hoá đơn & Thuế → Lập hoá đơn từ kho, chọn hộ kinh doanh.</div>')}<span class="kt-mt">→</span>${buoc(3,'ok','Trừ tồn ngay','<div class="muted">Lưu đơn là trừ tồn; xoá đơn thì tồn trả lại.</div>')}</div>`:`<div class="kt-luong">${buoc(1,'info','Nhập tồn đầu kỳ','<div class="muted">File NXT hằng tháng (dịch vụ bàn giao). Thiếu nhóm hàng thì app tự xếp theo tên.</div>')}<span class="kt-mt">→</span>
       ${buoc(2,'info','Theo dõi phát sinh trong kỳ','<div class="muted">Hoá đơn đầu vào → nhập · hoá đơn đầu ra → xuất (theo mã hàng). Bổ sung nhập / xuất chưa có hoá đơn.</div>')}<span class="kt-mt">→</span>
       ${buoc(3,'ok','Theo dõi tồn dự kiến','<div class="muted">Tồn dự kiến = Tồn đầu kỳ + Nhập − Xuất ± Điều chỉnh hợp lệ.</div>')}<span class="kt-mt">→</span>
-      ${buoc(4,'warn','Đối chiếu & Chốt kỳ','<div class="muted">Nhận file tồn cuối kỳ mới, so với tồn dự kiến, xử lý chênh lệch, khoá kỳ.</div>')}</div>
+      ${buoc(4,'warn','Đối chiếu & Chốt kỳ','<div class="muted">Nhận file tồn cuối kỳ mới, so với tồn dự kiến, xử lý chênh lệch, khoá kỳ.</div>')}</div>`}
     <section class="tq2"><div class="tq2-h"><span class="tq2-n" style="--c:var(--info)">1</span><b>Tồn sổ thuế</b><span class="muted">Xem tồn theo mã hàng, nhóm hàng</span>
         <span style="margin-left:auto;display:flex;gap:8px"><select class="m-in" onchange="S.f.kt_dv=this.value;S.f.kt_ky=null;S.f.kt_b=null;S.f.kt_tr=1;render()">${DV_THUE.map(([h,t])=>`<option value="${h}" ${h===hkd?'selected':''}>${t}</option>`).join('')}</select>
         <select class="m-in" onchange="S.f.kt_ky=this.value;S.f.kt_tr=1;S.f.kt_b=null;render()">${kyL.map(x=>`<option ${x===ky?'selected':''}>${x}</option>`).join('')||'<option>—</option>'}</select></span></div>
@@ -8349,8 +8352,8 @@ async function pageKhoThue(){
           ${moi?`<td class="num ${x.tru>0?'neg-t':x.tru<0?'pos-t':''}">${x.tru?(x.tru>0?'−':'+')+fmt(Math.abs(x.tru)):''}</td><td class="num"><b>${fmt(x.con)}</b></td>`:''}
           <td class="num">${fmt(Math.round(x.gv))}</td><td class="num">${fmt(x.gt)}</td><td class="c">${pill(...ttT(x))}</td></tr>`).join('')||`<tr><td colspan="${moi?14:12}" class="m-empty">Không có mã hàng</td></tr>`}</table></div>
       ${thanhTrang('kt',l.length,soT,tr,'mã hàng'+(ton.length===5000?' (5000 mã giá trị lớn nhất)':''))}`}</section>
-    <div><section class="tq2"><div class="tq2-h"><span class="tq2-n" style="--c:var(--info)">2</span><b>${moi?'Phát sinh theo hoá đơn':'Phát sinh trong kỳ'}</b><span class="muted">${moi?'':'Nhập – xuất theo hoá đơn '+(ky||'')}</span>
-        ${moi?`<div class="m-seg" style="margin-left:auto">${[['sau',`Sau ngày chốt ${sauD} (${dsS.length})`],['trong',`Trong kỳ ${ky} (${ps.length})`]].map(([kk,t])=>`<button class="${(f.kt_ps2||'sau')===kk?'on':''}" onclick="S.f.kt_ps2='${kk}';render()">${esc(t)}</button>`).join('')}</div>`:''}</div>
+    <div><section class="tq2"><div class="tq2-h"><span class="tq2-n" style="--c:var(--info)">2</span><b class="nw">${moi?'Phát sinh theo hoá đơn':'Phát sinh trong kỳ'}</b><span class="muted">${moi?'':'Nhập – xuất theo hoá đơn '+(ky||'')}</span>
+        ${moi?`<div class="m-seg" style="margin-left:auto;width:max-content">${[['sau',hkd==='CTY'?`Sau ngày chốt ${sauD} (${dsS.length})`:`Hoá đơn trên app (${dsS.length})`],['trong',`Trong kỳ ${ky} (${ps.length})`]].map(([kk,t])=>`<button class="${(f.kt_ps2||'sau')===kk?'on':''}" onclick="S.f.kt_ps2='${kk}';render()">${esc(t)}</button>`).join('')}</div>`:''}</div>
         ${moi&&(f.kt_ps2||'sau')==='sau'?ktSauChot(dsS,hkd):`
         <div class="m-seg" style="margin-bottom:10px;width:max-content">${[['tat_ca','Tất cả'],['nhap','Nhập'],['xuat','Xuất']].map(([kk,t])=>`<button class="${tabP===kk?'on':''}" onclick="S.f.kt_ps='${kk}';S.f.kp_tr=1;render()">${t} (${ps.filter(x=>kk==='tat_ca'||(kk==='nhap'?x.loai==='Nhập':x.loai==='Xuất')).length})</button>`).join('')}</div>
         <div class="scroll"><table class="m-t"><tr><th>Ngày</th><th class="c">Loại</th><th>Số chứng từ</th><th>Mã hàng</th><th>Tên hàng</th><th class="num">SL (+/-)</th><th class="num">Đơn giá</th><th class="num">Giá trị</th><th class="c">Trạng thái</th></tr>
@@ -9222,6 +9225,7 @@ const LOGIC2=[
   ['bao_cao','P&L — bấm xem chi tiết (09/11)','Bấm ô số mọi tháng: T1–T8 → các mục trong 4 file P&L tạo nên số (mã mục · tên · cơ sở) + bảng phiếu chi app T1–T8 cùng loại để tham khảo gồm khoản gì (không cộng vào số); từ T9 → phiếu chi + khoản định kỳ. Tab So sánh cơ sở: bấm ô = chỉ phiếu của cơ sở đó; cột % sau mỗi cơ sở = số dòng / doanh thu thuần của CHÍNH cơ sở đó (chi phí lấy trị tuyệt đối, lợi nhuận giữ dấu), Excel có cột % tương ứng. Tab Luỹ kế năm: tự lấy cả năm của kỳ đang xem, số TỪNG THÁNG + cột Luỹ kế năm (đến tháng hiện tại) + TB / tháng, ô bấm được.','Kế toán 09/11 mục 5, 6, 9.','09/11'],
  ['thue','Kho sổ thuế','Kỳ theo quý. Tồn dự kiến = tồn đầu + nhập theo HĐ vào − xuất theo HĐ ra + điều chỉnh.','Lệch = tồn file 3TShop − dự kiến.','14/10'],
  ['thue','Kho sổ thuế','4 bước: nạp file → so lệch → điều chỉnh (có lý do) → khoá quý.','Khoá xong không nạp lại / sửa điều chỉnh; mở khoá: Supreme / Admin.','14/10'],
+ ['thue','Kho sổ thuế — 2 HKD (03/12)','2 hộ: file tồn Excel nạp 1 LẦN làm số đầu; sau đó mọi đơn hoá đơn lập trên app (Lập hoá đơn từ kho) trừ tồn NGAY khi lưu, cả Nháp lẫn Đã xuất HĐ; xoá đơn thì tồn trả lại.','Không đối chiếu, không chốt kỳ, không nạp file hoá đơn (khác công ty). 2 hộ không có MISA.','03/12'],
  ['thue','Kho sổ thuế — tồn hiện tại (03/12)','Kỳ mới nhất: Tồn hiện tại = tồn cuối file − HĐ xuất sau ngày chốt + khách trả / HĐ điều chỉnh giảm. Khối 2 tab "Sau ngày chốt": từng dòng HĐ + trạng thái Đã trừ / Chưa trừ được / Bỏ qua.','Khớp mã theo thứ tự: gán tay theo tên (1 lần, mọi HĐ cùng tên) → đúng mã → mã gốc chia biến thể .1 → .2 (hết .1 mới sang .2) → mã model trong tên file (đúng 1 mã). Lập HĐ từ kho dùng cùng hàm kt_thue_tru_ma.','03/12'],
  ['thue','Ngày hoá đơn','Ngày HĐ ngoài 01/01/2025 → hôm nay coi là gõ sai, liệt kê ở Đối soát lỗi.','','09/10'],
  // ── BÁO CÁO & CHỐT KỲ
