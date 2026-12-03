@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.472';
-const APP_VERSION='03/12/2026 09:08';
+const APP_SO='1.473';
+const APP_VERSION='03/12/2026 14:00';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -8266,20 +8266,65 @@ async function khoaKyThue(hkd,ky,khoa,lech){
   if(khoa&&!confirm(lech?`Còn ${lech} mã lệch chưa điều chỉnh. Vẫn khoá kỳ ${ky}?`:`Khoá kỳ ${ky}? Sau khi khoá không nạp lại file / sửa điều chỉnh được.`))return;
   if(!khoa&&!confirm(`Mở khoá kỳ ${ky}?`))return;
   await save('kt_thue_khoa_ky',{p_hkd:hkd,p_ky:ky,p_khoa:khoa},khoa?'Đã khoá kỳ '+ky:'Đã mở khoá');render()}
+// HĐ sau ngày chốt kỳ (03/12/2026): từng dòng hàng + đã trừ vào mã nào; dòng chưa trừ được → Gán mã (1 lần theo tên, HĐ sau cùng tên tự trừ). — Monsieur Claude
+const SC_TT={ma:['Đã trừ','ok'],model:['Đã trừ · mã model','ok'],bien_the:['Đã trừ · chia biến thể','ok'],bo_qua:['Bỏ qua',''],chua:['Chưa trừ được','bad']};
+function ktSauChot(ds,hkd){
+  const f=S.f,g=coGhi('hoa_don_thue'),tab=f.kt_sc||'tat_ca',lT={tat_ca:x=>true,da:x=>['ma','model','bien_the'].includes(x.cach),chua:x=>x.cach==='chua',bo_qua:x=>x.cach==='bo_qua'};
+  const l=ds.filter(lT[tab]||lT.tat_ca),[a,b,tr]=phanTrang('ksc',l.length,10);S.cache.kt_sc=l;
+  return `<div class="m-seg" style="margin-bottom:10px;width:max-content">${[['tat_ca','Tất cả'],['da','Đã trừ'],['chua','Chưa trừ được'],['bo_qua','Bỏ qua']].map(([kk,t])=>{const n=ds.filter(lT[kk]).length;
+      return `<button class="${tab===kk?'on':''}" onclick="S.f.kt_sc='${kk}';S.f.ksc_tr=1;render()">${t} (${n})</button>`}).join('')}</div>
+    <div class="scroll"><table class="m-t" style="table-layout:fixed"><colgroup><col style="width:105px"><col style="width:105px"><col><col style="width:120px"><col style="width:200px"><col style="width:190px">${g?'<col style="width:110px">':''}</colgroup><tr><th>Ngày</th><th>Số HĐ</th><th>Tên hàng trên hoá đơn</th><th class="num">SL tồn (+/-)</th><th>Mã sổ thuế</th><th class="c">Trạng thái</th>${g?'<th class="c"></th>':''}</tr>
+      ${l.slice(a,b).map((x,i)=>{const t=SC_TT[x.cach]||SC_TT.chua,khop=x.cach!=='chua'&&x.cach!=='bo_qua';
+        return `<tr><td class="nw">${fmtD(x.ngay)}</td><td class="nw">${esc(soHD(x.so_hd||''))}</td><td class="ten" title="${esc(x.ten||'')}">${/^\s*điều chỉnh/i.test(x.ten||'')?(x.sl<0?'Khách trả: ':'Điều chỉnh: ')+esc(tenHD(x.ten)):esc(x.ten||'')}</td>
+        <td class="num ${x.sl>0?'neg-t':'pos-t'}">${x.sl>0?'−':'+'}${fmt(Math.abs(x.sl))}</td><td class="nw">${khop?esc(x.ma)+(x.cach==='bien_the'?'<span class="muted">.1 → …</span>':''):'<span class="muted">—</span>'}${x.gan?' <span class="muted">(đã gán)</span>':''}</td>
+        <td class="c">${pill(...t)}</td>${g?`<td class="c nw">${x.cach==='chua'?`<button class="m-btn" style="height:26px;font-size:11.5px" onclick="formGanMa(${a+i},'${hkd}')">Gán mã</button>`
+          :x.gan?`<button class="m-btn" style="height:26px" title="Sửa mã gán" onclick="formGanMa(${a+i},'${hkd}')">✏</button> <button class="m-btn" style="height:26px;color:var(--bad)" title="Bỏ gán" onclick="xoaGanMa(${a+i},'${hkd}')">✕</button>`:''}</td>`:''}</tr>`}).join('')
+        ||`<tr><td colspan="${g?7:6}" class="m-empty">Không có dòng hoá đơn</td></tr>`}</table></div>
+    ${thanhTrang('ksc',l.length,10,tr,'dòng')}`;
+}
+const tenHD=t=>{t=String(t||'');if(/^\s*điều chỉnh/i.test(t)){const m=t.match(/"(.*)"\s*số thứ tự/)||t.match(/"(.*)"/);if(m)t=m[1]}return t.trim()};
+async function formGanMa(i,hkd){
+  const x=S.cache.kt_sc[i];if(!x)return;
+  let ds=S.cache.kt_ton_q?null:S.cache.kt_ton;if(!ds)ds=await rpc('kt_thue_xnt_ct',{p_hkd:hkd,p_ky:S.f.kt_ky_cur,p_tim:null});S.cache.kt_gan_ds=ds;
+  const tu=s=>String(s||'').normalize('NFC').toLowerCase().split(/[^0-9a-zà-ỹđ]+/i).filter(w=>w.length>=2),w=new Set(tu(tenHD(x.ten)));
+  const gy=ds.map(y=>({y,d:tu(y.ten).filter(z=>w.has(z)).length})).filter(z=>z.d>=2).sort((p,q)=>q.d-p.d||(+q.y.cuoi_sl)-(+p.y.cuoi_sl)).slice(0,6);
+  modal(`<h2>Gán mã sổ thuế</h2><div class="form" id="f">
+    <label class="full">Tên hàng trên hoá đơn<input value="${esc(tenHD(x.ten))}" disabled></label>
+    <label class="full">Mã sổ thuế<input name="ma" list="dl-gan" value="${x.gan&&x.cach!=='bo_qua'?esc(x.ma||''):''}" autocomplete="off"></label>
+    <datalist id="dl-gan">${ds.map(y=>`<option value="${esc(y.ma)}">${esc(String(y.ten||'').slice(0,80))} · tồn ${fmt(y.cuoi_sl)}</option>`).join('')}</datalist>
+    ${gy.length?`<div class="full"><div class="muted" style="margin-bottom:4px">Gợi ý theo tên</div><div class="scroll"><table class="m-t">${gy.map(({y})=>`<tr class="click" onclick="$('#f [name=ma]').value='${esc(y.ma)}'"><td class="nw">${esc(y.ma)}</td><td class="ten">${esc(y.ten||'')}</td><td class="num">${fmt(y.cuoi_sl)}</td></tr>`).join('')}</table></div></div>`:''}
+    <div class="full" style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="gan-bo" style="width:16px;height:16px;margin:0"><span style="cursor:pointer" onclick="$('#gan-bo').click()">Không phải hàng trong sổ thuế (phí vận chuyển, dịch vụ…) — bỏ qua</span></div></div>
+    <div class="acts"><span class="badge" style="margin-right:auto">Áp dụng mọi hoá đơn cùng tên hàng</span><button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" onclick="luuGanMa(${i},'${hkd}')">Lưu</button></div>`);
+}
+async function luuGanMa(i,hkd){
+  const x=S.cache.kt_sc[i],bo=$('#gan-bo').checked,ma=String($('#f [name=ma]').value||'').trim().toUpperCase(),ds=S.cache.kt_gan_ds||[];
+  if(!bo&&!ma)return alert('Nhập mã sổ thuế hoặc tick bỏ qua');
+  if(!bo&&!ds.some(y=>{const m=String(y.ma).toUpperCase();return m===ma||m.replace(/\.\d+$/,'')===ma}))return alert('Mã '+ma+' không có trong file tồn kỳ '+(S.f.kt_ky_cur||''));
+  await save('kt_thue_ma_gan_luu',{p_hkd:hkd,p_ten:x.ten,p_ma:bo?'':ma},'Đã gán — các hoá đơn cùng tên tự trừ');render()}
+async function xoaGanMa(i,hkd){const x=S.cache.kt_sc[i];if(!x||!confirm('Bỏ gán mã cho "'+tenHD(x.ten)+'"? Các hoá đơn cùng tên quay về "Chưa trừ được".'))return;
+  await save('kt_thue_ma_gan_luu',{p_hkd:hkd,p_ten:x.ten,p_ma:'',p_xoa:true},'Đã bỏ gán');render()}
 async function pageKhoThue(){
   const el=$('#page'),f=S.f;el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const b=await rpc('kt_bc_thue',{p_tu:'2025-01-01',p_den:homNay()});
-  const hkd=f.kt_dv||'CTY',kyL=b.xnt.filter(x=>x.hkd===hkd).map(x=>x.ky).sort().reverse(),ky=kyL.includes(f.kt_ky)?f.kt_ky:kyL[0];
+  // 03/12: xếp kỳ theo ngày chốt (trước xếp chữ → '2026-Q3' đứng trên '2026-10', 2 hộ mặc định mở nhầm Q3)
+  const kySo=k=>/^\d{4}-Q[1-4]$/.test(k)?k.slice(0,4)+'-'+String(+k.slice(-1)*3).padStart(2,'0')+'-9':k+'-8';
+  const hkd=f.kt_dv||'CTY',kyL=b.xnt.filter(x=>x.hkd===hkd).map(x=>x.ky).sort((p,q)=>kySo(q).localeCompare(kySo(p))),ky=kyL.includes(f.kt_ky)?f.kt_ky:kyL[0];
   const kyThg=/^\d{4}-\d{2}$/.test(ky||'');   // 03/11: kho THT kỳ theo tháng (file NXT hằng tháng), 2 hộ theo quý
   const qTu=!ky?null:kyThg?ky+'-01':ky.slice(0,4)+'-'+String((+ky.slice(-1)-1)*3+1).padStart(2,'0')+'-01',qDen=!ky?null:kyThg?ymd(new Date(+ky.slice(0,4),+ky.slice(5,7),0)):ymd(new Date(+ky.slice(0,4),(+ky.slice(-1))*3,0));
-  const [ton,ps,dcx]=ky?await Promise.all([rpc('kt_thue_xnt_ct',{p_hkd:hkd,p_ky:ky,p_tim:f.kt_q||null}),rpc('kt_thue_ps',{p_hkd:hkd,p_tu:qTu,p_den:qDen,p_tim:f.kt_q||null}),/^\d{4}-Q[1-4]$/.test(ky)?rpc('kt_thue_doi_chieu',{p_hkd:hkd,p_ky:ky}):null]):[[],[],null];
-  const tg=b.xnt.find(x=>x.hkd===hkd&&x.ky===ky)||{};f.kt_ky_cur=ky;S.cache.kt_ton=ton;
-  const ttT=x=>+x.cuoi_sl<0?['Âm sổ','bad']:+x.cuoi_sl===0?['Hết hàng','bad']:+x.cuoi_sl<=2?['Sắp hết','warn']:['Bình thường','ok'];
-  const tab=f.kt_tab||'tat_ca',lT={tat_ca:x=>true,con:x=>+x.cuoi_sl>2,sap_het:x=>+x.cuoi_sl>0&&+x.cuoi_sl<=2,het:x=>+x.cuoi_sl===0,am:x=>+x.cuoi_sl<0};
-  const nhL=f.kt_nh||'',NH=Object.values(ton.reduce((o,x)=>{const k=x.chung_loai||'(chưa có nhóm)';(o[k]=o[k]||{k,n:0,sl:0,gt:0});o[k].n++;o[k].sl+=+x.cuoi_sl||0;o[k].gt+=+x.cuoi_tien||0;return o},{})).sort((p,q)=>q.gt-p.gt),tGT=sumBy(NH,z=>z.gt);
-  const l=ton.filter(lT[tab]).filter(x=>!nhL||(x.chung_loai||'(chưa có nhóm)')===nhL),moi=f.kt_moi||10,[a,bb,tr]=phanTrang('kt',l.length,moi),trang=l.slice(a,bb);
+  // 03/12 anh: "tồn kho công ty hệ thống không tự trừ tồn từ các hoá đơn xuất ra trong tháng" → kỳ mới nhất có thêm
+  // TỒN HIỆN TẠI = tồn cuối file − HĐ xuất sau ngày chốt (kt_thue_ton_ht, cùng hàm trừ với Lập HĐ từ kho). Kỳ cũ giữ số file. — Monsieur Claude
+  const moi=!!ky&&ky===kyL[0];
+  const [ton,ps,dcx,ht]=ky?await Promise.all([rpc('kt_thue_xnt_ct',{p_hkd:hkd,p_ky:ky,p_tim:f.kt_q||null}),rpc('kt_thue_ps',{p_hkd:hkd,p_tu:qTu,p_den:qDen,p_tim:f.kt_q||null}),/^\d{4}-Q[1-4]$/.test(ky)?rpc('kt_thue_doi_chieu',{p_hkd:hkd,p_ky:ky}):null,moi?rpc('kt_thue_ton_ht',{p_hkd:hkd}):null]):[[],[],null,null];
+  const tru=(ht&&ht.ky===ky&&ht.tru)||{};
+  ton.forEach(x=>{x.tru=+(tru[String(x.ma).toUpperCase()]||0);x.con=(+x.cuoi_sl||0)-x.tru;x.gv=+x.gia_nhap||(+x.cuoi_sl?(+x.cuoi_tien||0)/+x.cuoi_sl:0);x.gt=x.tru?Math.round(Math.max(x.con,0)*x.gv):(+x.cuoi_tien||0)});
+  const tg=b.xnt.find(x=>x.hkd===hkd&&x.ky===ky)||{};f.kt_ky_cur=ky;S.cache.kt_ton=ton;S.cache.kt_ton_q=f.kt_q||'';
+  const ttT=x=>x.con<0?['Âm sổ','bad']:x.con===0?['Hết hàng','bad']:x.con<=2?['Sắp hết','warn']:['Bình thường','ok'];
+  const tab=f.kt_tab||'tat_ca',lT={tat_ca:x=>true,con:x=>x.con>2,sap_het:x=>x.con>0&&x.con<=2,het:x=>x.con===0,am:x=>x.con<0};
+  const nhL=f.kt_nh||'',NH=Object.values(ton.reduce((o,x)=>{const k=x.chung_loai||'(chưa có nhóm)';(o[k]=o[k]||{k,n:0,sl:0,gt:0});o[k].n++;o[k].sl+=x.con;o[k].gt+=x.gt;return o},{})).sort((p,q)=>q.gt-p.gt),tGT=sumBy(NH,z=>z.gt);
+  const sauD=ht&&ht.den?fmtD(ht.den):'',dsS=(moi&&ht&&ht.dong)||[];
+  const l=ton.filter(lT[tab]).filter(x=>!nhL||(x.chung_loai||'(chưa có nhóm)')===nhL),soT=f.kt_moi||10,[a,bb,tr]=phanTrang('kt',l.length,soT),trang=l.slice(a,bb);
   const tabP=f.kt_ps||'tat_ca',lp=ps.filter(x=>tabP==='tat_ca'||(tabP==='nhap'?x.loai==='Nhập':x.loai==='Xuất')),[a2,b2,tr2]=phanTrang('kp',lp.length,10),trangP=lp.slice(a2,b2);
-  S.cache.kt_xuat=()=>xuatCSV('ton-so-thue-'+hkd+'-'+ky,[['Mã',x=>x.ma],['Tên',x=>x.ten],['Nhóm',x=>x.chung_loai||''],['ĐVT',x=>x.dvt||''],['Tồn đầu',x=>x.dau_sl],['Nhập',x=>x.nhap_sl],['Xuất',x=>x.xuat_sl],['Tồn cuối',x=>x.cuoi_sl],['Giá trị tồn',x=>x.cuoi_tien]],l);
+  S.cache.kt_xuat=()=>xuatCSV('ton-so-thue-'+hkd+'-'+ky,[['Mã',x=>x.ma],['Tên',x=>x.ten],['Nhóm',x=>x.chung_loai||''],['ĐVT',x=>x.dvt||''],['Tồn đầu',x=>x.dau_sl],['Nhập',x=>x.nhap_sl],['Xuất',x=>x.xuat_sl],['Tồn cuối kỳ',x=>x.cuoi_sl],...(moi?[['HĐ sau '+sauD,x=>x.tru],['Tồn hiện tại',x=>x.con]]:[]),['Giá trị tồn',x=>x.gt]],l);
   const buoc=(n,c,t,body)=>`<div class="kt-b" style="--c:var(--${c})"><div class="kt-bh"><span class="tq2-n" style="--c:var(--${c})">${n}</span><b>${t}</b></div>${body}</div>`;
   const k4=(c,ic,l1,v,on)=>`<div class="m-k ${on?'click':''}" style="--c:var(--${c})" ${on?`onclick="${on}"`:''}><div class="m-ic">${IC_T[ic]}</div><div><div class="l">${l1}</div><div class="v">${v}</div></div></div>`;
   setTimeout(()=>{if(S.cache.kt_nap)veNap()},0);
@@ -8291,23 +8336,26 @@ async function pageKhoThue(){
         <span style="margin-left:auto;display:flex;gap:8px"><select class="m-in" onchange="S.f.kt_dv=this.value;S.f.kt_ky=null;S.f.kt_b=null;S.f.kt_tr=1;render()">${DV_THUE.map(([h,t])=>`<option value="${h}" ${h===hkd?'selected':''}>${t}</option>`).join('')}</select>
         <select class="m-in" onchange="S.f.kt_ky=this.value;S.f.kt_tr=1;S.f.kt_b=null;render()">${kyL.map(x=>`<option ${x===ky?'selected':''}>${x}</option>`).join('')||'<option>—</option>'}</select></span></div>
       ${!ky?`<div class="m-empty">${hkd==='CTY'?'Chưa có tồn kho sổ thuế của Công ty THT — tải file NXT hằng tháng (tồn kho sổ sách dịch vụ bàn giao) ở ô bên dưới.':'Chưa có dữ liệu'}</div>`:`
-      <div style="display:flex;gap:10px;align-items:stretch"><div class="m-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));flex:1;margin:0">${k4('info','ma','Tổng mã hàng',fmt(tg.so_ma))}${k4('ok','ton','Tổng số lượng tồn cuối',fmt(tg.cuoi_sl))}${k4('warn','vao','Tổng giá trị tồn cuối',fmt(tg.cuoi_tien))}${k4('bad','canh','Mã âm sổ',fmt(ton.filter(x=>+x.cuoi_sl<0).length)+' mã hàng',"S.f.kt_tab='am';S.f.kt_tr=1;render()")}</div>
+      <div style="display:flex;gap:10px;align-items:stretch"><div class="m-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));flex:1;margin:0">${k4('info','ma','Tổng mã hàng',fmt(tg.so_ma))}${moi&&!f.kt_q?k4('ok','ton','Tồn hiện tại (SL)',fmt(sumBy(ton,x=>x.con))):k4('ok','ton','Tổng số lượng tồn cuối',fmt(tg.cuoi_sl))}${moi&&!f.kt_q?k4('warn','vao','Giá trị tồn hiện tại',fmt(sumBy(ton,x=>x.gt))):k4('warn','vao','Tổng giá trị tồn cuối',fmt(tg.cuoi_tien))}${k4('bad','canh','Mã âm sổ',fmt(ton.filter(x=>x.con<0).length)+' mã hàng',"S.f.kt_tab='am';S.f.kt_tr=1;render()")}</div>
         <input class="m-in" type="search" style="min-width:240px" placeholder="Tìm mã hàng, tên hàng..." value="${esc(f.kt_q||'')}" onchange="S.f.kt_q=this.value;S.f.kt_tr=1;render()"></div>
       ${NH.length>1?`<div class="m-card" style="margin:12px 0 0"><div class="scroll"><table class="m-t"><tr><th>Nhóm hàng</th><th class="num">Số mã</th><th class="num">Tồn cuối (SL)</th><th class="num">Giá trị tồn</th><th class="num">Tỷ trọng</th></tr>
         ${NH.map(z=>`<tr class="click${nhL===z.k?' on':''}" title="${nhL===z.k?'Đang lọc — bấm lại để bỏ':'Bấm để xem các mã nhóm này'}" onclick="S.f.kt_nh=S.f.kt_nh===${esc(JSON.stringify(z.k))}?'':${esc(JSON.stringify(z.k))};S.f.kt_tr=1;render()"><td><b>${esc(z.k)}</b></td><td class="num">${fmt(z.n)}</td><td class="num">${fmt(z.sl)}</td><td class="num">${fmt(z.gt)}</td><td class="num">${tGT?(Math.round(z.gt/tGT*1000)/10).toLocaleString('vi-VN')+'%':''}</td></tr>`).join('')}
         <tr class="tong"><td><b>Tổng</b></td><td class="num"><b>${fmt(sumBy(NH,z=>z.n))}</b></td><td class="num"><b>${fmt(sumBy(NH,z=>z.sl))}</b></td><td class="num"><b>${fmt(tGT)}</b></td><td class="num"><b>100%</b></td></tr></table></div></div>`:''}
       <div style="display:flex;align-items:center;gap:10px;margin:12px 0">${nhL?`<span class="m-pill click" onclick="S.f.kt_nh='';S.f.kt_tr=1;render()">Nhóm: ${esc(nhL)} ✕</span>`:''}<div class="m-seg">${[['tat_ca','Tất cả'],['con','Còn hàng'],['sap_het','Sắp hết'],['het','Hết hàng'],['am','Âm sổ']].map(([kk,t])=>`<button class="${tab===kk?'on':''}" onclick="S.f.kt_tab='${kk}';S.f.kt_tr=1;render()">${t} (${ton.filter(lT[kk]).length})</button>`).join('')}</div>
         <span style="margin-left:auto"></span><button class="m-btn out" onclick="S.cache.kt_xuat()">${IC_XLS} Xuất Excel</button></div>
-      <div class="scroll"><table class="m-t"><tr><th>STT</th><th>Mã hàng</th><th>Tên hàng</th><th>Nhóm hàng</th><th>ĐVT</th><th class="num">Tồn đầu kỳ</th><th class="num">Nhập trong kỳ</th><th class="num">Xuất trong kỳ</th><th class="num">Tồn cuối</th><th class="num">Giá vốn đơn vị</th><th class="num">Giá trị tồn</th><th class="c">Trạng thái</th></tr>
-        ${trang.map((x,i)=>`<tr class="xn" onclick="xemNhanh('thue_ma','${esc(x.ma)}','${hkd}','')"><td>${a+i+1}</td><td class="nw">${esc(x.ma)}</td><td class="ten">${esc(x.ten||'')}</td><td>${esc(x.chung_loai||'')}</td><td>${esc(x.dvt||'')}</td><td class="num">${fmt(x.dau_sl)}</td><td class="num">${fmt(x.nhap_sl)}</td><td class="num">${fmt(x.xuat_sl)}</td><td class="num"><b>${fmt(x.cuoi_sl)}</b></td>
-          <td class="num">${fmt(x.gia_nhap||(+x.cuoi_sl?Math.round(x.cuoi_tien/x.cuoi_sl):0))}</td><td class="num">${fmt(x.cuoi_tien)}</td><td class="c">${pill(...ttT(x))}</td></tr>`).join('')||'<tr><td colspan="12" class="m-empty">Không có mã hàng</td></tr>'}</table></div>
-      ${thanhTrang('kt',l.length,moi,tr,'mã hàng'+(ton.length===5000?' (5000 mã giá trị lớn nhất)':''))}`}</section>
-    <div><section class="tq2"><div class="tq2-h"><span class="tq2-n" style="--c:var(--info)">2</span><b>Phát sinh trong kỳ</b><span class="muted">Nhập – xuất theo hoá đơn ${ky||''}</span></div>
+      <div class="scroll"><table class="m-t"><tr><th>STT</th><th>Mã hàng</th><th>Tên hàng</th><th>Nhóm hàng</th><th>ĐVT</th><th class="num">Tồn đầu kỳ</th><th class="num">Nhập trong kỳ</th><th class="num">Xuất trong kỳ</th><th class="num">Tồn cuối kỳ</th>${moi?`<th class="num">HĐ sau ${sauD.slice(0,5)}</th><th class="num">Tồn hiện tại</th>`:''}<th class="num">Giá vốn đơn vị</th><th class="num">Giá trị tồn</th><th class="c">Trạng thái</th></tr>
+        ${trang.map((x,i)=>`<tr class="xn" onclick="xemNhanh('thue_ma','${esc(x.ma)}','${hkd}','')"><td>${a+i+1}</td><td class="nw">${esc(x.ma)}</td><td class="ten">${esc(x.ten||'')}</td><td>${esc(x.chung_loai||'')}</td><td>${esc(x.dvt||'')}</td><td class="num">${fmt(x.dau_sl)}</td><td class="num">${fmt(x.nhap_sl)}</td><td class="num">${fmt(x.xuat_sl)}</td><td class="num">${moi?fmt(x.cuoi_sl):`<b>${fmt(x.cuoi_sl)}</b>`}</td>
+          ${moi?`<td class="num ${x.tru>0?'neg-t':x.tru<0?'pos-t':''}">${x.tru?(x.tru>0?'−':'+')+fmt(Math.abs(x.tru)):''}</td><td class="num"><b>${fmt(x.con)}</b></td>`:''}
+          <td class="num">${fmt(Math.round(x.gv))}</td><td class="num">${fmt(x.gt)}</td><td class="c">${pill(...ttT(x))}</td></tr>`).join('')||`<tr><td colspan="${moi?14:12}" class="m-empty">Không có mã hàng</td></tr>`}</table></div>
+      ${thanhTrang('kt',l.length,soT,tr,'mã hàng'+(ton.length===5000?' (5000 mã giá trị lớn nhất)':''))}`}</section>
+    <div><section class="tq2"><div class="tq2-h"><span class="tq2-n" style="--c:var(--info)">2</span><b>${moi?'Phát sinh theo hoá đơn':'Phát sinh trong kỳ'}</b><span class="muted">${moi?'':'Nhập – xuất theo hoá đơn '+(ky||'')}</span>
+        ${moi?`<div class="m-seg" style="margin-left:auto">${[['sau',`Sau ngày chốt ${sauD} (${dsS.length})`],['trong',`Trong kỳ ${ky} (${ps.length})`]].map(([kk,t])=>`<button class="${(f.kt_ps2||'sau')===kk?'on':''}" onclick="S.f.kt_ps2='${kk}';render()">${esc(t)}</button>`).join('')}</div>`:''}</div>
+        ${moi&&(f.kt_ps2||'sau')==='sau'?ktSauChot(dsS,hkd):`
         <div class="m-seg" style="margin-bottom:10px;width:max-content">${[['tat_ca','Tất cả'],['nhap','Nhập'],['xuat','Xuất']].map(([kk,t])=>`<button class="${tabP===kk?'on':''}" onclick="S.f.kt_ps='${kk}';S.f.kp_tr=1;render()">${t} (${ps.filter(x=>kk==='tat_ca'||(kk==='nhap'?x.loai==='Nhập':x.loai==='Xuất')).length})</button>`).join('')}</div>
         <div class="scroll"><table class="m-t"><tr><th>Ngày</th><th class="c">Loại</th><th>Số chứng từ</th><th>Mã hàng</th><th>Tên hàng</th><th class="num">SL (+/-)</th><th class="num">Đơn giá</th><th class="num">Giá trị</th><th class="c">Trạng thái</th></tr>
           ${trangP.map(x=>`<tr class="xn" onclick="xemNhanh('thue_hd','${esc(x.so_hd||'')}','${hkd}','${x.ngay}')"><td class="nw">${fmtD(x.ngay)}</td><td class="c">${pill(x.loai,x.loai==='Xuất'?'bad':'ok')}</td><td class="nw m-link">${esc(soHD(x.so_hd))}</td><td class="nw">${esc(x.ma)}</td><td class="ten">${esc(x.ten||'')}</td>
             <td class="num ${x.sl<0?'neg-t':'pos-t'}">${x.sl>0?'+':''}${fmt(x.sl)}</td><td class="num">${fmt(x.don_gia)}</td><td class="num">${fmt(x.thanh_tien)}</td><td class="c">${pill(x.loai==='Xuất'?'Đã phát hành':'Có HĐ','ok')}</td></tr>`).join('')||'<tr><td colspan="9" class="m-empty">Không có phát sinh</td></tr>'}</table></div>
-        ${thanhTrang('kp',lp.length,10,tr2,'dòng')}</section>
+        ${thanhTrang('kp',lp.length,10,tr2,'dòng')}`}</section>
       ${kt34(hkd,ky,tg,dcx)}</div>`;
 }
 // LẬP HOÁ ĐƠN TỪ KHO SỔ THUẾ (03/11/2026 anh): kế toán nhập giá trị hoá đơn, nhặt mã còn tồn sổ sách cho đủ giá trị rồi chép sang MISA.
@@ -9173,6 +9221,7 @@ const LOGIC2=[
   ['bao_cao','P&L — bấm xem chi tiết (09/11)','Bấm ô số mọi tháng: T1–T8 → các mục trong 4 file P&L tạo nên số (mã mục · tên · cơ sở) + bảng phiếu chi app T1–T8 cùng loại để tham khảo gồm khoản gì (không cộng vào số); từ T9 → phiếu chi + khoản định kỳ. Tab So sánh cơ sở: bấm ô = chỉ phiếu của cơ sở đó; cột % sau mỗi cơ sở = số dòng / doanh thu thuần của CHÍNH cơ sở đó (chi phí lấy trị tuyệt đối, lợi nhuận giữ dấu), Excel có cột % tương ứng. Tab Luỹ kế năm: tự lấy cả năm của kỳ đang xem, số TỪNG THÁNG + cột Luỹ kế năm (đến tháng hiện tại) + TB / tháng, ô bấm được.','Kế toán 09/11 mục 5, 6, 9.','09/11'],
  ['thue','Kho sổ thuế','Kỳ theo quý. Tồn dự kiến = tồn đầu + nhập theo HĐ vào − xuất theo HĐ ra + điều chỉnh.','Lệch = tồn file 3TShop − dự kiến.','14/10'],
  ['thue','Kho sổ thuế','4 bước: nạp file → so lệch → điều chỉnh (có lý do) → khoá quý.','Khoá xong không nạp lại / sửa điều chỉnh; mở khoá: Supreme / Admin.','14/10'],
+ ['thue','Kho sổ thuế — tồn hiện tại (03/12)','Kỳ mới nhất: Tồn hiện tại = tồn cuối file − HĐ xuất sau ngày chốt + khách trả / HĐ điều chỉnh giảm. Khối 2 tab "Sau ngày chốt": từng dòng HĐ + trạng thái Đã trừ / Chưa trừ được / Bỏ qua.','Khớp mã theo thứ tự: gán tay theo tên (1 lần, mọi HĐ cùng tên) → đúng mã → mã gốc chia biến thể .1 → .2 (hết .1 mới sang .2) → mã model trong tên file (đúng 1 mã). Lập HĐ từ kho dùng cùng hàm kt_thue_tru_ma.','03/12'],
  ['thue','Ngày hoá đơn','Ngày HĐ ngoài 01/01/2025 → hôm nay coi là gõ sai, liệt kê ở Đối soát lỗi.','','09/10'],
  // ── BÁO CÁO & CHỐT KỲ
  ['bao_cao','P&L','Doanh thu = hoá đơn Kiot Hoàn thành + Đang xử lý (đang giao) — như Kiot. Doanh thu thuần = doanh thu − trả hàng.','Khớp màn Tổng quan Kiot (đã đối chiếu T9). Trước 16/10 app bỏ hoá đơn Đang xử lý.','16/10'],
