@@ -95,6 +95,7 @@ Mẫu có nhưng KHÔNG có dữ liệu (để khung trống, không số giả)
 - **2 lịch Windows sót trên máy anh** (không chạy, chờ anh gật xoá): `kt-dong-bo-sheet-dn` (tạo lại 21/10, hết hạn 31/10) · `kt-sao-luu-chung-tu` (đã tắt 13/11).
 
 **Hẹn:**
+- **Chiều 04/12/2026 — làm nốt HKD × Kiot cùng anh** (VIEC 453): (1) trang "HĐ chờ phát hành": HĐ Kiot 2 hộ trạng thái **Đã chuyển** (API `eInvoiceStatus`; lúc dò CT 6 / HT 32) → từng dòng so tồn sổ thuế hiện tại, thiếu thì tô đỏ + đề xuất mã thay (cùng nhóm, giá gần, còn tồn); cần thêm cột e_trang_thai / e_so / e_ngay vào kt_kiot_hoa_don + Edge kt-kiot ghi 3 trường đó. (2) trừ tồn đúng: chờ kế toán gửi file xuất Excel mục HĐĐT trên Kiot (có dòng hàng) → làm ô kéo thả nạp file, trừ theo dòng thật (Kiot API giữ dòng gốc, 152/220 HĐ lệch; ~nửa HĐ trong file không gắn HĐ bán Kiot). Chú ý: tham số fromPurchaseDate của Kiot không lọc — lọc bằng ngày sửa / tự lọc.
 - **01/12/2026 sáng** — Cài đặt → Log hệ thống → Lịch chạy: 6 lượt "Phiếu thu chia HĐ" giờ mới 01:52–02:27 chạy lần 1 có OK không (VIEC 426).
 - **Đầu tháng 12** — kiểm lịch kt-sao-ke-moi khi kế toán nạp sao kê T11 các TK còn lại (30/11 mới có VCB DTMO đến 19/11).
 - **Theo dõi Supabase**: Cài đặt → Log hệ thống → Lưu lượng (chụp 23:55 hằng ngày, tự báo chuông khi vượt ngưỡng) + kt-kiem-he-thong ngày 15 / cuối tháng.
