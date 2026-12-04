@@ -1118,7 +1118,7 @@ body.sb-an .sb-an-n{background:var(--accent);border-color:var(--accent);color:#f
 .ht-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ht-chia{text-transform:none;letter-spacing:0;font-weight:500;color:var(--text2);font-size:12.5px;white-space:nowrap}
 .ht-loai{display:flex;gap:14px;margin:16px 0 4px}.ht-loai>label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
 .ht-loai>label>span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.pc-kh .ht-loai select{width:100%;height:36px}
-.hh-2t th{position:static}.hh-2t th.g{text-align:center;border-bottom:1px solid var(--border)}
+.m-t td.hh-gc{font-size:12px;white-space:nowrap}.m-t td.hh-gc .muted{font-size:11px}.hh-2t th{position:static}.hh-2t th.g{text-align:center;border-bottom:1px solid var(--border)}
 .ht-pb{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)}
 .ht-nhanh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .ht-lk{border:none;background:none;padding:0;color:var(--accent);font-weight:600;font-size:12.5px;cursor:pointer}.ht-lk:hover{text-decoration:underline}
@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.478';
-const APP_VERSION='04/12/2026 09:31';
+const APP_SO='1.479';
+const APP_VERSION='04/12/2026 14:31';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -7186,9 +7186,9 @@ const HH_COT={hd:['Từ hoá đơn',h=>!h.la_coc,h=>h.thu,'Thực thu từ hoá 
 const hhSo=(H,k)=>sumBy(H.filter(HH_COT[k][1]),HH_COT[k][2]);
 const hhBang2=(dau,body,foot)=>`<div class="m-card"><div class="scroll"><table class="m-t hh-2t">${dau}${body}${foot||''}</table></div></div>`;
 function hhDon(tieu,ds,ten){S.cache.hh_pop={tieu:`${tieu} <span class="badge" style="vertical-align:middle">${ds.length} đơn</span>`,trang:1,rows:ds,
-  cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Người bán','nw'],['Cơ sở','nw'],[ten,'num']],
-  dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw">${hhKiot(r.h)}</td><td class="ten">${esc(r.h.khach||'')}${hhSp(r.h)}</td><td class="nw" style="font-size:12px">${esc(r.h.nv)}</td><td class="nw">${esc(csTen3(csCuaCN(r.h.cn))||r.h.cn)}</td><td class="num">${fmt(Math.round(r.v))}</td></tr>`,
-  tong:`<tr class="tong"><td colspan="5"><b>Tổng ${ds.length} đơn</b></td><td class="num"><b>${fmt(Math.round(sumBy(ds,r=>r.v)))}</b></td></tr>`};hhPopup()}
+  cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Người bán','nw'],['Cơ sở','nw'],[ten,'num'],['Ghi chú','hh-gc']],
+  dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw">${hhKiot(r.h)}</td><td class="ten">${esc(r.h.khach||'')}${hhSp(r.h)}</td><td class="nw" style="font-size:12px">${esc(r.h.nv)}</td><td class="nw">${esc(csTen3(csCuaCN(r.h.cn))||r.h.cn)}</td><td class="num">${fmt(Math.round(r.v))}</td>${hhGcTd(r.h)}</tr>`,
+  tong:`<tr class="tong"><td colspan="5"><b>Tổng ${ds.length} đơn</b></td><td class="num"><b>${fmt(Math.round(sumBy(ds,r=>r.v)))}</b></td><td></td></tr>`};hhPopup()}
 function hhSaDS(i,k){const K=S.cache.hh_kq,x=K&&K.SA[i];if(!x)return;const [,dk,v,ten]=HH_COT[k];
   hhDon(`${esc(x.p.ten)} · ${ten.toLowerCase()} · ${qtThg(x.m)}`,x.H.filter(dk).map(h=>({h,v:v(h)})).filter(r=>Math.round(r.v)!==0),ten)}
 // <hh-tinh-chung> — 04/11/2026: Edge kt-hoa-hong-ma (nhân sự tra cứu bằng mã) chạy ĐÚNG đoạn code từ đây tới dấu đóng + sumBy, CS3, csCuaCN.
@@ -7261,8 +7261,11 @@ function hhTinh(d,ms){
     const f=(tot-k)/tot;h.dv=Math.round(h.thu*(1-f));h.thu*=f;h.thu_dg*=f;h.dt*=f;h.nh=Object.fromEntries(Object.entries(nh).filter(([g])=>muc(g)!=='khong'))});
   // 02/12/2026 kế toán + anh: "doanh thu kết hợp bán với sales cần chia đôi" — đơn người bán là sales online, cửa hàng Hiền Thủy / Chánh Tâm xử lý (kết hợp bán, VIEC 248):
   // sales tính 50% THỰC THU, quỹ cửa hàng 1,5% trên 50% còn lại. 03/12 kế toán + anh: "DT xét mốc thì đơn tự chốt vẫn xét mốc full, chỉ khi tính tiền hoa hồng mới chia đôi" → doanh thu xét mốc tính đủ 100%. — Monsieur Claude
-  const laKH=(nv,cn)=>kiotCua[nv]!=null&&['HT','CT'].includes(csCuaCN(cn)),tlS=h=>h.kh?.5:1;
-  HD.forEach(h=>{h.kh=laKH(h.nv,h.cn)});
+  // 04/12/2026 kế toán: tách 2 trường hợp đơn sales online cửa hàng HT / CT xử lý (h.sv): (1) cửa hàng + sales cùng chốt (khách liên hệ page sales rồi đến cửa hàng xem,
+  // cửa hàng tiếp lần 2) → KẾT HỢP, chia đôi như trên — kế toán ghi chữ "kết hợp" vào ghi chú hoá đơn / đơn đặt Kiot (d.kh_ma); (2) sales tư vấn + chốt từ đầu đến cuối,
+  // chỉ báo cửa hàng đóng đơn → sales hưởng đủ thực thu, quỹ cửa hàng 1,5% trên toàn bộ thực thu. Tên sales chốt = người bán hàng Kiot. — Monsieur Claude
+  const KHM=new Set(d.kh_ma||[]),laSV=(nv,cn)=>kiotCua[nv]!=null&&['HT','CT'].includes(csCuaCN(cn)),tlS=h=>h.kh?.5:1;
+  HD.forEach(h=>{h.sv=laSV(h.nv,h.cn);h.kh=h.sv&&(KHM.has(h.ma)||(!!h.ma_don&&KHM.has(h.ma_don)))});
   // phần thực thu của 1 hoá đơn rơi vào các nhóm thoả điều kiện (theo tỷ trọng tiền dòng hàng)
   const phan=(h,dk)=>{const nh=h.nh||{},tot=Object.values(nh).reduce((s,v)=>s+(+v),0);return tot?h.thu*Object.entries(nh).reduce((s,[k,v])=>s+(dk(k)?+v:0),0)/tot:(dk('(không nhóm)')?h.thu:0)};
   const NG={},ng=(ten,bp,vt)=>{const o=NG[ten]=NG[ten]||{ten,bp,vt:new Set(),sales:0,quy:0,dong:0,giao:0,cong:{},chiaQuy:[],saleKy:[],don:{}};if(vt)o.vt.add(vt);if(bp&&(!o.bp||o.bp==='khac'))o.bp=bp;return o};
@@ -7301,10 +7304,11 @@ function hhTinh(d,ms){
   // B. quỹ cửa hàng — khách trực tiếp theo nhóm sản phẩm, đơn sales online 1,5%; chia chức danh, nhân viên theo ngày công
   const TL={HT:{ql:.4,gs:.25,nv:.35},CT:{ql:.4,gs:0,nv:.6}},CHs=[];
   ms.forEach(m=>['HT','CT'].forEach(cs=>{const H=HD.filter(h=>h.thang===m&&csCuaCN(h.cn)===cs);if(!H.length)return;
-    const wi=H.filter(h=>!h.kh),on=H.filter(h=>h.kh),   // 02/12: kết hợp = đơn online của sales online (h.kh), chỉ 50% vào quỹ   // 03/11 anh: kết hợp bán = CHỈ đơn sales online (người bán là sales online) chuyển cửa hàng xử lý; đơn nhân viên cửa hàng bán (kể cả kênh online) = cửa hàng tự xử lý → khách trực tiếp (bỏ cách 02/11 xét kênh)
+    const wi=H.filter(h=>!h.sv),on=H.filter(h=>h.sv),   // 04/12: on = mọi đơn sales online cửa hàng xử lý; đơn kết hợp (h.kh) chỉ 50% vào quỹ
+      // 02/12: kết hợp = đơn online của sales online (h.kh), chỉ 50% vào quỹ   // 03/11 anh: kết hợp bán = CHỈ đơn sales online (người bán là sales online) chuyển cửa hàng xử lý; đơn nhân viên cửa hàng bán (kể cả kênh online) = cửa hàng tự xử lý → khách trực tiếp (bỏ cách 02/11 xét kênh)
     vt=CH.cua_hang[cs]||{},t=vt.tl&&m>=vt.tl.tu?{...TL[cs],...vt.tl}:TL[cs];   // 02/12 anh: Chánh Tâm từ T11 quản lý 45% · Ngọc Diệp 45% · Vân Ngọc 10% — cấu hình cua_hang.CT.tl + nv_tl
     const dkCao=cs==='CT'?k=>muc(k)!=='khong':k=>muc(k)==='cao',dkThap=k=>muc(k)==='thap';
-    const cao=sumBy(wi,h=>phan(h,dkCao)),thap=cs==='CT'?0:sumBy(wi,h=>phan(h,dkThap)),onT=sumBy(on,h=>h.thu*.5);
+    const cao=sumBy(wi,h=>phan(h,dkCao)),thap=cs==='CT'?0:sumBy(wi,h=>phan(h,dkThap)),onT=sumBy(on,h=>h.thu*tlS(h));
     const qCao=Math.round(cao*.02),qThap=Math.round(thap*.008),qOn=Math.round(onT*.015),q=qCao+qThap+qOn;
     const x={m,cs,cao,thap,onT,qCao,qThap,qOn,q,vt:[],wi,on,dkCao,dkThap};
     for(let [k,ten,tl,ds] of [['ql','Quản lý',t.ql,vt.ql||[]],['gs','Giám sát',t.gs,vt.gs||[]],['nv','Nhân viên',t.nv,vt.nv||[]]]){if(!tl)continue;
@@ -7314,7 +7318,7 @@ function hhTinh(d,ms){
       x.vt.push({k,ten,tl,phan:phanQ,ng:ng2,khongChi:ds.length?0:phanQ})}
     CHs.push(x)}));
   // nhân sự cửa hàng tự bán (người bán trên Kiot) → đơn tham gia (hưởng qua quỹ, không tính riêng từng đơn)
-  HD.filter(h=>['HT','CT'].includes(csCuaCN(h.cn))&&!h.kh&&NG[h.nv]).forEach(h=>thamGia(NG[h.nv],h,'Bán',0));
+  HD.filter(h=>['HT','CT'].includes(csCuaCN(h.cn))&&!h.sv&&NG[h.nv]).forEach(h=>thamGia(NG[h.nv],h,'Bán',0));
   // C. đóng gói / giao hàng 0,25% theo ghi chú Kiot — 02/11 kế toán: tính cả đơn Kho Shidai (trước chỉ quét Hiền Thủy, Chánh Tâm nên kho không có đơn nào)
   // 29/10 anh: "a Toàn vs a Hào đều là bên kho phụ trách đóng vs giao, tính hoa hồng theo vị trí ấy" → người kho (CH.kho) nhận 0,25% đóng / giao, nhóm Kho; chữ "kho" không tên người vẫn bỏ qua
   const nguoiKho=n=>(CH.kho||[]).find(k=>n===k||n.endsWith(' '+k)||n.endsWith('.'+k)),laKho=n=>!nguoiKho(n)&&/kho/i.test(n),sach=n=>{const r=[];for(const w of n.split(/\s+/)){if(w&&w[0]!==w[0].toLowerCase())r.push(w);else break}return r.join(' ')||n},tat=n=>CH.ten_tat[sach(n)]||sach(n);
@@ -7360,7 +7364,7 @@ async function pageBCHoaHong(){const el=$('#page');el.innerHTML='<div class="m-e
       <div style="font-size:16px;font-weight:700;margin:2px 0">${fmt(Math.round(q))}</div><div class="muted" style="font-size:12px">thực thu ${so(loai,thu)} × ${tl}</div></div>`;
     return `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 6px 12px">
       ${k==='CT'?o('Khách trực tiếp — mọi nhóm hàng','cao',s(x=>x.cao),'2%',s(x=>x.qCao),'span 2'):o('Khách trực tiếp — nhóm biên cao','cao',s(x=>x.cao),'2%',s(x=>x.qCao))+o('Khách trực tiếp — nhóm biên thấp','thap',s(x=>x.thap),'0,8%',s(x=>x.qThap))}
-      ${o('Kết hợp bán — 50% đơn sales online','on',s(x=>x.onT),'1,5%',s(x=>x.qOn))}
+      ${o('Đơn sales online — kết hợp tính 50%','on',s(x=>x.onT),'1,5%',s(x=>x.qOn))}
       <div style="grid-column:4;border-radius:10px;padding:10px 12px;background:var(--bg2)"><div class="muted" style="font-size:12px">Quỹ cửa hàng ${esc(t)}</div><div style="font-size:16px;font-weight:800;margin:2px 0">${fmt(Math.round(s(x=>x.q)))}</div><div class="muted" style="font-size:12px">chia theo bảng dưới</div></div></div>`};
   const khoiCN=CN_HH.map(([k,t])=>{const ds=NGs.filter(o=>cnCua(o.bp)[0]===k).sort((a,b)=>thuTu(a)-thuTu(b)||b.tong-a.tong);if(!ds.length)return '';
     return `<div class="m-card" style="margin-bottom:16px"><div style="display:flex;align-items:baseline;gap:10px;padding:12px 6px 6px"><b style="font-size:14.5px">${esc(t)}</b><span class="badge" style="margin-left:auto">${ds.length} người</span></div>${quyCN(k,t)}
@@ -7460,6 +7464,9 @@ function hhPopDs(){const P=S.cache.hh_pop,el=$('#hh-pop-ds');if(!P||!el)return;c
 function hhPopup(){const P=S.cache.hh_pop;if(!P)return;P.tim=P.tim||'';
   modal(`<h2>${P.tieu}</h2>${P.dau||''}<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><input class="m-in" id="hh-pop-tim" style="flex:1;max-width:360px" placeholder="Tìm số HĐ, khách, mặt hàng, người bán" value="${esc(P.tim)}" oninput="S.cache.hh_pop.tim=this.value;S.cache.hh_pop.trang=1;hhPopDs()"><span class="muted" id="hh-pop-dem" style="font-size:12px"></span></div>
     <div id="hh-pop-ds"></div><div class="acts"><button class="btn" onclick="closeModal()">Đóng</button></div>`);const b=$('#modal>div');if(b){b.style.width='min(1040px,96vw)';b.style.maxWidth='1040px'}hhPopDs()}
+// 04/12/2026 anh: "đơn kết hợp cứ note vào ghi chú" — ghi chú riêng từng đơn trong hoa hồng: đơn kết hợp bán (người bán là sales online, Hiền Thủy / Chánh Tâm xử lý)
+// ghi tên sales chốt (ô người bán hàng Kiot) + cửa hàng vận hành. Chỉ hiển thị, không đổi cách tính. — Monsieur Claude
+const hhTenNgan=n=>String(n||'').trim().split(/\s+/).slice(-2).join(' '),hhGhiKH=h=>!h||!h.sv?'':h.kh?'Kết hợp bán: '+(h.nv||'')+' + '+(csTen3(csCuaCN(h.cn))||'cửa hàng')+' cùng chốt · chia đôi':'Sales chốt: '+(h.nv||'')+' · '+(csTen3(csCuaCN(h.cn))||'cửa hàng')+' đóng đơn',hhGcTd=h=>`<td class="hh-gc">${h&&h.sv?`${h.kh?'Kết hợp bán · chia đôi':'Sales chốt'}<div class="muted" title="${esc(h.nv||'')}">${h.kh?esc(hhTenNgan(h.nv))+' + '+esc(csTen3(csCuaCN(h.cn))||'cửa hàng')+' cùng chốt':esc(hhTenNgan(h.nv))+' chốt · '+esc(csTen3(csCuaCN(h.cn))||'cửa hàng')+' đóng đơn'}</div>`:''}</td>`;
 const hhSp=h=>h.sp?`<div class="muted" style="font-size:11px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(h.sp)}">${esc(h.sp)}</div>`:'';
 // công thức từng người (popup + file xuất) — 28/10 anh: "ghi công thức ra là được, không cần số"
 const hhCach=o=>[...new Set([...o.saleKy.map(x=>x.p.cs==='online'?['Tiền về trong tháng của đơn online (mọi cơ sở, gồm cọc) × '+((+x.p.tl||0)*100).toLocaleString('vi-VN')+'% — '+(x.p.vt||'hỗ trợ vận hành').toLowerCase(),
@@ -7532,22 +7539,22 @@ function hhCT(ten,che){const K=S.cache.hh_kq,o=K&&K.NGs.find(x=>x.ten===ten),T=!
       dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw"><a href="${KIOT_MAN}${LD[r.loai][1]}?Code=${encodeURIComponent(r.h.ma||'')}" target="_blank" rel="noopener">${esc(r.h.ma||'')} ↗</a></td><td class="nw">${pill(LD[r.loai][0],r.loai==='tra'?'bad':r.loai==='dat'?'info':r.loai==='hd_coc'?'':'ok')}</td><td class="ten">${esc(r.h.khach||'')}${r.loai==='hd_coc'?`<div class="muted" style="font-size:12px">đã tính ở ${esc(r.dh||'')}${r.th_dat?' (T'+(+r.th_dat.slice(5))+')':''}</div>`:''}</td><td class="nw" style="font-size:12px">${esc(r.h.nv||'')}</td><td class="num ${r.dt<0?'neg-t':''}">${r.loai==='hd_coc'?'<span class="muted">–</span>':fmt(r.dt)}</td><td class="num">${r.vat?fmt(-r.vat):'<span class="muted">–</span>'}</td><td class="num ${r.dt<0?'neg-t':''}">${r.loai==='hd_coc'?'<span class="muted">–</span>':fmt(Math.round(r.tinh))}${r.dv?`<div class="muted" style="font-size:11px;white-space:nowrap">trừ dịch vụ ${fmt(r.dv)}</div>`:''}</td></tr>`,
       tong:`<tr class="tong"><td colspan="5"><b>Tổng ${dsDT.length} phiếu</b></td><td class="num"><b>${fmt(sumBy(dsDT,r=>r.dt))}</b></td><td class="num"><b>${fmt(-sumBy(dsDT,r=>r.vat))}</b></td><td class="num"><b>${fmt(Math.round(sumBy(dsDT,r=>r.tinh)))}</b></td></tr>`};return hhPopup()}
   S.cache.hh_pop={tieu:`${esc(ten)} <span class="badge" style="vertical-align:middle">${esc(T?qtThg(T.thang):bcKy().ten)} · ${o.ds.length} đơn tham gia</span>`,dau,trang:1,rows:o.ds,
-    cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Cơ sở','nw'],['Vai trò','nw'],['Thực thu','num'],['Hoa hồng','num']],
+    cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Cơ sở','nw'],['Vai trò','nw'],['Thực thu','num'],['Hoa hồng','num'],['Ghi chú','hh-gc']],
     dong:x=>`<tr><td class="nw">${fmtD(x.h.ngay)}</td><td class="nw">${hhKiot(x.h)}</td><td class="ten">${esc(x.h.khach||'')}${hhSp(x.h)}</td><td class="nw">${esc(csTen3(csCuaCN(x.h.cn))||x.h.cn)}</td>
-      <td class="nw" style="font-size:12px">${esc(x.vai.join(' · '))}</td><td class="num ${x.h.thu+(x.h.vat||0)+x.h.coc-(x.h.coc_trong||0)<x.h.dt&&!hhTraTruoc(x.h)?'neg-t':''}" title="${x.h.thu+(x.h.vat||0)+x.h.coc-(x.h.coc_trong||0)<x.h.dt&&!hhTraTruoc(x.h)?'Khách chưa trả đủ — phần chưa thu chưa tính':''}">${fmt(x.h.thu)}${x.vai.some(v=>/^(Đóng gói|Giao hàng)/.test(v))&&Math.round(x.h.thu_dg)!==Math.round(x.h.thu)?`<div class="muted" style="font-size:11px">tính đóng / giao ${fmt(x.h.thu_dg)}</div>`:''}</td><td class="num">${x.tien?fmt(Math.round(x.tien)):x.vai.includes('Bán')&&o.quy?'<span class="muted" style="font-size:11px">qua quỹ</span>':'–'}</td></tr>`,
-    tong:`<tr class="tong"><td colspan="5"><b>Tổng ${o.ds.length} đơn</b></td><td class="num"><b>${fmt(sumBy(o.ds,x=>x.h.thu))}</b></td><td class="num"><b>${fmt(Math.round(sumBy(o.ds,x=>x.tien)))}</b></td></tr>`};
+      <td class="nw" style="font-size:12px">${esc(x.vai.join(' · '))}</td><td class="num ${x.h.thu+(x.h.vat||0)+x.h.coc-(x.h.coc_trong||0)<x.h.dt&&!hhTraTruoc(x.h)?'neg-t':''}" title="${x.h.thu+(x.h.vat||0)+x.h.coc-(x.h.coc_trong||0)<x.h.dt&&!hhTraTruoc(x.h)?'Khách chưa trả đủ — phần chưa thu chưa tính':''}">${fmt(x.h.thu)}${x.vai.some(v=>/^(Đóng gói|Giao hàng)/.test(v))&&Math.round(x.h.thu_dg)!==Math.round(x.h.thu)?`<div class="muted" style="font-size:11px">tính đóng / giao ${fmt(x.h.thu_dg)}</div>`:''}</td><td class="num">${x.tien?fmt(Math.round(x.tien)):x.vai.includes('Bán')&&o.quy?'<span class="muted" style="font-size:11px">qua quỹ</span>':'–'}</td>${hhGcTd(x.h)}</tr>`,
+    tong:`<tr class="tong"><td colspan="5"><b>Tổng ${o.ds.length} đơn</b></td><td class="num"><b>${fmt(sumBy(o.ds,x=>x.h.thu))}</b></td><td class="num"><b>${fmt(Math.round(sumBy(o.ds,x=>x.tien)))}</b></td><td></td></tr>`};
   hhPopup()}
 // bấm 1 dòng quỹ cửa hàng → các đơn tạo nên số thực thu đó
 function hhDS(i,loai,coc){const K=S.cache.hh_kq,x=K&&K.CHs[i];if(!x)return;
-  const ten={cao:x.cs==='CT'?'khách trực tiếp — mọi nhóm hàng':'khách trực tiếp — nhóm biên cao',thap:'khách trực tiếp — nhóm biên thấp',on:'kết hợp bán — 50% đơn sales online'}[loai];
+  const ten={cao:x.cs==='CT'?'khách trực tiếp — mọi nhóm hàng':'khách trực tiếp — nhóm biên cao',thap:'khách trực tiếp — nhóm biên thấp',on:'đơn sales online cửa hàng xử lý'}[loai];
   const dkL=loai==='cao'?x.dkCao:loai==='thap'?x.dkThap:null,nhGhi=h=>{if(!dkL)return '';const nh=Object.keys(h.nh||{}),co=nh.filter(dkL),ko=nh.filter(k=>!dkL(k));return ko.length?`<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px" title="${esc(ko.join(', '))}">Không tính: ${esc(ko.map(k=>k.replace(/\s*\(.*?\)/g,'').toLowerCase()).join(', '))}</div>`:''};
-  const ds=(loai==='on'?x.on.map(h=>({h,p:h.thu*.5})):x.wi.map(h=>({h,p:K.phan(h,loai==='cao'?x.dkCao:x.dkThap)}))).filter(r=>Math.round(r.p)!==0&&(!coc||(coc===1?r.h.la_coc:!r.h.la_coc)));   // coc: 1 = chỉ đơn cọc · 2 = chỉ hoá đơn
+  const ds=(loai==='on'?x.on.map(h=>({h,p:h.thu*(h.kh?.5:1)})):x.wi.map(h=>({h,p:K.phan(h,loai==='cao'?x.dkCao:x.dkThap)}))).filter(r=>Math.round(r.p)!==0&&(!coc||(coc===1?r.h.la_coc:!r.h.la_coc)));   // coc: 1 = chỉ đơn cọc · 2 = chỉ hoá đơn
   const tl=loai==='on'?.015:loai==='thap'?.008:.02;
   S.cache.hh_pop={tieu:`${esc(csTen3(x.cs))} · ${ten}${coc===1?' · thu từ cọc':coc===2?' · thu từ hoá đơn':''} <span class="badge" style="vertical-align:middle">${qtThg(x.m)} · ${ds.length} đơn</span>`,trang:1,rows:ds,
-    dau:`<div class="muted" style="font-size:12.5px;margin-bottom:8px">Phần thực thu tính quỹ: ${loai==='on'?'50% thực thu đơn (sales hưởng 50%)':'chỉ phần tiền hàng thuộc nhóm này (theo tỷ trọng dòng hàng trong đơn)'} · tỷ lệ ${(tl*100).toLocaleString('vi-VN')}%</div>`,
-    cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Người bán','nw'],['Thực thu đơn','num'],['Phần tính quỹ','num']],
-    dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw">${hhKiot(r.h)}</td><td class="ten">${esc(r.h.khach||'')}${hhSp(r.h)}${nhGhi(r.h)}</td><td class="nw" style="font-size:12px">${esc(r.h.nv)}</td><td class="num">${fmt(r.h.thu)}</td><td class="num">${fmt(Math.round(r.p))}</td></tr>`,
-    tong:`<tr class="tong"><td colspan="4"><b>Tổng ${ds.length} đơn</b></td><td class="num"><b>${fmt(sumBy(ds,r=>r.h.thu))}</b></td><td class="num"><b>${fmt(Math.round(sumBy(ds,r=>r.p)))}</b></td></tr>`};
+    dau:`<div class="muted" style="font-size:12.5px;margin-bottom:8px">Phần thực thu tính quỹ: ${loai==='on'?'sales chốt, cửa hàng đóng đơn: 100% thực thu · kết hợp (ghi chú Kiot có chữ "kết hợp"): 50% (sales hưởng 50%)':'chỉ phần tiền hàng thuộc nhóm này (theo tỷ trọng dòng hàng trong đơn)'} · tỷ lệ ${(tl*100).toLocaleString('vi-VN')}%</div>`,
+    cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Người bán','nw'],['Thực thu đơn','num'],['Phần tính quỹ','num'],['Ghi chú','hh-gc']],
+    dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw">${hhKiot(r.h)}</td><td class="ten">${esc(r.h.khach||'')}${hhSp(r.h)}${nhGhi(r.h)}</td><td class="nw" style="font-size:12px">${esc(r.h.nv)}</td><td class="num">${fmt(r.h.thu)}</td><td class="num">${fmt(Math.round(r.p))}</td>${hhGcTd(r.h)}</tr>`,
+    tong:`<tr class="tong"><td colspan="4"><b>Tổng ${ds.length} đơn</b></td><td class="num"><b>${fmt(sumBy(ds,r=>r.h.thu))}</b></td><td class="num"><b>${fmt(Math.round(sumBy(ds,r=>r.p)))}</b></td><td></td></tr>`};
   hhPopup()}
 async function hhLuu(ch,tb){try{await rpc('kt_luu_hh_cau_hinh',{p_cau_hinh:ch});toast(tb||'Đã lưu');render()}catch(e){alert(e.message)}}
 function hhDoiNhom(k,v){const ch=S.cache.hh_ch;ch.nhom=ch.nhom||{};ch.nhom[k]=v;hhLuu(ch,'Đã đổi mức hoa hồng nhóm '+k)}
@@ -9308,7 +9315,7 @@ const LOGIC2=[
  ['bao_cao','Hoa hồng — cọc lập ở sổ quỹ (17/11)','Đơn đặt coi là ĐÃ CỌC khi: có phiếu TTDH (gắn mã đơn), hoặc Kiot ghi đơn đã trả tiền, hoặc phiếu thu lập ở SỔ QUỸ ("Tiền khách trả" mã TT + số, Kiot chưa chia vào hoá đơn nào) — gắn vào PHIẾU ĐẶT HÀNG MỚI NHẤT của đúng khách (anh 17/11: "báo giá không có mã sp nên vẫn cần vào sổ quỹ lập phiếu thu, cứ gắn với phiếu đặt hàng mới nhất của khách"; đơn tạo trước phiếu hoặc trễ tối đa 3 ngày; chỉ đơn tạo từ 01/11/2026). Phiếu đó tính y như cọc TTDH: doanh thu xét mốc = cả giá trị đơn ở tháng tạo đơn; thực thu = số tiền cọc ở tháng nhận tiền, cho người bán của ĐƠN (không phải người bán hoá đơn cũ của khách).','Xét theo TỪNG ĐƠN, không theo công nợ khách (app MKT xét theo nợ âm của khách → mọi phiếu tạm của khách có cọc đều tính). Phiếu tạm không có khách / không cọc = báo giá, không tính. Lý do: DH003075 sale huỷ TTDH lập lại bằng TT012051 → trước đây thiếu doanh thu + tiền cọc tính nhầm cho người bán cũ.','17/11'],
  ['bao_cao','Hoa hồng — tên đóng gói / giao (18/11)','Tên người đóng / giao gõ tay trong ghi chú Kiot được đối chiếu với nhân sự trong cấu hình hoa hồng (sales, quản lý / giám sát / nhân viên cửa hàng, kho): bỏ dấu, không phân biệt hoa thường, gộp chữ lặp. Khớp đúng 1 người → tính cho tên chuẩn, xếp vào cửa hàng của người đó (vd "Vũ Mạnh Cươngg", "Lê THị Hòa", "Vũ Hoang Xuân" → đúng người Hiền Thủy). Không khớp ai → giữ tên như ghi chú, nhóm Khác.','Anh 18/11: "gõ sai chính tả mà cũng xếp sai, tự biết mà hợp nhất vào nhân sự". Người mới chưa có trong cấu hình thì thêm ở cấu hình hoa hồng.','18/11'],
  ['bao_cao','Hoa hồng (mục 9)','Cửa hàng offline (chính sách cửa hàng): đơn khách trực tiếp (mọi đơn nhân viên cửa hàng bán, kể cả kênh online — anh 03/11) → Hiền Thủy nhóm biên cao 2% / biên thấp 0,8%, Chánh Tâm 2%; đơn sales online cửa hàng xử lý → 1,5% trên 50% đơn (02/12: sales hưởng 50%). Đóng gói / giao 0,25% theo tên trong ghi chú, gồm cả đơn BP Sales Sỉ (Kho Shidai cũ) (kế toán 02/11); tiền cọc (TTDH + trả trước ghép hoá đơn) tính ở tháng hàng đi (anh 02/11) — người kho (Toàn, Hào) nhận theo vị trí kho, nhóm Kho (anh 29/10). Chia: Quản lý 40% · Giám sát 25% · Nhân viên 35% (Chánh Tâm QL 40% · NV 60%; từ T11/2026 QL 45% · Đinh Thị Ngọc Diệp 45% · Trịnh Lê Vân Ngọc 10% cố định — anh 02/12), nhân viên theo ngày công (mặc định 26, sửa được) — riêng Hiền Thủy từ T10/2026 phần nhân viên cố định Lê Thị Hòa 25% · Vũ Mạnh Cường 10% theo biên bản họp cửa hàng (kế toán 02/11). Đóng gói / giao hàng 0,25% theo tên trong ghi chú Kiot, nhiều người chia đều.','Chưa có người giữ vị trí → phần đó không chi. Nhân sự kho không thuộc chính sách cửa hàng → không chi đóng gói / giao.','28/10'],
- ['bao_cao','Hoa hồng — kết hợp bán (02/12)','Đơn người bán là sales online, cửa hàng Hiền Thủy / Chánh Tâm xử lý: doanh thu xét mốc của sales tính ĐỦ 100%; khi tính tiền hoa hồng mới chia đôi — sales 50% thực thu, quỹ cửa hàng 1,5% trên 50% còn lại.','Kế toán 02/12: "doanh thu kết hợp bán với sales cần chia đôi"; 03/12: "DT xét mốc đơn tự chốt vẫn xét full, chỉ tiền hoa hồng chia đôi".','03/12'],
+ ['bao_cao','Hoa hồng — đơn sales online cửa hàng xử lý (04/12)','Đơn người bán (Kiot) là sales online, hoá đơn ở Hiền Thủy / Chánh Tâm. (1) KẾT HỢP — cửa hàng + sales cùng chốt (khách liên hệ page sales rồi đến cửa hàng xem, cửa hàng tiếp lần 2), kế toán ghi chữ "kết hợp" vào ghi chú hoá đơn hoặc đơn đặt Kiot: sales 50% thực thu, quỹ cửa hàng 1,5% trên 50% còn lại. (2) Không ghi "kết hợp" = sales tư vấn + chốt từ đầu đến cuối, cửa hàng chỉ đóng đơn: sales 100% thực thu, quỹ cửa hàng 1,5% trên toàn bộ thực thu. Doanh thu xét mốc của sales tính đủ 100% cả 2 trường hợp. Cột Ghi chú các bảng đơn hoa hồng hiện trường hợp của từng đơn.','Kế toán 02/12: "doanh thu kết hợp bán với sales cần chia đôi"; 03/12: "DT xét mốc đơn tự chốt vẫn xét full"; 04/12: tách kết hợp (ghi ở ghi chú) và sales chốt – cửa hàng đóng đơn (1,5%).','04/12'],
  ['bao_cao','Hoa hồng — giao qua vận chuyển (02/12)','Đơn gửi đơn vị vận chuyển (COD, Nhất Tín, Viettel, GHTK, GHN, J&T, gửi xe / xe khách / nhà xe, chành, máy bay, ship qua…) hoặc Kiot đánh dấu COD: KHÔNG tính hoa hồng giao hàng, đóng gói vẫn tính.','"Xe nhà", "ghép xe", "freeship" không tính là gửi vận chuyển.','02/12'],
  ['bao_cao','Hoa hồng — phí dịch vụ (02/12)','Dòng hàng nhóm DỊCH VỤ trên Kiot (phí vận chuyển, phí thu hộ, phí kiện gỗ, dịch vụ trọn gói…) không tính hoa hồng: bỏ khỏi thực thu theo tỷ trọng dòng hàng và khỏi doanh thu xét mốc.','Giảm giá cả hoá đơn chia đều các dòng.','02/12'],
  ['bao_cao','Hoa hồng — trả hàng (02/12)','Trừ ở tháng trả: tiền hoàn mặt + phần dư (giá trị trả − hoàn tiền − phần bù vào hoá đơn đổi HDD_), chỉ khi khách đã trả thừa trên hoá đơn gốc. Đổi hàng đủ bù: trừ 0. Hoá đơn chưa thu đủ: trả hàng chỉ giảm nợ.','Chi Trả Lại KH đúng bằng phần dư trong 90 ngày sau → không trừ lần 2. Bảng ở tab Đối chiếu.','02/12'],
@@ -9761,7 +9768,7 @@ async function xuHH(tu,den,ms,loc){const d=await rpc('kt_bc_hoa_hong',{p_tu:tu,p
       ['Số đơn',x=>x.H.length,'so',{w:7}],...['hd','coc','thu'].map(k=>[HH_COT[k][3],x=>hhSo(x.H,k),'so',{w:13}]),['Cách tính',x=>x.cach,'chu',{w:18}],['Hoa hồng',x=>x.hh,'so',{w:12}]]};
   const qr=[];CHs.forEach(x=>{const c=csTen3(x.cs),th=qtThg(x.m);
     (x.cs==='CT'?[['Khách trực tiếp — mọi nhóm hàng',x.cao,'2%',x.qCao]]:[['Khách trực tiếp — nhóm biên cao',x.cao,'2%',x.qCao],['Khách trực tiếp — nhóm biên thấp',x.thap,'0,8%',x.qThap]])
-      .concat([['Kết hợp bán — sales online chuyển cửa hàng',x.onT,'1,5%',x.qOn]]).forEach(([t,thu,tl,q],j,arr)=>{const loai=j===arr.length-1?'on':j===0?'cao':'thap';
+      .concat([['Đơn sales online — kết hợp tính 50%',x.onT,'1,5%',x.qOn]]).forEach(([t,thu,tl,q],j,arr)=>{const loai=j===arr.length-1?'on':j===0?'cao':'thap';
         const coc=loai==='on'?sumBy(x.on.filter(h=>h.la_coc),h=>h.thu):sumBy(x.wi.filter(h=>h.la_coc),h=>K.phan(h,loai==='cao'?x.dkCao:x.dkThap));
         qr.push({th,c,muc:'Quỹ hình thành',ct:t,thu,hd:Math.round(thu-coc)||null,coc:Math.round(coc)||null,tl,q})});
     x.vt.forEach(r=>r.ng.length?r.ng.forEach(n=>qr.push({th,c,muc:'Chia quỹ',ct:r.ten+' '+Math.round((n.tl!=null?n.tl:r.tl)*100)+'%',ng:n.n,cong:r.k==='nv'&&n.tl==null?n.c:null,chi:n.tien}))
@@ -9801,7 +9808,7 @@ async function xuHH(tu,den,ms,loc){const d=await rpc('kt_bc_hoa_hong',{p_tu:tu,p
   // Đóng gói - giao, Đơn từng người (nay nằm trong sheet hoá đơn). Số lấy từ cùng hhTinh → khớp trang. — Monsieur Claude
   const HDm=new Map(),dHD=h=>{let r=HDm.get(h.id);if(!r){r={h,ban:[],ht:[],quy:0,dong:[],giao:[]};HDm.set(h.id,r)}return r};
   NGs.forEach(o=>o.ds.forEach(x=>Object.entries(x.tv||{}).forEach(([vai,t])=>{if(!Math.round(t))return;const k=/^Bán/.test(vai)?'ban':/^Đóng gói/.test(vai)?'dong':/^Giao/.test(vai)?'giao':'ht';dHD(x.h)[k].push([o.ten,t])})));
-  CHs.forEach(x=>{x.wi.forEach(h=>{const q=K.phan(h,x.dkCao)*.02+(x.cs==='CT'?0:K.phan(h,x.dkThap)*.008);if(q)dHD(h).quy+=q});x.on.forEach(h=>{if(h.thu)dHD(h).quy+=h.thu*.5*.015})});
+  CHs.forEach(x=>{x.wi.forEach(h=>{const q=K.phan(h,x.dkCao)*.02+(x.cs==='CT'?0:K.phan(h,x.dkThap)*.008);if(q)dHD(h).quy+=q});x.on.forEach(h=>{if(h.thu)dHD(h).quy+=h.thu*(h.kh?.5:1)*.015})});
   if(!locT)K.HD.forEach(h=>dHD(h));   // không lọc: kê đủ mọi hoá đơn có tiền về (cả hoá đơn không ai hưởng, để đối chiếu)
   const tenNg=a=>a.length===1?a[0][0]:a.map(([n,t])=>n+' '+fmt(Math.round(t))).join(' · '),tienNg=a=>a.length?sumBy(a,z=>z[1]):null;
   const soHD=h=>h.la_tra?(h.ma_tra||'Trả hàng')+' (trả '+h.ma+')':h.la_hoan?h.ma+' (chi trả lại khách)':h.la_coc?h.ma+' (cọc '+h.ma_don+')':h.ma+(h.coc_trong?' (gồm cọc)':'');
@@ -9819,7 +9826,7 @@ async function xuHH(tu,den,ms,loc){const d=await rpc('kt_bc_hoa_hong',{p_tu:tu,p
       cols:[['Ngày',r=>r.h.ngay,'ngay',{w:10}],['Số HĐ / phiếu',r=>soHD(r.h),'chu',{w:17}],['Khách hàng',r=>r.h.khach||'','chu',{w:22}],['Người bán Kiot',r=>r.h.nv||'','chu',{w:16}],
         ['Tiền về',r=>Math.round(r.tienVe),'so',{w:13}],['Thực thu tính HH',r=>Math.round(+r.h.thu||0),'so',{w:13}],
         ['Bán hàng — người',r=>tenNg(r.ban),'chu',{w:16}],['Bán hàng',r=>r.banT,'so',{w:11}],['Hỗ trợ (online / doanh số)',r=>tenNg(r.ht),'chu',{w:16}],['Hỗ trợ',r=>r.htT,'so',{w:10}],
-        ['Quỹ cửa hàng',r=>r.quy||null,'so',{w:11}],['Đóng gói — người',r=>tenNg(r.dong),'chu',{w:15}],['Đóng gói',r=>r.dongT,'so',{w:10}],['Giao — người',r=>tenNg(r.giao),'chu',{w:15}],['Giao',r=>r.giaoT,'so',{w:10}],['Tổng HH hoá đơn',r=>r.tong||null,'so',{w:12}]],
+        ['Quỹ cửa hàng',r=>r.quy||null,'so',{w:11}],['Đóng gói — người',r=>tenNg(r.dong),'chu',{w:15}],['Đóng gói',r=>r.dongT,'so',{w:10}],['Giao — người',r=>tenNg(r.giao),'chu',{w:15}],['Giao',r=>r.giaoT,'so',{w:10}],['Tổng HH hoá đơn',r=>r.tong||null,'so',{w:12}],['Ghi chú',r=>hhGhiKH(r.h),'chu',{w:34}]],
       sau:[{tieuDe:'TỔNG TỪNG NGƯỜI — '+ten.toUpperCase(),rows:ng,trong:'Không ai có hoa hồng ở cơ sở này',
         cols:[['Nhân sự',t=>t.ten,'chu',{n:2}],['Vị trí',t=>t.vt,'chu'],['Bán hàng',t=>Math.round(t.ban)||null,'so'],['Hỗ trợ',t=>Math.round(t.ht)||null,'so'],['Quỹ cửa hàng',t=>Math.round(t.quy)||null,'so'],['Đóng gói',t=>Math.round(t.dong)||null,'so'],['Giao',t=>Math.round(t.giao)||null,'so'],['Tổng',t=>Math.round(t.tong),'so']]}]}}).filter(Boolean);
   // đối chiếu sổ quỹ Kiot (cùng số tab Đối chiếu)
