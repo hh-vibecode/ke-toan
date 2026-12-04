@@ -67,6 +67,30 @@ async function kiotMot(duong: string) {   // 1 bản ghi (vd products/{id}); 404
   if (r.ok) return await r.json();
   throw new Error(`Kiot ${duong} lỗi ${r.status}`);
 }
+// 04/12/2026 (luồng tồn sổ thuế 2 HKD anh chốt): phát hành HĐĐT trên Kiot KHÔNG đổi modifiedDate (thử HD061072) → lệnh kéo phần sửa không thấy.
+// Mỗi lượt: đọc HĐ 2 hộ (Chánh Tâm 1000000112, Hiền Thủy 1304441) theo ngày bán mới nhất — 3 ngày (02:00 VN: 45 ngày) — ghi trạng thái HĐĐT;
+// rồi đọc từng HĐ đang "Đã chuyển" / đã phát hành chưa có số (tối đa 40) để lấy số + ngày phát hành. Chỉ GET. — Monsieur Claude
+async function soatHddt() {
+  const gioVN = new Date(Date.now() + 7 * 36e5), soNgay = gioVN.getUTCHours() === 2 && gioVN.getUTCMinutes() < 15 ? 45 : 3;
+  const tu = new Date(gioVN.getTime() - soNgay * 864e5).toISOString().slice(0, 10), ds: any[] = [];
+  for (const br of ['1000000112', '1304441']) {
+    let off = 0;
+    for (;;) {
+      const qs = new URLSearchParams({ branchIds: br, orderBy: 'purchaseDate', orderDirection: 'Desc', pageSize: '100', currentItem: String(off) });
+      const r = await kf(`https://public.kiotapi.com/invoices?${qs}`, { headers: { Retailer: Deno.env.get('KT_KIOT_RETAILER')!, Authorization: 'Bearer ' + tok } });
+      if (!r.ok) throw new Error('Kiot invoices (HĐĐT) lỗi ' + r.status);
+      const j = await r.json(), d = j.data || []; let het = !d.length;
+      for (const x of d) { if (String(x.purchaseDate).slice(0, 10) < tu) { het = true; break; } ds.push({ id: x.id, e_tt: x.eInvoiceStatus ?? null }); }
+      off += d.length; if (het || off >= (j.total || 0)) break;
+    }
+  }
+  const g1 = await sb('rpc/kt_kiot_e_ghi', { p_ds: ds }, 'return=representation');
+  const c = await sb('rpc/kt_kiot_e_can_so', { p_toi_da: 40 }, 'return=representation');
+  const ids: number[] = c.ok ? await c.json() : [], ct: any[] = [];
+  for (const id of ids) { const x = await kiotMot('invoices/' + id); if (x) ct.push({ id, e_tt: x.eInvoiceStatus ?? null, e_so: x.eInvoiceNumber ?? null, e_ngay: vn(x.eInvoicePublishedDate) }); }
+  const g2 = ct.length ? await sb('rpc/kt_kiot_e_ghi', { p_ds: ct }, 'return=representation') : null;
+  return { so_ngay: soNgay, doc: ds.length, doi: g1.ok ? await g1.json() : 'lỗi ' + g1.status, chi_tiet: ct.length, doi_so: g2 ? (g2.ok ? await g2.json() : 'lỗi ' + g2.status) : 0 };
+}
 // 09/11/2026 anh ("phiếu bị xoá ở Kiot trong T10 — phiếu nào"): phiếu app có mà Kiot không trả trong tháng → hỏi Kiot theo id.
 // "không còn tồn tại" = ĐÃ XOÁ trên Kiot; còn trả về = đổi ngày / trạng thái (ghi ngày mới). Sổ quỹ không có API xem 1 phiếu → không rõ.
 // Kiot API không cho biết AI xoá (chỉ có ở Lịch sử thao tác trên web Kiot). Tối đa 10 phiếu / nhóm / lần so.
@@ -153,6 +177,7 @@ const LOAI: Record<string, { bang: string, duong: string, tham: Record<string, s
       tong: n0(x.total), da_tra: n0(x.totalPayment), trang_thai: x.status ?? null, trang_thai_ten: x.statusValue ?? null,
       // 14/10/2026 (kế toán): kênh bán · ghi chú đơn (sales ghi đơn vị vận chuyển / thu COD) · ô COD · đơn đặt hàng gốc
       kenh_id: x.saleChannelId ?? null, ghi_chu: x.description ?? null, cod: x.usingCod ?? null, dat_hang_id: x.orderId ?? null,
+      e_tt: x.eInvoiceStatus ?? null,   // 04/12/2026: trạng thái hoá đơn điện tử (Chưa phát hành / Đã chuyển / Đã phát hành) — số / ngày HĐĐT ghi ở soatHddt
       chi_tiet: (x.invoiceDetails || []).map((d: any) => ({ sp: d.productId, ma: d.productCode, ten: d.productName, nhom: d.categoryName ?? null,
         sl: d.quantity, gia: n0(d.price), giam: n0(d.discount), tien: n0(d.subTotal), sl_tra: d.returnQuantity ?? 0 })),
       gia_von: null, sua_kiot: vn(x.modifiedDate ?? x.createdDate), keo_luc: new Date().toISOString() }) },
@@ -423,6 +448,7 @@ Deno.serve(async req => {
       if (moc && !body.tu) for (const x of ds) for (const d of (x.invoiceDetails || x.returnDetails || x.purchaseOrderDetails || [])) if (d.productId) phatSinh.add(Number(d.productId));
     }
     if (kq.tra_hang) { try { const g = await traGoc(); if (g) kq.tra_goc = g; } catch (_) { /* không chặn */ } }
+    if (kq.hoa_don && !khoang) { try { kq.hddt = await soatHddt(); } catch (e) { kq.hddt = 'lỗi ' + String(e).slice(0, 200); } }   // 04/12: trạng thái HĐĐT 2 hộ
     // tồn giữa ngày: chỉ khi lần này không kéo đầy đủ hàng
     if (phatSinh.size && !(kq.hang && kq.hang.kieu === 'day_du')) kq.ton_cap_nhat = await tonGiuaNgay(phatSinh);
     if (kq.hoa_don || kq.hang) { const g = await sb('rpc/kt_tinh_gia_von', { p_tat_ca: false }, 'return=representation'); kq.gia_von = g.ok ? await g.json() : 'lỗi ' + g.status; }
