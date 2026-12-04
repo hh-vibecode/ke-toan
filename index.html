@@ -1118,7 +1118,7 @@ body.sb-an .sb-an-n{background:var(--accent);border-color:var(--accent);color:#f
 .ht-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ht-chia{text-transform:none;letter-spacing:0;font-weight:500;color:var(--text2);font-size:12.5px;white-space:nowrap}
 .ht-loai{display:flex;gap:14px;margin:16px 0 4px}.ht-loai>label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
 .ht-loai>label>span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.pc-kh .ht-loai select{width:100%;height:36px}
-.kh-hd tr.kh-dau td{background:var(--bg2);padding:9px 10px}.kh-hd tr.kh-do td{background:#fff5f5}.kh-hd tr.kh-do td:first-child{box-shadow:inset 3px 0 0 var(--bad)}.m-t td.hh-gc{font-size:12px;white-space:nowrap}.m-t td.hh-gc .muted{font-size:11px}.hh-2t th{position:static}.hh-2t th.g{text-align:center;border-bottom:1px solid var(--border)}
+.kh-os{margin:0 0 12px}.kh-os .kh-o{border:1px solid var(--border);transition:border-color .15s}.kh-os .kh-o.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}.kh-os .kh-phu{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kh-os .kh-phu.xau{color:var(--bad);font-weight:600}.kh-ds{display:flex;flex-direction:column;gap:14px}.kh-the{border:1px solid var(--border);border-radius:12px;background:#fff;overflow:hidden}.kh-the.do{border-left:4px solid var(--bad)}.kh-the-h{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border);min-height:56px}.kh-the-h .kh-so{font-weight:700;font-size:14px;white-space:nowrap}.kh-the-h .kh-tt{color:var(--text2);font-size:13px;white-space:nowrap}.kh-the-h .kh-kh{max-width:280px;overflow:hidden;text-overflow:ellipsis}.kh-dong{margin:0}.kh-dong th{background:transparent;font-size:12px;color:var(--text2);font-weight:600;padding:9px 16px 6px}.kh-dong td{padding:10px 16px;height:52px}.kh-dong tr.kh-do td{background:#fff7f7}.m-t td.hh-gc{font-size:12px;white-space:nowrap}.m-t td.hh-gc .muted{font-size:11px}.hh-2t th{position:static}.hh-2t th.g{text-align:center;border-bottom:1px solid var(--border)}
 .ht-pb{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)}
 .ht-nhanh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .ht-lk{border:none;background:none;padding:0;color:var(--accent);font-weight:600;font-size:12.5px;cursor:pointer}.ht-lk:hover{text-decoration:underline}
@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.483';
-const APP_VERSION='04/12/2026 15:30';
+const APP_SO='1.484';
+const APP_VERSION='04/12/2026 15:50';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -8436,12 +8436,59 @@ async function hkdTab(el,h,g){const C=S.cache;
   if(!cu){d.ton.forEach(x=>{x.dau=+x.dau||0;x.nhap=+x.nhap||0;x.ban=+x.ban||0;x.gv=+x.gv||0;x.gb=+x.gb||0;x.con=Math.round((x.dau+x.nhap-x.ban)*1000)/1000;x.gt=Math.round(Math.max(x.con,0)*x.gv);x.tim=boDau(x.ma+' '+(x.ten||'')).toLowerCase()});
     C.kh_pg={h,t:Date.now(),d,hd,M:Object.fromEntries(d.ton.map(x=>[x.ma,x]))};S.f.kh_ed={}}
   const P=C.kh_pg;hkdKiem(P);const cho=P.hd.ds.filter(x=>x.e_tt==='Đã chuyển'),ph=P.hd.ds.filter(x=>x.e_tt==='Đã phát hành');
-  const v=S.f.kh_v||'cho',mb=fmtD(P.hd.moc_ban).slice(0,5),am=P.d.ton.filter(x=>x.con<0).length,nT=cho.filter(x=>x.thieu).length,nC=ph.filter(x=>x.co).length;
-  el.innerHTML=lhdTabs(h)+`<section class="tq2"><div class="tq2-h"><div class="m-seg" style="width:max-content">${[['cho',`Hoá đơn chờ xuất (${cho.length}${nT?' · '+nT+' thiếu tồn':''})`],['ph',`Đã phát hành sau ${mb} (${ph.length}${nC?' · '+nC+' cờ':''})`],['ton',`Tồn kho${am?' ('+am+' mã âm)':''}`]].map(([k,t])=>`<button class="${v===k?'on':''}" onclick="S.f.kh_v='${k}';render()">${t}</button>`).join('')}</div>
-      ${v==='ton'?`<span class="badge">Tồn ${fmtD(P.d.moc)} + nhập − bán ra</span><span style="margin-left:auto"><input class="m-in" id="kh-tim" type="search" autocomplete="off" style="min-width:260px" placeholder="Tìm mã hàng, tên hàng..." value="${esc(S.f.kh_q||'')}" oninput="S.f.kh_q=this.value;S.f.kh_tr=1;clearTimeout(hkdVe.t);hkdVe.t=setTimeout(()=>hkdVe(1),120)"></span>`
-        :`<span class="badge">${v==='cho'?'Hoá đơn Kiot "Đã chuyển" · dòng đỏ = thiếu tồn sổ thuế':'Tồn đã trừ theo bản trên app'}</span>`}</div>
-    ${v==='ton'?'<div id="kh-bang"></div>':hkdHdHtml(v==='cho'?cho:ph,v,g)}</section>`;
+  const v=S.f.kh_v||'cho',mb=fmtD(P.hd.moc_ban),am=P.d.ton.filter(x=>x.con<0).length,nT=cho.filter(x=>x.thieu).length,nC=ph.filter(x=>x.co).length,dc=C.kh_dc&&C.kh_dc.h===h?C.kh_dc:null;
+  // 4 ô = 4 mục (tên · số lớn · 1 dòng trạng thái), bấm để mở — 04/12 anh: "trình bày lại cho dễ nhìn", "bố cục rất lủng củng"
+  const o=(k,c,ic,ten,so,phu,xau)=>`<div class="m-k click kh-o${v===k?' on':''}" style="--c:var(--${c})" onclick="S.f.kh_v='${k}';render()"><div class="m-ic">${IC_T[ic]}</div><div style="min-width:0"><div class="l">${ten}</div><div class="v">${so}</div><div class="kh-phu${xau?' xau':''}">${phu}</div></div></div>`;
+  const tieu={cho:['Hoá đơn chờ xuất HĐĐT','Hoá đơn Kiot "Đã chuyển" — dòng đỏ thiếu tồn: chọn mã thay rồi Lưu, sau đó xuất HĐĐT trên Kiot đúng như app'],ph:['Hoá đơn đã phát hành sau '+mb,'Tồn đã trừ theo bản trên app'],
+    ton:['Tồn kho sổ thuế','Tồn '+fmtD(P.d.moc)+' + nhập − bán ra'],dc:['Đối chiếu cuối tháng','File HĐĐT từ Kiot so với hoá đơn trên app, rồi chốt tồn']}[v];
+  const tacVu=v==='ton'?`<input class="m-in" id="kh-tim" type="search" autocomplete="off" style="width:260px" placeholder="Tìm mã hàng, tên hàng..." value="${esc(S.f.kh_q||'')}" oninput="S.f.kh_q=this.value;S.f.kh_tr=1;clearTimeout(hkdVe.t);hkdVe.t=setTimeout(()=>hkdVe(1),120)">`
+    :v==='dc'&&g?`<label class="m-btn pri nw" style="cursor:pointer">Chọn 2 file HĐĐT từ Kiot<input type="file" accept=".xlsx,.xls" multiple style="display:none" onchange="hkdDcNap(this.files);this.value=''"></label>`:'';
+  el.innerHTML=lhdTabs(h)+`<div class="m-kpis kh-os" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      ${o('cho',nT?'bad':'info','cv','Chờ xuất HĐĐT',fmt(cho.length)+' hoá đơn',nT?nT+' hoá đơn thiếu tồn':'Đủ tồn',nT)}
+      ${o('ph',nC?'bad':'ok','ok','Đã phát hành sau '+mb.slice(0,5),fmt(ph.length)+' hoá đơn',nC?nC+' phát hành khi thiếu tồn':'Không có cờ',nC)}
+      ${o('ton',am?'bad':'vio','ton','Tồn kho hiện tại',fmt(sumBy(P.d.ton,x=>x.con)),am?am+' mã âm sổ':'Không mã âm',am)}
+      ${o('dc','warn','canh','Đối chiếu cuối tháng','Chốt đến '+mb.slice(0,5),dc?(dc.lech?dc.lech+' chỗ lệch':'Khớp — sẵn sàng chốt'):'Chọn file HĐĐT tháng',dc&&dc.lech)}</div>
+    <section class="tq2"><div class="tq2-h"><b class="nw">${tieu[0]}</b><span class="muted nw" style="overflow:hidden;text-overflow:ellipsis">${tieu[1]}</span><span style="margin-left:auto;display:flex;gap:8px;flex:none">${tacVu}</span></div>
+    ${v==='ton'?'<div id="kh-bang"></div>':v==='dc'?hkdDcHtml(P,g):hkdHdHtml(v==='cho'?cho:ph,v,g)}</section>`;
   if(v==='ton')hkdVe()}
+// ĐỐI CHIẾU CUỐI THÁNG: 2 file xuất từ mục Hoá đơn điện tử trên Kiot (Danh sách hoá đơn + Tổng hợp hàng hoá), đọc trên máy (SheetJS)
+async function hkdDcNap(files){const P=S.cache.kh_pg;if(!P||!files||!files.length)return;const h=P.h;
+  try{const X=await napXLSX(),so=v=>{const n=typeof v==='number'?v:+String(v||'').replace(/[^\d.-]/g,'');return isNaN(n)?0:n};
+    const dmy=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||'');return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};const kq={h,ten:[]};
+    for(const f of files){const wb=X.read(await docTep(f),{type:'array'}),R=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+      const dau=R.slice(0,4).map(r=>r.join(' ')).join(' '),hF=/OANH/.test(boDau(dau).toUpperCase())?'CT':/HIEN/.test(boDau(dau).toUpperCase())?'HT':null;
+      if(hF&&hF!==h)return alert(`File "${f.name}" là của ${HKD2.find(z=>z[0]===hF)[1]} — đang mở ${HKD2.find(z=>z[0]===h)[1]}.`);
+      const [tu,den]=((R.map(r=>r.join(' ')).find(t=>/Từ ngày/i.test(t))||'').match(/\d{1,2}\/\d{1,2}\/\d{4}/g)||[]).map(dmy);
+      const hi=R.findIndex(r=>r.some(v=>/^(Mã hàng|Số hóa đơn|Số hoá đơn)$/i.test(String(v).trim())));if(!tu||hi<0)return alert(`"${f.name}" không phải file xuất từ mục Hoá đơn điện tử trên Kiot.`);
+      if(kq.tu&&(kq.tu!==tu||kq.den!==den))return alert('2 file khác kỳ — xuất cùng 1 khoảng ngày.');kq.tu=tu;kq.den=den;kq.ten.push(f.name);
+      const c={};R[hi].forEach((v,j)=>c[String(v).trim().toLowerCase()]=j);const lay=(r,k)=>r[c[k]];
+      if(c['mã hàng']!=null)kq.hh=R.slice(hi+1).filter(r=>lay(r,'tên hàng')||lay(r,'mã hàng')).map(r=>({ma:String(lay(r,'mã hàng')||'').trim().toUpperCase(),ten:String(lay(r,'tên hàng')||''),dvt:String(lay(r,'đơn vị tính')||''),sl:so(lay(r,'tổng số lượng')),tien:so(lay(r,'tổng thành tiền'))})).filter(r=>r.ma!=='CK');
+      else kq.hd=R.slice(hi+1).filter(r=>String(lay(r,'số hóa đơn')||lay(r,'số hoá đơn')||'').trim()).map(r=>({so:String(lay(r,'số hóa đơn')??lay(r,'số hoá đơn')).trim(),ngay:dmy(String(lay(r,'ngày hóa đơn')||lay(r,'ngày hoá đơn')||'')),kiot:String(lay(r,'mã hóa đơn')||lay(r,'mã hoá đơn')||'').trim(),tien:so(lay(r,'tổng tiền')),tc:String(lay(r,'tính chất hóa đơn')||lay(r,'tính chất hoá đơn')||'')}))}
+    if(!kq.hh||!kq.hd)return alert('Cần đủ 2 file cùng kỳ: Xuất file tổng hợp (danh sách hoá đơn) + Xuất file tổng hợp hàng hoá.');
+    const app=await rpc('kt_hkd_hd_ky',{p_hkd:h,p_tu:kq.tu,p_den:kq.den});kq.app=app.ds;kq.moc_ban=app.moc_ban;
+    // so từng HĐ (số HĐĐT) và từng mã (SL)
+    const A={};kq.app.forEach(x=>{if(x.e_so)A[String(x.e_so)]=x});const F=new Set(kq.hd.map(x=>x.so));kq.lhd=[];
+    kq.hd.forEach(x=>{if(/điều chỉnh/i.test(x.tc)&&!/bị điều chỉnh/i.test(x.tc)){kq.lhd.push({...x,kq:'HĐ điều chỉnh — kiểm số lượng thủ công',loai:'info'});return}
+      const a=A[x.so];if(!a)kq.lhd.push({...x,kq:'Không có trên app (HĐĐT không gắn hoá đơn Kiot)',loai:'bad'});else if(Math.abs((+a.tong||0)-x.tien)>1)kq.lhd.push({...x,app:a,kq:'Lệch tiền',loai:'warn'})});
+    kq.app.filter(a=>a.e_so&&!F.has(String(a.e_so))).forEach(a=>kq.lhd.push({so:a.e_so,ngay:String(a.e_ngay||'').slice(0,10),kiot:a.ma,tien:null,app:a,kq:'Có trên app, không có trong file',loai:'bad'}));
+    const sF={},sA={},ten={};kq.hh.forEach(r=>{if(!r.ma)return;sF[r.ma]=(sF[r.ma]||0)+r.sl;ten[r.ma]=r.ten});kq.app.forEach(a=>a.dong.forEach(r=>{sA[r.ma]=(sA[r.ma]||0)+(+r.sl||0);ten[r.ma]=ten[r.ma]||r.ten}));
+    kq.lma=[...new Set([...Object.keys(sF),...Object.keys(sA)])].map(m=>({ma:m,ten:ten[m]||(P.M[m]||{}).ten||'',f:sF[m]||0,a:sA[m]||0})).filter(r=>Math.abs(r.f-r.a)>0.001).sort((p,q)=>Math.abs(q.f-q.a)-Math.abs(p.f-p.a));
+    kq.khongMa=kq.hh.filter(r=>!r.ma);kq.lech=kq.lhd.filter(x=>x.loai!=='info').length+kq.lma.length;S.cache.kh_dc=kq;S.f.kh_dt='hd';render()}catch(e){alert(e.message)}}
+function hkdDcHtml(P,g){const dc=S.cache.kh_dc&&S.cache.kh_dc.h===P.h?S.cache.kh_dc:null,mb=P.hd.moc_ban;
+  if(!dc)return `<div class="m-empty">Kiot → Hoá đơn điện tử → <b>Xuất file tổng hợp</b> và <b>Xuất file tổng hợp hàng hoá</b>, kỳ từ ${fmtD(ymd(new Date(new Date(mb+'T00:00:00').getTime()+864e5)))} → chọn cả 2 file.</div>`;
+  const daChot=dc.tu<=mb,duocChot=dc.tu===ymd(new Date(new Date(mb+'T00:00:00').getTime()+864e5)),t=S.f.kh_dt||'hd',nHd=dc.lhd.filter(x=>x.loai!=='info').length;
+  const k=(c,ten,so)=>`<div class="m-k" style="--c:var(--${c})"><div><div class="l">${ten}</div><div class="v">${so}</div></div></div>`;
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="badge">Kỳ ${fmtD(dc.tu)} → ${fmtD(dc.den)}</span><span class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dc.ten.join(' · '))}</span>
+      <span style="margin-left:auto;flex:none">${g?(daChot?pill('Kỳ này đã chốt','ok'):duocChot?`<button class="m-btn pri" onclick="hkdChot()">Chốt tồn đến ${fmtD(dc.den)}</button>`:pill('Kỳ phải bắt đầu ngay sau '+fmtD(mb),'warn')):''}</span></div>
+    <div class="m-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 12px">${k('info','Hoá đơn trong file · trên app',fmt(dc.hd.length)+' · '+fmt(dc.app.length))}${k(nHd?'bad':'ok','Hoá đơn lệch',fmt(nHd))}${k(dc.lma.length?'bad':'ok','Mã lệch số lượng',fmt(dc.lma.length))}</div>
+    <div class="m-seg" style="width:max-content;margin-bottom:10px"><button class="${t==='hd'?'on':''}" onclick="S.f.kh_dt='hd';render()">Hoá đơn (${dc.lhd.length})</button><button class="${t==='ma'?'on':''}" onclick="S.f.kh_dt='ma';render()">Mã hàng (${dc.lma.length})</button>${dc.khongMa.length?`<button class="${t==='km'?'on':''}" onclick="S.f.kh_dt='km';render()">Dòng không mã (${dc.khongMa.length})</button>`:''}</div>
+    <div class="scroll" style="max-height:520px"><table class="m-t">${t==='hd'?`<tr><th>Số HĐĐT</th><th>Ngày</th><th>Mã HĐ Kiot</th><th class="num">Tiền trong file</th><th class="num">Tiền trên app</th><th>Kết quả</th></tr>
+        ${dc.lhd.map(x=>`<tr><td class="nw">${esc(x.so)}</td><td class="nw">${x.ngay?fmtD(x.ngay):''}</td><td class="nw">${esc(x.kiot||(x.app&&x.app.ma)||'')}</td><td class="num">${x.tien==null?'–':fmt(x.tien)}</td><td class="num">${x.app?fmt(x.app.tong):'–'}</td><td>${pill(x.kq,x.loai)}</td></tr>`).join('')||'<tr><td colspan="6" class="m-empty">Khớp từng hoá đơn</td></tr>'}`
+      :t==='ma'?`<tr><th>Mã hàng</th><th>Tên hàng</th><th class="num">SL trong file</th><th class="num">SL trên app</th><th class="num">Chênh</th></tr>
+        ${dc.lma.map(r=>`<tr><td class="nw">${esc(r.ma)}</td><td class="ten">${esc(r.ten)}</td><td class="num">${fmt(r.f)}</td><td class="num">${fmt(r.a)}</td><td class="num ${r.f-r.a<0?'neg-t':''}"><b>${fmt(Math.round((r.f-r.a)*1000)/1000)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="m-empty">Khớp từng mã</td></tr>'}`
+      :`<tr><th>Tên hàng</th><th>ĐVT</th><th class="num">Số lượng</th><th class="num">Thành tiền</th></tr>${dc.khongMa.map(r=>`<tr><td class="ten">${esc(r.ten)}</td><td class="nw">${esc(r.dvt)}</td><td class="num">${fmt(r.sl)}</td><td class="num">${fmt(r.tien)}</td></tr>`).join('')}`}</table></div>`}
+async function hkdChot(){const dc=S.cache.kh_dc;if(!dc)return;if(!confirm(`Chốt tồn ${HKD2.find(z=>z[0]===dc.h)[1]} kỳ ${fmtD(dc.tu)} → ${fmtD(dc.den)} theo file HĐĐT?\nCòn ${dc.lech} chỗ lệch. Sau khi chốt, số bán ra kỳ này lấy theo file; hoá đơn sau ${fmtD(dc.den)} app trừ tiếp theo Kiot.`))return;
+  try{const n=await rpc('kt_hkd_chot',{p_hkd:dc.h,p_tu:dc.tu,p_den:dc.den,p_ten_file:dc.ten.join(' · '),p_dong:dc.hh});S.cache.kh_dc=null;S.cache.kh_pg=null;toast('Đã chốt tồn đến '+fmtD(dc.den)+' ('+fmt(n)+' dòng)');render()}catch(e){alert(e.message)}}
 // kiểm từng dòng: chờ xuất giữ chỗ lần lượt theo HĐ cũ trước (2 HĐ cùng mã không dùng chung 1 phần tồn); đã phát hành: thiếu = mã không có trong sổ / tồn hiện tại âm
 function hkdKiem(P){const M=P.M,giu={},ed=S.f.kh_ed||{};
   P.hd.ds.slice().sort((a,b)=>String(a.ngay).localeCompare(String(b.ngay))).forEach(x=>{const cho=x.e_tt==='Đã chuyển',e=ed[x.id];x.thieu=0;
@@ -8452,19 +8499,22 @@ function hkdKiem(P){const M=P.M,giu={},ed=S.f.kh_ed||{};
 // đề xuất mã thay: cùng nhóm hàng Kiot với dòng gốc, còn đủ tồn, giá bán Kiot gần giá trên hoá đơn nhất
 function hkdDx(r){const P=S.cache.kh_pg,goc=P.M[r.ma_goc]||{},nh=r.nhom||goc.nk,gia=+r.gia||goc.gb||0,sl=+r.sl||0;
   return P.d.ton.filter(x=>x.ma!==r.ma_goc&&x.con>=sl&&nh&&x.nk===nh).sort((a,b)=>Math.abs(a.gb-gia)-Math.abs(b.gb-gia)).slice(0,5)}
+// 04/12 anh: "giãn cách đơn này đơn kia, phân cách rõ ràng, gọn gàng" → mỗi hoá đơn 1 khung riêng: đầu khung = thông tin HĐ + trạng thái + Lưu; trong khung = bảng dòng hàng thẳng cột
 function hkdHdHtml(ds,v,g){if(!ds.length)return `<div class="m-empty">${v==='cho'?'Không có hoá đơn chờ xuất (Kiot chưa có hoá đơn 2 hộ ở trạng thái "Đã chuyển")':'Chưa có hoá đơn phát hành sau mốc'}</div>`;
-  const ed=S.f.kh_ed||{},M=S.cache.kh_pg.M;
-  return `<div class="scroll"><table class="m-t kh-hd" style="table-layout:fixed;min-width:1100px"><colgroup><col style="width:130px"><col><col style="width:70px"><col style="width:90px"><col style="width:330px"><col style="width:130px"></colgroup>
-    <tr><th>Mã trên Kiot</th><th>Tên hàng</th><th class="num">SL</th><th class="num">Tồn sổ</th><th>Mã xuất HĐĐT</th><th class="c">Trạng thái</th></tr>
-    ${ds.map(x=>`<tr class="kh-dau"><td colspan="6"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a href="${KIOT_MAN}Invoices?Code=${encodeURIComponent(x.ma)}" target="_blank" rel="noopener"><b>${esc(x.ma)}</b> ↗</a>
-        <span class="muted">${fmtD(String(x.ngay).slice(0,10))} · ${esc(x.khach||'Khách lẻ')} · ${fmt(x.tong)}</span>${x.e_so?`<span class="badge">HĐĐT số ${esc(x.e_so)}${x.e_ngay?' · '+fmtD(String(x.e_ngay).slice(0,10)):''}</span>`:''}
-        ${x.thieu?pill(x.co?'Phát hành khi thiếu tồn — xem lại':'Thiếu tồn '+x.thieu+' dòng','bad'):pill('Đủ tồn','ok')}${x.sua?`<span class="muted" style="font-size:12px">đã sửa mã · ${esc(x.sua.boi||'')}</span>`:''}
-        ${g&&x.ban?`<span style="margin-left:auto;display:flex;gap:6px"><button class="m-btn out" style="height:30px" onclick="delete S.f.kh_ed[${x.id}];render()">Huỷ</button><button class="m-btn pri" style="height:30px" onclick="hkdLuu(${x.id})">Lưu</button></span>`:''}</div></td></tr>
+  const M=S.cache.kh_pg.M,col='<colgroup><col style="width:140px"><col><col style="width:70px"><col style="width:90px"><col style="width:340px"><col style="width:150px"></colgroup>';
+  return `<div class="kh-ds">${ds.map(x=>`<div class="kh-the${x.thieu?' do':''}">
+      <div class="kh-the-h"><a class="kh-so" href="${KIOT_MAN}Invoices?Code=${encodeURIComponent(x.ma)}" target="_blank" rel="noopener">${esc(x.ma)} ↗</a>
+        <span class="kh-tt">${fmtD(String(x.ngay).slice(0,10))}</span><span class="kh-tt kh-kh" title="${esc(x.khach||'')}">${esc(x.khach||'Khách lẻ')}</span><span class="kh-tt"><b>${fmt(x.tong)}</b></span>
+        ${x.e_so?`<span class="badge">HĐĐT số ${esc(x.e_so)}${x.e_ngay?' · '+fmtD(String(x.e_ngay).slice(0,10)):''}</span>`:''}
+        <span style="margin-left:auto;display:flex;align-items:center;gap:8px;flex:none">${x.sua?`<span class="muted" style="font-size:12px">đã sửa mã · ${esc(x.sua.boi||'')}</span>`:''}
+          ${x.thieu?pill(x.co?'Phát hành khi thiếu tồn':'Thiếu tồn '+x.thieu+' dòng','bad'):pill('Đủ tồn','ok')}
+          ${g&&x.ban?`<button class="m-btn out" style="height:32px" onclick="delete S.f.kh_ed[${x.id}];render()">Huỷ</button><button class="m-btn pri" style="height:32px" onclick="hkdLuu(${x.id})">Lưu</button>`:''}</span></div>
+      <table class="m-t kh-dong" style="table-layout:fixed">${col}<tr><th>Mã trên Kiot</th><th>Tên hàng</th><th class="num">SL</th><th class="num">Tồn sổ</th><th>Mã xuất HĐĐT</th><th class="c">Trạng thái</th></tr>
       ${x.dong.map((r,i)=>{const doi=r.chon!==r.ma_goc,dx=g&&(!r.du||doi)?hkdDx(r):[],m=M[r.chon];
         const op=[[r.ma_goc,r.ma_goc+(M[r.ma_goc]?' · tồn '+fmt(M[r.ma_goc].con):' · không có trong sổ')],...(doi&&!dx.some(z=>z.ma===r.chon)?[[r.chon,r.chon+(m?' · tồn '+fmt(m.con):'')]]:[]),...dx.map(z=>[z.ma,z.ma+' · tồn '+fmt(z.con)+' · '+(z.ten||'').slice(0,28)])];
-        return `<tr class="${r.du?'':'kh-do'}"><td class="nw">${esc(r.ma_goc||'')}</td><td class="cat" title="${esc(r.ten||'')}">${esc(r.ten||'')}</td><td class="num">${fmt(r.sl)}</td><td class="num">${r.ton==null?'–':fmt(r.ton)}</td>
-          <td>${g?`<select class="m-in" style="width:100%;height:32px${doi?';font-weight:600':''}" onchange="hkdChon(${x.id},${i},this.value,'${esc(r.ma_goc)}')">${op.map(([a,b])=>`<option value="${esc(a)}" ${a===r.chon?'selected':''}>${esc(b)}</option>`).join('')}<option value="__khac">Mã khác…</option></select>`:esc(r.chon)}</td>
-          <td class="c">${r.du?(doi?pill('Đổi mã','info'):pill('Đủ','ok')):pill(m?'Thiếu':'Không có trong sổ','bad')}</td></tr>`}).join('')}`).join('')}</table></div>`}
+        return `<tr class="${r.du?'':'kh-do'}"><td class="nw">${esc(r.ma_goc||'')}</td><td class="cat" title="${esc(r.ten||'')}">${esc(r.ten||'')}</td><td class="num">${fmt(r.sl)}</td><td class="num${r.ton!=null&&r.ton<0?' neg-t':''}">${r.ton==null?'–':fmt(r.ton)}</td>
+          <td>${g?`<select class="m-in" style="width:100%;height:34px${doi?';font-weight:600':''}" onchange="hkdChon(${x.id},${i},this.value,'${esc(r.ma_goc)}')">${op.map(([a,b])=>`<option value="${esc(a)}" ${a===r.chon?'selected':''}>${esc(b)}</option>`).join('')}<option value="__khac">Mã khác…</option></select>`:esc(r.chon)}</td>
+          <td class="c">${r.du?(doi?pill('Đổi mã','info'):pill('Đủ','ok')):pill(m?'Thiếu':'Không có trong sổ','bad')}</td></tr>`}).join('')}</table></div>`).join('')}</div>`}
 function hkdChon(id,i,v,goc){const M=S.cache.kh_pg.M;if(v==='__khac'){v=(prompt('Nhập mã hàng trong sổ thuế để xuất thay:')||'').trim().toUpperCase();if(!v)return render();if(!M[v]){alert('Mã '+v+' không có trong sổ thuế của hộ');return render()}}
   const e=S.f.kh_ed=S.f.kh_ed||{};e[id]=e[id]||{};if(v===goc)delete e[id][i];else e[id][i]=v;if(!Object.keys(e[id]).length)delete e[id];render()}
 async function hkdLuu(id){const P=S.cache.kh_pg,x=P&&P.hd.ds.find(z=>z.id===id);if(!x)return;
