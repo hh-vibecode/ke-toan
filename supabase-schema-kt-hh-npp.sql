@@ -1,6 +1,7 @@
--- 07/12/2026 — Hoa hồng: doanh thu xét mốc CHỈ tính hoá đơn Kiot (bỏ phiếu đặt đã cọc — kế toán: đơn cọc ra hoá đơn tháng sau bị xét 2 lần),
--- phiếu trả hàng của khách nhóm Kiot NPP (kiot_customers.customer_group, bảng app MKT — CHỈ ĐỌC) đánh cờ npp để trang không trừ mốc (anh 07/12). VIEC 468. Monsieur Claude
--- ĐÃ CHẠY trên CSDL 07/12/2026. Không chạy lại file cũ supabase-schema-kt-hh-*.sql (sẽ đè mất luật này).
+-- 07/12/2026 — Hoa hồng: GIỮ luật doanh thu xét mốc 04/11 (phiếu đặt đã cọc tính cả giá trị ở tháng đặt; hoá đơn của phiếu đó không tính lại).
+-- Anh 07/12 chiều: "bỏ cái mới đi" → bỏ bản v1.491 chỉ tính hoá đơn (file supabase-schema-kt-hh-dt-hoa-don.sql đã xoá, KHÔNG chạy lại).
+-- Chỉ thêm: phiếu trả hàng khách nhóm Kiot có "NPP" (kiot_customers.customer_group — bảng app MKT, CHỈ ĐỌC) đánh cờ npp, trang không trừ mốc (anh 07/12).
+-- ĐÃ CHẠY trên CSDL 07/12/2026. VIEC 470. Monsieur Claude
 
 CREATE OR REPLACE FUNCTION public.kt_bc_hoa_hong_dl(p_tu date, p_den date)
  RETURNS jsonb
@@ -230,16 +231,28 @@ begin
                            (select dc.ma || '|' || to_char((dc.ngay at time zone 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM') from dc
                              where dc.id = h.dat_hang_id or (h.dat_hang_id is null and dc.ma = nullif(h.ma_dat_hang, '')) order by dc.ngay limit 1) dcm
                       from kt_kiot_hoa_don h where h.trang_thai in (1, 3) and h.tong > 0 and (h.ngay at time zone 'Asia/Ho_Chi_Minh')::date between p_tu and p_den),
-             -- 07/12/2026 kế toán: "doanh thu xét mốc chỉ tính trên doanh thu đã ra hoá đơn (doanh thu trên Kiot)" — bỏ dòng phiếu đặt đã cọc (trước tính cả giá trị phiếu ở tháng đặt
-             -- → đơn cọc tháng trước ra hoá đơn tháng sau bị xét mốc 2 lần); mọi hoá đơn tính đủ ở tháng hoá đơn, kể cả hoá đơn của đơn đặt (dh / th_dat chỉ để xem). — Monsieur Claude
-             -- anh 07/12: "doanh thu xét mốc không bao gồm trả hàng của nhóm nhà phân phối" → phiếu trả của khách nhóm Kiot có chữ NPP (kiot_customers.customer_group) đánh cờ npp, trang không trừ.
+             -- 07/12/2026 anh: "doanh thu xét mốc không bao gồm trả hàng của nhóm nhà phân phối" → phiếu trả khách nhóm Kiot có chữ NPP (kiot_customers.customer_group, bảng app MKT — chỉ đọc) đánh cờ npp, trang không trừ mốc.
+             -- Phiếu đặt đã cọc GIỮ luật 04/11 (anh 07/12 chiều: "bỏ cái mới đi" — bỏ bản chỉ tính hoá đơn). — Monsieur Claude
              npp as materialized (select id::text id, name ten from kiot_customers where customer_group ~ 'NPP'),
-             x as (
-                   select to_char(h.d, 'YYYY-MM') th, coalesce(nullif(trim(h.nv_ban), ''), '(không ghi)') nv, h.tong dt, h.ma, h.d ngay,
-                          'hd' loai, h.khach_ten khach, h.tong kiot, split_part(h.dcm, '|', 1) dh, nullif(split_part(h.dcm, '|', 2), '') th_dat,
-                          h.tong * coalesce(least((coalesce(v5h.t5, 0) + coalesce(v5o.t5, 0)) / nullif(h.tong, 0), 1), 0) * kt_vat_tl(h.chi_tiet) vat,
-                          (not kt_kenh_off(coalesce(kh.ten, ko.ten), h.chi_nhanh) or h.khach_ten ~* '(shopee|tiktok|lazada|tiki)') onl, h.chi_nhanh cn,
-                          case when h.chi_tiet::text like '%DỊCH VỤ%' then kt_hh_dv(h.tong, h.chi_tiet) end dv, false npp
+             x as (select to_char((o.ngay at time zone 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM') th, coalesce(nullif(trim(o.nv_ban), ''), '(không ghi)') nv, o.tong dt,
+                          o.ma, (o.ngay at time zone 'Asia/Ho_Chi_Minh')::date ngay, 'dat' loai, o.khach_ten khach, null::numeric kiot, null::text dh, null::text th_dat,
+                          least(coalesce(v5d.t5, 0) + coalesce(vh.t5, 0), o.tong) * coalesce(vh.tl, 0.08) vat,
+                          (not kt_kenh_off(ko.ten, o.chi_nhanh) or o.khach_ten ~* '(shopee|tiktok|lazada|tiki)') onl, o.chi_nhanh cn,
+                          (select case when sum(coalesce((e->>'sl')::numeric, 1) * coalesce((e->>'gia')::numeric, 0)) > 0
+                                       then o.tong * sum(coalesce((e->>'sl')::numeric, 1) * coalesce((e->>'gia')::numeric, 0)) filter (where e->>'ma' in (select ma from dvsp))
+                                            / sum(coalesce((e->>'sl')::numeric, 1) * coalesce((e->>'gia')::numeric, 0)) end
+                             from jsonb_array_elements(coalesce(o.chi_tiet, '[]'::jsonb)) e) dv, false npp
+                     from kt_kiot_dat_hang o join dc on dc.id = o.id left join v5d on v5d.dh = o.ma
+                     left join kt_kiot_kenh ko on ko.id = o.kenh_id
+                     left join lateral (select sum(v5h.t5) t5, (array_agg(kt_vat_tl(h9.chi_tiet) order by h9.ngay))[1] tl from kt_kiot_hoa_don h9 left join v5h on v5h.hd = h9.id
+                                         where h9.trang_thai in (1, 3) and (h9.dat_hang_id = o.id or (h9.dat_hang_id is null and h9.ma_dat_hang = o.ma))) vh on true
+                    where (o.ngay at time zone 'Asia/Ho_Chi_Minh')::date between p_tu and p_den
+                   union all
+                   select to_char(h.d, 'YYYY-MM'), coalesce(nullif(trim(h.nv_ban), ''), '(không ghi)'), case when h.dcm is null then h.tong else 0 end, h.ma, h.d,
+                          case when h.dcm is null then 'hd' else 'hd_coc' end, h.khach_ten, h.tong, split_part(h.dcm, '|', 1), nullif(split_part(h.dcm, '|', 2), ''),
+                          case when h.dcm is null then h.tong * coalesce(least((coalesce(v5h.t5, 0) + coalesce(v5o.t5, 0)) / nullif(h.tong, 0), 1), 0) * kt_vat_tl(h.chi_tiet) else 0 end,
+                          (not kt_kenh_off(coalesce(kh.ten, ko.ten), h.chi_nhanh) or h.khach_ten ~* '(shopee|tiktok|lazada|tiki)'), h.chi_nhanh,
+                          case when h.dcm is null and h.chi_tiet::text like '%DỊCH VỤ%' then kt_hh_dv(h.tong, h.chi_tiet) end, false
                      from hh h
           left join kt_kiot_kenh kh on kh.id = h.kenh_id
           left join lateral (select k2.ten from kt_kiot_dat_hang o2 join kt_kiot_kenh k2 on k2.id = o2.kenh_id where h.kenh_id is null and h.dat_hang_id = o2.id limit 1) ko on true
