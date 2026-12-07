@@ -375,7 +375,7 @@ table.ct-t tr.click:hover td{background:var(--bg2)}table.ct-t tr.on td{backgroun
 .hh-moc-bar>b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--muted)}.hh-moc-bar>b.qua{background:var(--ok)}.hh-moc-bar>b em{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
 .hh-moc-g{font-size:12.5px}.hh-moc-lg{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 6px}.hh-moc-rh{font-weight:700;font-size:12.5px;margin-bottom:6px}.hh-moc-r>div:not(.hh-moc-rh):not(.hh-moc-rg){display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 8px;border-radius:6px}
 .hh-moc-r>div.on{background:var(--ok-bg);color:var(--ok);font-weight:700}
-.hh-dc{border-top:1px solid var(--border);margin-top:10px;padding-top:8px}.hh-dc-h{font-weight:700;font-size:12.5px;margin-bottom:4px;display:flex;align-items:center;gap:8px}.hh-dc table{width:100%;border-collapse:collapse;font-size:12.5px}.hh-dc td{padding:3px 0}.hh-dc td.num{text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}.hh-dc td:nth-child(2){color:var(--muted)}.hh-dc tr.tong td{border-top:1px solid var(--border);font-weight:700;padding-top:5px}.hh-moc-rg{font-size:11.5px;color:var(--muted);margin-top:6px}
+.hh-dc tr.hh-dc-bam{cursor:pointer}.hh-dc tr.hh-dc-bam:hover td{background:var(--hover,rgba(37,99,235,.06))}.hh-dc{border-top:1px solid var(--border);margin-top:10px;padding-top:8px}.hh-dc-h{font-weight:700;font-size:12.5px;margin-bottom:4px;display:flex;align-items:center;gap:8px}.hh-dc table{width:100%;border-collapse:collapse;font-size:12.5px}.hh-dc td{padding:3px 0}.hh-dc td.num{text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}.hh-dc td:nth-child(2){color:var(--muted)}.hh-dc tr.tong td{border-top:1px solid var(--border);font-weight:700;padding-top:5px}.hh-moc-rg{font-size:11.5px;color:var(--muted);margin-top:6px}
 @media(max-width:700px){.hh-moc{grid-template-columns:1fr}.hh-moc-k{grid-template-columns:1fr 1fr}}
 .hh-tra{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}.hh-tra-h{font-weight:700;font-size:14px;margin-bottom:2px}.hh-tra .btn{white-space:nowrap}
 .gt-body h1{font-size:18px;margin:0 0 4px}
@@ -1293,8 +1293,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.493';
-const APP_VERSION='07/12/2026 16:32';
+const APP_SO='1.494';
+const APP_VERSION='07/12/2026 16:40';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -7543,18 +7543,36 @@ function hhDcKiot(x){const r=x.dsDT||[];if(!r.length)return '';const tinh=r.filt
   // 07/12 anh: phiếu đặt đã cọc ra hoá đơn THẤP HƠN giá trị đã tính → phần giảm (âm) trừ ở tháng ra hoá đơn (dòng 'giam')
   const Gs=r.filter(v=>v.loai==='giam'),G=sumBy(Gs,v=>+v.dt||0);
   const dt=A-B+C-D-E-F+G,lech=Math.round(dt-(+x.dt||0));
-  const d=(a,b,c)=>`<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`;
+  // 07/12 anh: bấm từng dòng → popup kê các phiếu của dòng đó (hhDcXem)
+  const L=S.cache.hh_dcs=S.cache.hh_dcs||[];let xi=L.indexOf(x);if(xi<0)xi=L.push(x)-1;
+  const d=(a,b,c,k)=>`<tr${k?` class="hh-dc-bam" title="Bấm xem các phiếu" onclick="hhDcXem(${xi},'${k}')"`:''}><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`;
   return `<div class="hh-dc"><div class="hh-dc-h">Đối chiếu Kiot ${lech?pill('Lệch '+fmt(lech),'bad'):pill('Khớp','ok')}</div><table>
-    ${d('Hoá đơn trên Kiot (người bán: '+esc((x.p.kiot||[]).join(', ')||x.p.ten)+')',hd.length+' HĐ',fmt(A))}
-    ${d('− Hoá đơn của phiếu đặt đã cọc tháng trước (doanh thu tính ở tháng đặt)',r.filter(v=>v.loai==='hd_coc'&&v.th_dat<x.m).length+' HĐ',B?fmt(-B):'0')}
-    ${d('+ Phiếu đặt đã cọc tạo trong tháng (tính cả giá trị phiếu)',r.filter(v=>v.loai==='dat').length+' phiếu','+'+fmt(S_(v=>v.loai==='dat')))}
-    ${(()=>{const n=r.filter(v=>v.loai==='hd_coc'&&v.th_dat===x.m).length;return n?d('− Hoá đơn của phiếu đặt đó ra ngay trong tháng (đã có ở dòng hoá đơn trên)',n+' HĐ',fmt(-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m))):''})()}
-    ${Gs.length?d('− Phiếu đặt đã cọc ra hoá đơn thấp hơn giá trị đã tính ('+esc(Gs.map(v=>v.dh+(v.th_dat&&v.th_dat!==x.m?' T'+(+v.th_dat.slice(5)):'')).join(', '))+')',Gs.length+' phiếu',fmt(G)):''}
-    ${d('− Trả hàng trong tháng (hoá đơn của chính người bán)',r.filter(v=>v.loai==='tra'&&!v.npp).length+' phiếu',fmt(-D))}
-    ${N.length?d('Trả hàng khách nhóm NPP — không trừ ('+fmt(-sumBy(N,v=>+v.dt||0))+')',N.length+' phiếu','0'):''}
-    ${E?d('− VAT tiền khách trả vào TK công ty 599 (doanh thu xét mốc chưa VAT)',tinh.filter(v=>+v.vat).length+' phiếu',fmt(-E)):''}
-    ${Math.round(F)?d('− Phí vận chuyển / dịch vụ trong hoá đơn (không tính hoa hồng)',tinh.filter(v=>+v.dv).length+' phiếu',fmt(-F)):''}
+    ${d('Hoá đơn trên Kiot (người bán: '+esc((x.p.kiot||[]).join(', ')||x.p.ten)+')',hd.length+' HĐ',fmt(A),'A')}
+    ${d('− Hoá đơn của phiếu đặt đã cọc tháng trước (doanh thu tính ở tháng đặt)',r.filter(v=>v.loai==='hd_coc'&&v.th_dat<x.m).length+' HĐ',B?fmt(-B):'0','B')}
+    ${d('+ Phiếu đặt đã cọc tạo trong tháng (tính cả giá trị phiếu)',r.filter(v=>v.loai==='dat').length+' phiếu','+'+fmt(S_(v=>v.loai==='dat')),'C')}
+    ${(()=>{const n=r.filter(v=>v.loai==='hd_coc'&&v.th_dat===x.m).length;return n?d('− Hoá đơn của phiếu đặt đó ra ngay trong tháng (đã có ở dòng hoá đơn trên)',n+' HĐ',fmt(-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m)),'C2'):''})()}
+    ${Gs.length?d('− Phiếu đặt đã cọc ra hoá đơn thấp hơn giá trị đã tính ('+esc(Gs.map(v=>v.dh+(v.th_dat&&v.th_dat!==x.m?' T'+(+v.th_dat.slice(5)):'')).join(', '))+')',Gs.length+' phiếu',fmt(G),'G'):''}
+    ${d('− Trả hàng trong tháng (hoá đơn của chính người bán)',r.filter(v=>v.loai==='tra'&&!v.npp).length+' phiếu',fmt(-D),'D')}
+    ${N.length?d('Trả hàng khách nhóm NPP — không trừ ('+fmt(-sumBy(N,v=>+v.dt||0))+')',N.length+' phiếu','0','N'):''}
+    ${E?d('− VAT tiền khách trả vào TK công ty 599 (doanh thu xét mốc chưa VAT)',tinh.filter(v=>+v.vat).length+' phiếu',fmt(-E),'E'):''}
+    ${Math.round(F)?d('− Phí vận chuyển / dịch vụ trong hoá đơn (không tính hoa hồng)',tinh.filter(v=>+v.dv).length+' phiếu',fmt(-F),'F'):''}
     <tr class="tong"><td>= Doanh thu xét mốc</td><td></td><td class="num">${fmt(dt)}</td></tr></table></div>`}
+// 07/12/2026 anh (ảnh khối Đối chiếu Kiot): "cho ấn vào để popup hoá đơn kê vào đây" — bấm 1 dòng → popup lớp 2 kê từng phiếu của dòng đó, cột Số tiền cộng ra đúng số của dòng. — Monsieur Claude
+function hhDcXem(xi,k){const x=(S.cache.hh_dcs||[])[xi];if(!x)return;const r=x.dsDT||[],m=x.m,kv=v=>+(v.kiot??v.dt)||0,b1=v=>{const t=+v.dt||0;return t?(t-(+v.vat||0))*(t-(+v.dv||0))/t:0};
+  const T={A:['Hoá đơn trên Kiot',v=>v.loai==='hd'||v.loai==='hd_coc',kv],B:['Hoá đơn của phiếu đặt đã cọc tháng trước',v=>v.loai==='hd_coc'&&v.th_dat<m,v=>-kv(v)],
+    C:['Phiếu đặt đã cọc tạo trong tháng',v=>v.loai==='dat',kv],C2:['Hoá đơn của phiếu đặt ra ngay trong tháng',v=>v.loai==='hd_coc'&&v.th_dat===m,v=>-kv(v)],
+    G:['Phiếu đặt đã cọc ra hoá đơn thấp hơn giá trị đã tính',v=>v.loai==='giam',v=>+v.dt||0],D:['Trả hàng trong tháng',v=>v.loai==='tra'&&!v.npp,kv],
+    N:['Trả hàng khách nhóm NPP — không trừ',v=>v.loai==='tra'&&v.npp,kv],E:['VAT tiền khách trả vào TK công ty 599',v=>!v.npp&&+v.vat,v=>-(+v.vat||0)],
+    F:['Phí vận chuyển / dịch vụ trong hoá đơn',v=>!v.npp&&+v.dv,v=>-((+v.dt||0)-(+v.vat||0)-b1(v))]}[k];if(!T)return;
+  const ds=r.filter(T[1]).sort((a,b)=>a.ngay<b.ngay?-1:a.ngay>b.ngay?1:String(a.ma).localeCompare(String(b.ma))),LK={dat:'Order',tra:'Returns'};
+  const gc=v=>v.loai==='hd_coc'?'đã tính ở phiếu đặt '+(v.dh||'')+(v.th_dat?' lập T'+(+v.th_dat.slice(5)):''):v.loai==='giam'?(v.dh||'')+': đã tính '+fmt(v.goc)+', hoá đơn '+fmt(v.hdt):v.loai==='tra'&&v.dh?'trả của '+v.dh:v.loai==='dat'&&v.hien!=null?'Kiot hiện '+fmt(v.hien):'';
+  const th='position:sticky;top:0;background:var(--surface);z-index:2';
+  modal2(`<h2 style="font-size:16px">${esc(T[0])} <span class="badge" style="vertical-align:middle">${esc(x.p.ten)} · T${+m.slice(5)}/${m.slice(0,4)} · ${ds.length} phiếu</span></h2>
+    <div style="max-height:62vh;overflow:auto;border:1px solid var(--border);border-radius:8px"><table class="tbl" style="width:100%;font-size:12.5px">
+      <thead><tr class="td-dinh"><th style="${th}">Ngày</th><th style="${th}">Số phiếu</th><th style="${th}">Khách</th><th style="${th}">Người bán Kiot</th><th style="${th}">Ghi chú</th><th class="num" style="${th}">Số tiền</th></tr></thead>
+      <tbody>${ds.map(v=>`<tr><td class="nw">${fmtD(v.ngay)}</td><td class="nw"><a href="${KIOT_MAN}${LK[v.loai]||'Invoices'}?Code=${encodeURIComponent(v.ma||'')}" target="_blank" rel="noopener">${esc(v.ma||'')} ↗</a></td><td>${esc(v.khach||'')}</td><td class="nw" style="font-size:12px">${esc(v.nv||'')}</td><td class="muted nw" style="font-size:12px">${esc(gc(v))}</td><td class="num">${fmt(Math.round(T[2](v)))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="tong"><td colspan="5"><b>Tổng ${ds.length} phiếu</b></td><td class="num"><b>${fmt(Math.round(sumBy(ds,T[2])))}</b></td></tr></tfoot></table></div>
+    <div class="acts"><button class="btn" onclick="dong2()">Đóng</button></div>`,980)}
 // bấm 1 nhân sự → các đơn tham gia trong kỳ
 function hhCT(ten,che){const K=S.cache.hh_kq,o=K&&K.NGs.find(x=>x.ten===ten),T=!S.toi&&S.cache.hh_tra;if(!o)return;
   const saleBan=o.saleKy.filter(x=>x.p.cs!=='online'),dsDT=saleBan.flatMap(x=>(x.dsDT||[]).map(r=>({h:{ma:r.ma,khach:r.khach,nv:r.nv,ngay:r.ngay},loai:r.loai,dt:+r.dt,vat:+r.vat||0,dh:r.dh,th_dat:r.th_dat,dv:+r.dv||0,npp:!!r.npp,goc:r.goc,hdt:r.hdt,hien:r.hien,tinh:+r.dt&&!r.npp?(+r.dt-(+r.vat||0))*(+r.dt-(+r.dv||0))/+r.dt:0})));che=dsDT.length&&che==='dt'?'dt':'thu';
@@ -7568,7 +7586,7 @@ function hhCT(ten,che){const K=S.cache.hh_kq,o=K&&K.NGs.find(x=>x.ten===ten),T=!
   if(che==='dt'){const LD={dat:['Phiếu đặt đã cọc','Order'],giam:['Giảm giá trị đơn đặt','Invoices'],hd:['Hoá đơn','Invoices'],hd_coc:['HĐ của phiếu cọc','Invoices'],tra:['Trả hàng','Returns']};
     S.cache.hh_pop={tieu:`${esc(ten)} <span class="badge" style="vertical-align:middle">${esc(T?qtThg(T.thang):bcKy().ten)} · doanh thu xét mốc</span>`,dau,trang:1,rows:dsDT,
       cols:[['Ngày','nw'],['Số phiếu','nw'],['Loại','nw'],['Khách','ten'],['Người bán Kiot','nw'],['Doanh thu','num'],['VAT 599','num'],['Tính mốc','num']],
-      dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw"><a href="${KIOT_MAN}${LD[r.loai][1]}?Code=${encodeURIComponent(r.h.ma||'')}" target="_blank" rel="noopener">${esc(r.h.ma||'')} ↗</a></td><td class="nw">${r.npp?pill('Trả hàng NPP',''):pill(LD[r.loai][0],r.loai==='tra'||r.loai==='giam'?'bad':r.loai==='dat'?'info':r.loai==='hd_coc'?'':'ok')}</td><td class="ten">${esc(r.h.khach||'')}${r.npp?'<div class="muted" style="font-size:12px">khách nhóm NPP — không trừ doanh thu xét mốc</div>':''}${r.loai==='hd_coc'?`<div class="muted" style="font-size:12px">đã tính ở ${esc(r.dh||'')}${r.th_dat?' (T'+(+r.th_dat.slice(5))+')':''}</div>`:''}${r.loai==='giam'?`<div class="muted" style="font-size:12px">${esc(r.dh||'')}${r.th_dat?' (T'+(+r.th_dat.slice(5))+')':''}: đã tính ${fmt(r.goc)}, hoá đơn ${fmt(r.hdt)}</div>`:''}${r.loai==='dat'&&r.hien!=null?`<div class="muted" style="font-size:12px">giá trị đã chốt · Kiot hiện ${fmt(r.hien)}</div>`:''}</td><td class="nw" style="font-size:12px">${esc(r.h.nv||'')}</td><td class="num ${r.dt<0?'neg-t':''}">${r.loai==='hd_coc'?'<span class="muted">–</span>':fmt(r.dt)}</td><td class="num">${r.vat?fmt(-r.vat):'<span class="muted">–</span>'}</td><td class="num ${r.tinh<0?'neg-t':''}">${r.loai==='hd_coc'||r.npp?'<span class="muted">–</span>':fmt(Math.round(r.tinh))}${r.dv?`<div class="muted" style="font-size:11px;white-space:nowrap">trừ dịch vụ ${fmt(r.dv)}</div>`:''}</td></tr>`,
+      dong:r=>`<tr><td class="nw">${fmtD(r.h.ngay)}</td><td class="nw"><a href="${KIOT_MAN}${LD[r.loai][1]}?Code=${encodeURIComponent(r.h.ma||'')}" target="_blank" rel="noopener">${esc(r.h.ma||'')} ↗</a></td><td class="nw">${r.npp?pill('Trả hàng NPP',''):pill(LD[r.loai][0],r.loai==='tra'||r.loai==='giam'?'bad':r.loai==='dat'?'info':r.loai==='hd_coc'?'':'ok')}</td><td class="ten">${esc(r.h.khach||'')}${r.npp?'<div class="muted" style="font-size:12px">khách nhóm NPP — không trừ doanh thu xét mốc</div>':''}${r.loai==='hd_coc'?`<div class="muted" style="font-size:12px">đã tính ở phiếu đặt ${esc(r.dh||'')}${r.th_dat?' lập T'+(+r.th_dat.slice(5)):''}</div>`:''}${r.loai==='giam'?`<div class="muted" style="font-size:12px">${esc(r.dh||'')}${r.th_dat?' (T'+(+r.th_dat.slice(5))+')':''}: đã tính ${fmt(r.goc)}, hoá đơn ${fmt(r.hdt)}</div>`:''}${r.loai==='dat'&&r.hien!=null?`<div class="muted" style="font-size:12px">giá trị đã chốt · Kiot hiện ${fmt(r.hien)}</div>`:''}</td><td class="nw" style="font-size:12px">${esc(r.h.nv||'')}</td><td class="num ${r.dt<0?'neg-t':''}">${r.loai==='hd_coc'?'<span class="muted">–</span>':fmt(r.dt)}</td><td class="num">${r.vat?fmt(-r.vat):'<span class="muted">–</span>'}</td><td class="num ${r.tinh<0?'neg-t':''}">${r.loai==='hd_coc'||r.npp?'<span class="muted">–</span>':fmt(Math.round(r.tinh))}${r.dv?`<div class="muted" style="font-size:11px;white-space:nowrap">trừ dịch vụ ${fmt(r.dv)}</div>`:''}</td></tr>`,
       tong:`<tr class="tong"><td colspan="5"><b>Tổng ${dsDT.length} phiếu</b></td><td class="num"><b>${fmt(sumBy(dsDT,r=>r.dt))}</b></td><td class="num"><b>${fmt(-sumBy(dsDT,r=>r.vat))}</b></td><td class="num"><b>${fmt(Math.round(sumBy(dsDT,r=>r.tinh)))}</b></td></tr>`};return hhPopup()}
   S.cache.hh_pop={tieu:`${esc(ten)} <span class="badge" style="vertical-align:middle">${esc(T?qtThg(T.thang):bcKy().ten)} · ${o.ds.length} đơn tham gia</span>`,dau,trang:1,rows:o.ds,
     cols:[['Ngày','nw'],['Số HĐ','nw'],['Khách · mặt hàng','ten'],['Cơ sở','nw'],['Vai trò','nw'],['Thực thu','num'],['Hoa hồng','num'],['Ghi chú','hh-gc']],
