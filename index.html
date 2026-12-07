@@ -616,7 +616,8 @@ tr.lhd-de td{background:color-mix(in srgb,var(--warn) 11%,var(--surface))}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sk-t th.sk-a{color:#7fd69a}:root:not([data-theme="light"]) .sk-t th.sk-b{color:#f3b27a}:root:not([data-theme="light"]) .sk-t th.sk-c{color:#9cbcff}}
 .sk-t{border:2.5px solid var(--text)!important}.sk-t td{height:52px;border-left:1px solid var(--border)}.sk-t td:first-child{border-left:none}
 .sk-t th{border:1px solid var(--text)!important;font-weight:700!important;color:var(--text);text-align:center!important;vertical-align:middle!important}.sk-t tr.sk-cot th,.sk-t tr.sk-nh th[rowspan]{border-bottom:2.5px solid var(--text)!important}
-.sk-t tr.sk-nh th[rowspan]{vertical-align:middle;text-align:center}.sk-t tr.tong td{border-top:1px solid var(--text)}
+.sk-t tr.sk-nh th[rowspan]{vertical-align:middle;text-align:center}
+.sv-t{min-width:1480px}.sv-t tr.sv-q td{background:var(--surface-2,rgba(0,0,0,.025));border-top:1px solid var(--text)}.sv-t tr.sv-q.on td{background:rgba(52,120,246,.10)}.sv-t tr.sv-m td{height:38px;font-size:12px}.sv-ds{min-width:900px}.sk-t tr.tong td{border-top:1px solid var(--text)}
 .sk-2{line-height:1.4;overflow:hidden}.sk-2>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.sk-2>div+div{-webkit-line-clamp:1;font-size:11.5px}
 .sk-2:has(>div+div)>div:first-child{-webkit-line-clamp:1}
 .sk-d{display:inline-block;min-width:24px;font-size:10.5px;color:var(--muted);font-weight:600;margin-right:4px}
@@ -1292,8 +1293,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.489';
-const APP_VERSION='07/12/2026 13:47';
+const APP_SO='1.490';
+const APP_VERSION='07/12/2026 14:00';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1376,7 +1377,7 @@ const can=(p,ghi)=>!!S.toi&&(S.toi.toan_quyen||((S.toi.quyen||[]).includes(p)&&(
 const coGhi=p=>can(p||S.page,true);
 // 19/10 anh: Hệ thống & cài đặt = 1 quyền riêng (Supreme / Admin / giám đốc / tick he_thong); Đổi mật khẩu mở cho mọi tài khoản
 const heThong=()=>can('he_thong')||can('chi_gd');
-const coXem=p=>p==='cd_doi_mk'?!!S.toi:/^cd_/.test(p)?heThong():/^(thue_tq|hd_vao|hd_ra|xl_hd|kho_thue|lap_hd_thue|sao_ke_hd|dc_vc)$/.test(p)?can('hoa_don_thue'):/^bc_(don|du_kien|ngan_sach|ton|vay|cs|hoa_hong)$/.test(p)?can('pl'):p==='lich_tt'?can('sap_tra'):/^(ho_so_ncc|ncc_noi|ncc_ngoai|lo_nk|po|bao_gia|po_nd|po_nk|dx_bs|dx_kd|vc_nd|vc_lg|bg_nd|bg_nn|gia_nd|tt_nn)$/.test(p)?can('ncc'):p==='no_kh'?can('khach_hang'):p==='no_ncc'?can('ncc'):p==='doi_soat'?can('chi')||can('tong_quan'):p==='cd_phan_quyen'?can('phan_quyen'):p==='cd_nhat_ky'||p==='cd_kiot'?can('nhat_ky'):p==='bc_dong_tien'?can('so_du')||can('pl'):p==='dong_tien'?SQ4.some(k=>can(k)):p==='pl_thuc_thu'?can('pl'):p==='chi'?can('chi')||can('chi_de_nghi')||can('chi_tt'):/^cd_/.test(p)||can(p);
+const coXem=p=>p==='cd_doi_mk'?!!S.toi:/^cd_/.test(p)?heThong():/^(thue_tq|hd_vao|hd_ra|xl_hd|kho_thue|lap_hd_thue|so_vat|sao_ke_hd|dc_vc)$/.test(p)?can('hoa_don_thue'):/^bc_(don|du_kien|ngan_sach|ton|vay|cs|hoa_hong)$/.test(p)?can('pl'):p==='lich_tt'?can('sap_tra'):/^(ho_so_ncc|ncc_noi|ncc_ngoai|lo_nk|po|bao_gia|po_nd|po_nk|dx_bs|dx_kd|vc_nd|vc_lg|bg_nd|bg_nn|gia_nd|tt_nn)$/.test(p)?can('ncc'):p==='no_kh'?can('khach_hang'):p==='no_ncc'?can('ncc'):p==='doi_soat'?can('chi')||can('tong_quan'):p==='cd_phan_quyen'?can('phan_quyen'):p==='cd_nhat_ky'||p==='cd_kiot'?can('nhat_ky'):p==='bc_dong_tien'?can('so_du')||can('pl'):p==='dong_tien'?SQ4.some(k=>can(k)):p==='pl_thuc_thu'?can('pl'):p==='chi'?can('chi')||can('chi_de_nghi')||can('chi_tt'):/^cd_/.test(p)||can(p);
 // Chi: tạo đề nghị (sửa trang Chi hoặc quyền chỉ đề nghị) · sửa phiếu x (phiếu mình còn chờ duyệt) · duyệt / thanh toán (chỉ quyền chi_duyet)
 const chiTao=()=>coGhi('chi')||can('chi_de_nghi'), chiDuyet=()=>can('chi_duyet');
 // Giám đốc xác nhận lượt 2: KHÔNG đi theo Admin — chỉ Supreme hoặc tick riêng (giống hàm SQL kt_co_quyen)
@@ -1933,6 +1934,7 @@ const PAGES={
   xl_hd:{ten:'Xử lý hóa đơn',nv:'thue',fn:()=>pageHDList('xl')},
   kho_thue:{ten:'Kho sổ thuế',nv:'thue',fn:()=>pageKhoThue()},
   lap_hd_thue:{ten:'Tồn kho và lập hoá đơn',nv:'thue',fn:()=>pageLapHD()},
+  so_vat:{ten:'Sổ VAT công ty',nv:'thue',fn:()=>pageSoVat()},   // 07/12/2026 kế toán: tách VAT đầu ra / đầu vào quản lý riêng (VIEC 467)
   sao_ke_hd:{ten:'Đối chiếu sao kê',nv:'thue',fn:()=>pageSaoKe()},
   dc_vc:{ten:'Đối chiếu vận chuyển',nv:'thue',fn:()=>pageDcVc()},   // 02/12/2026 anh
   hoa_don_thue:{ten:'Đối chiếu & công việc thuế',nv:'thue',fn:()=>pageHoaDonThue()},
@@ -2030,7 +2032,7 @@ const csHtml=()=>`<div class="tb-dd hd-csd"><button class="hd-cs" title="Chọn 
 // → trang có dữ liệu theo cơ sở thì lọc (thêm: Đơn hàng khách đặt, tab Quỹ tiền mặt 3 cửa hàng); trang dữ liệu chung toàn công ty (tài khoản tiền, vay, điều chuyển,
 // tạm ứng, NCC / PO / báo giá, thuế, sao kê, cài đặt…) → ẩn ô lọc cơ sở, không để nút bấm mà không có tác dụng. — Monsieur Claude
 const CS_KHONG=new Set(['doi_soat','dieu_chuyen','tam_ung','vay','ncc_noi','po_nd','vc_nd','vc_lg','bg_nd','ncc_ngoai','po_nk','tt_nn','lo_nk','bg_nn','gia_nd','dinh_gia','sap_tra',
-  'kho_thue','lap_hd_thue','sao_ke_hd','hoa_don_thue','bc_du_kien','bc_ngan_sach','bc_vay','bc_hoa_hong','khoa_ky','cd_phan_quyen','cd_tai_khoan','cd_don_vi','cd_loai','cd_giai_dap','cd_logic','cd_nhat_ky','cd_xuat']);
+  'kho_thue','lap_hd_thue','so_vat','sao_ke_hd','hoa_don_thue','bc_du_kien','bc_ngan_sach','bc_vay','bc_hoa_hong','khoa_ky','cd_phan_quyen','cd_tai_khoan','cd_don_vi','cd_loai','cd_giai_dap','cd_logic','cd_nhat_ky','cd_xuat']);
 const csCo=()=>S.page==='dong_tien'?(S.f.sq_tab==='quy'):!CS_KHONG.has(S.page);
 function csAn(){const d=document.querySelector('.hd-csd');if(d)d.style.display=csCo()?'':'none'}
 function csChon(k){const all=CS3.map(x=>x[0]);if(!k)S.f.loc_cs=null;else{const cur=locCSAll()?[]:locCS().slice(),i=cur.indexOf(k);if(i>=0)cur.splice(i,1);else cur.push(k);S.f.loc_cs=!cur.length||cur.length===all.length?null:cur}
@@ -3137,6 +3139,13 @@ function hdThe(h,ten,nut){
 // 03/11 (VIEC 262): chuỗi số hoá đơn của phiếu (ký hiệu + số, nhiều HĐ cách bằng dấu phẩy; chưa gắn MISA thì số khai tay) — Excel danh sách + file Word phiếu
 const soHDPhieu=(ds,tay)=>ds.map(h=>(h.ky_hieu?h.ky_hieu+' ':'')+soHD(h.so_hd)).join(', ')||tay||'';
 const hdNut=(t,f,c)=>`<button class="hdv-n2 ${c||''}" onclick="${f}">${t}</button>`;
+// 07/12/2026 (VIEC 467, tách VAT khỏi P&L): VAT đầu vào của phiếu — tự tính = số tiền phiếu × Σ thuế / Σ tổng các HĐ MISA đã gắn (cùng công thức SQL kt_chi_vat_tl);
+// kế toán gõ số khác thì lưu tay (kt_chi.tien_vat), xoá trống = về tự tính. P&L từ T9 lấy phần trước VAT. Chỉ công ty khấu trừ VAT (2 HKD không có HĐ MISA). — Monsieur Claude
+const pcVatTu=x=>{const dg=hdvGhep(x.id),t=sumBy(dg,h=>+h.tong||0),v=sumBy(dg,h=>+h.thue||0);return t>0?Math.round((+x.so_tien||0)*Math.min(Math.max(v/t,0),1)):0};
+function pcVatHtml(x,g){if(x.ca_nhan||x.la_tam_ung)return '';const tu=pcVatTu(x),tay=x.tien_vat!=null,v=tay?+x.tien_vat:tu;
+  if(!g&&!v)return '';const nhan=tay?'sửa tay':hdvGhep(x.id).length?'tự tính từ HĐ đã gắn':'';
+  return g?`<div class="hdv-lb" style="margin-top:8px">Tiền VAT đầu vào (công ty khấu trừ)</div><input class="m-in" id="pc-vat" inputmode="numeric" style="text-align:right;width:100%" data-tu="${tu}" value="${v?fmt(v):''}" oninput="fmtMoney(this)">${nhan?`<div class="hdv-n muted">${nhan}</div>`:''}`
+    :`<div class="pc-o" style="margin-top:8px"><span>Tiền VAT đầu vào</span><div>${fmt(v)}${nhan?' <span class="muted">· '+nhan+'</span>':''}</div></div>`}
 function hdvHtml(x){
   const g=coGhi('chi'),dg=hdvGhep(x.id),gy=dg.length?[]:hdvGoiY(x.id);
   // 23/10 anh: 1 ô khai số hoá đơn — mặc định số đã gắn / số gợi ý (phiếu cần HĐ); đúng thì Lưu dùng luôn, sai thì kế toán gõ lại (gõ → hiện HĐ MISA khớp)
@@ -6085,7 +6094,7 @@ function xemChi(id){
       <div style="margin-top:6px">${!x.vay_id?pill('Chưa gắn — chưa tính vào dư nợ vay','warn'):x.trang_thai==='da_tt'?pill('Đã tính 1 lần nhận tiền vay','ok'):pill('Đã chi thì tính 1 lần nhận tiền vay','info')}</div>${x.vay_id?vayTomTat(x.vay_id):''}`):'';
   const hdV=!x.co_hd_do?'khong':x.hd_do_nhan?'da':'chua';
   const hd=x.ca_nhan?'':the('Hoá đơn đỏ',hdG?`<div class="pc-hd"><select class="m-in" id="pc-hd" onchange="pcHD(this)">${optsObj({khong:'Không cần hoá đơn',chua:'Cần hoá đơn — chưa nhận',da:'Đã nhận hoá đơn'},hdV)}</select>
-      <input type="date" class="m-in" id="pc-hd-ngay" title="Ngày nhận hoá đơn" value="${x.ngay_nhan_hd||homNay()}" style="${hdV==='da'?'':'display:none'}"></div>${x.co_hd_do?`<label class="m-f" style="margin-top:8px"><span>Hoá đơn xuất về</span><select class="m-in" id="pc-hdve">${optsObj(HD_VE,x.hd_ve||'')}</select></label>`:''}${hdvHtml(x)}`:`<div>${hdO}</div>${x.co_hd_do?`<div class="pc-o" style="margin-top:8px"><span>Hoá đơn xuất về</span><div>${x.hd_ve?esc(hdVeT(x.hd_ve)):'<span class="neg-t">chưa chọn</span>'}</div></div>`:''}${hdvHtml(x)}`);   // 22/10: hoá đơn xuất về thuộc Bước 2 (trước nằm ở Thông tin đề nghị)
+      <input type="date" class="m-in" id="pc-hd-ngay" title="Ngày nhận hoá đơn" value="${x.ngay_nhan_hd||homNay()}" style="${hdV==='da'?'':'display:none'}"></div>${x.co_hd_do?`<label class="m-f" style="margin-top:8px"><span>Hoá đơn xuất về</span><select class="m-in" id="pc-hdve">${optsObj(HD_VE,x.hd_ve||'')}</select></label>`:''}${hdvHtml(x)}${pcVatHtml(x,true)}`:`<div>${hdO}</div>${x.co_hd_do?`<div class="pc-o" style="margin-top:8px"><span>Hoá đơn xuất về</span><div>${x.hd_ve?esc(hdVeT(x.hd_ve)):'<span class="neg-t">chưa chọn</span>'}</div></div>`:''}${hdvHtml(x)}${pcVatHtml(x,false)}`);   // 22/10: hoá đơn xuất về thuộc Bước 2 (trước nằm ở Thông tin đề nghị)
   const hdW=hd.replace('<section class="pc-c"','<section class="pc-c" id="pc-hd-w"');   // 22/10 anh: chi cá nhân không cần hoá đơn đỏ — bấm "Khoản chi cá nhân" thì ẩn khung này
   // ── cột phải
   // 22/10 anh: chứng từ đính kèm nằm trong khung Bước 1 (đề nghị); ảnh uỷ nhiệm chi nằm ở khung Bước 3 (chi tiền)
@@ -6322,6 +6331,9 @@ async function luuPhieu(id,tt){const x=S.cache.chi.find(c=>c.id===id);if(!x)retu
     const sh=$('#pc-sohd'),shv=sh?sh.value.trim():'';
     if(sh&&shv!==(sh.dataset.goc||'')&&!(hd&&hd.value==='khong'&&shv)){const r=await rpc('kt_dat_so_hd',{p_id:id,p_so:shv});x.so_hd_do=shv||null;if(shv){x.co_hd_do=true;x.hd_do_nhan=true}
       viec.push(shv?(r.gan?'số hoá đơn (gắn '+(r.n||1)+' HĐ MISA'+(r.khong_thay?', '+r.khong_thay+' số chưa thấy trên MISA':'')+')':'số hoá đơn (khai tay)'):'bỏ số hoá đơn')}
+    // 07/12: ô Tiền VAT — trống hoặc đúng số tự tính = tự tính (null), số khác = sửa tay
+    {const vi=$('#pc-vat');if(vi){const n=so(vi.value),tu=+vi.dataset.tu||0,moi=n==null||n===tu?null:n,cu=x.tien_vat!=null?+x.tien_vat:null;
+      if(moi!==cu){await rpc('kt_chi_dat_vat',{p_id:id,p_vat:moi});x.tien_vat=moi;viec.push(moi==null?'tiền VAT (tự tính)':'tiền VAT')}}}
     // 21/10 (admin kế toán): sửa ngày thanh toán phiếu đã chi (trừ tiền sai ngày → lệch quỹ cuối ngày)
     {const cv=vayChonDoc('pc');if(cv&&cv.loi)throw new Error(cv.loi);if(cv&&(cv.moi||(cv.vay||null)!==(x.vay_id||null))){x.vay_id=await vayGan('chi',id,cv);viec.push(x.vay_id?'khoản vay':'bỏ gắn khoản vay')}}   // 18/11: nút Lưu chân phiếu lưu luôn khoản vay
     const ntt=$('#pc-ngay-tt');if(ntt&&ntt.value&&ntt.value!==(x.ngay_tt||'')){await rpc('kt_doi_ngay_tt',{p_id:id,p_ngay:ntt.value});x.ngay_tt=ntt.value;viec.push('ngày thanh toán')}
@@ -9299,6 +9311,7 @@ const LOGIC2=[
  ['thu_chi','Tự chi: phiếu đang chờ + chọn nhiều phiếu','Phiếu mình tạo còn chờ duyệt: nút "✓ Tự chi (đã thanh toán)" trong phiếu. Tick chọn nhiều phiếu trên bảng → "✓ Tự chi n phiếu" (chọn tài khoản, ngày, loại chi 1 lần) hoặc "✓ Đã duyệt lệnh n phiếu" (kế toán).','Tick "Đã thanh toán luôn" thì không cần thông tin người nhận tiền.','21/10'],
  ['bao_cao','P&L theo danh mục như sheet','Chi phí chia 9 nhóm cha giống sheet BÁO CÁO P&L (1 Nhân sự · 2 Sales Online phân bổ · 3 Kho tổng phân bổ · 4 Tổng công ty phân bổ · 5 Marketing · 6 Cửa hàng · 7 Đóng gói & vận chuyển · 8 Sửa chữa & khấu hao · 9 Khác) + mục con 1.1 … 9.4 (5.1 có 5.1.1–5.1.5). Bấm ▸ ở nhóm cha để mở mục con; bấm dòng để xem danh sách phiếu.','Loại OPEX cũ đã ẩn; 771 phiếu cũ hệ thống tự gán sang mục con theo nội dung → Phiếu chi: chip Loại tự gán — cần soát, bấm ✓ (hoặc tick nhiều → ✓ Đúng loại n phiếu) hoặc đổi loại là xong. Ô chọn loại chỉ hiện mục con, có mã.','21/10'],
  ['bao_cao','P&L T1–T8 = 4 file P&L kế toán','Tháng 1–8/2026: doanh thu ròng, giá vốn (= doanh thu ròng − lợi nhuận gộp), chi phí từng mục lấy y nguyên 4 file BÁO CÁO P&L (Hiền Thuỷ, Chánh Tâm, Shidai, Thị trường). Ghép mục theo tên (mỗi file đánh mã khác; mã Excel tự đổi thành ngày như 46027 được đổi lại 5.1); mỗi dòng lấy phần riêng = số dòng − tổng con. Thị trường thêm thành cơ sở "Thị trường (P&L T1–T8)". Từ T9: doanh thu Kiot + chi phí phiếu chi app.','Anh 23/10. Kiểm: 24 tháng × cơ sở tổng chi phí = tổng nhóm 1–9 của file, 0 lệch.','23/10'],
+ ['bao_cao','P&L — chi phí trước VAT (07/12)','Từ T9/2026 chi phí công ty lấy phần TRƯỚC VAT: VAT phiếu = số tiền × Σ thuế / Σ tổng các HĐ MISA đã gắn phiếu (kế toán sửa tay ô Tiền VAT trong khung Hoá đơn đỏ của phiếu; xoá trống = về tự tính). Phiếu nộp thuế GTGT công ty (loại Thuế VAT đã khấu trừ, chi từ TK CTY) không tính chi phí. 2 HKD giữ nguyên (không khấu trừ VAT). Áp cho mọi báo cáo dùng chi phí theo kỳ hạch toán (P&L, Tổng quan, báo cáo quản trị, khoản định kỳ).','Kế toán 05/12: chi phí thực tế gồm cả VAT đầu vào → báo cáo sai. HĐ chưa gắn phiếu (điện, viễn thông, xăng…) thì phiếu đó vẫn gồm VAT đến khi gắn.','07/12'],
  ['bao_cao','P&L dựng theo form sheet','Dòng doanh thu: bán buôn (khách KB / NPP / ĐL / CTV) · bán lẻ offline · bán lẻ online (Facebook, Tiktok, Website, Shopee) · nến bơ TTV (kênh Nến Bơ) · thu nhập khác · trả hàng · giảm trừ · điểm · trừ VAT TK 599 → TỔNG DOANH THU RÒNG (mở ra từng cơ sở) → giá vốn → LỢI NHUẬN GỘP → 9 nhóm chi phí → TỔNG CHI PHÍ → LỢI NHUẬN TRƯỚC THUẾ → thuế → LỢI NHUẬN RÒNG. Mỗi số kèm % doanh thu ròng; cột Tổng + TB / tháng.','Anh 23/10: "form trên sheet dễ nhìn, tham khảo rồi nâng cấp".','23/10'],
  ['chung','Cài đặt → Xuất dữ liệu','Chọn kỳ (nút nhanh tháng này / tháng trước / quý / năm), tick phần cần xuất → 1 file Excel, mỗi phần 1 sheet + sheet Tóm tắt: phiếu chi (lọc đã TT, tài khoản công ty / từng TK; kèm sheet theo tài khoản), phiếu thu, điều chuyển, số dư + sổ quỹ theo ngày, tạm ứng / hoàn ứng, vay, công nợ KH / NCC, hoá đơn vào / ra, P&L theo tháng (đúng số trang P&L). Định dạng: tiêu đề, khung, số #,##0, ngày dd/mm/yyyy, cố định tiêu đề, bộ lọc, dòng tổng SUBTOTAL.','Anh 23/10 ("giống MISA, thích xuất gì tích phần ấy"). Phần "sắp có": nhật ký chung, nhập xuất tồn, tài sản, lưu chuyển tiền tệ. Quyền theo quyền xem từng trang.','23/10'],
  ['bao_cao','Trừ VAT hoá đơn công ty meInvoice (26/11)','Từ T9: VAT tháng = Σ tiền thuế các hoá đơn ra của công ty trên MISA meInvoice (mẫu GTGT 1 + GTGT nến) có ngày hoá đơn trong tháng — số app kéo về mỗi ngày 2 lần (00:25 / 12:25). Hoá đơn điều chỉnh: MISA trả số chênh (giảm thì âm) → cộng vào tháng của hoá đơn điều chỉnh. Chia cơ sở: (1) phiếu thu đã gắn hoá đơn → đơn vị của phiếu (nhiều phiếu: đơn vị tiền lớn nhất); (2) hoá đơn điều chỉnh / thay thế theo hoá đơn gốc; (3) cùng MST người mua theo hoá đơn gần nhất đã biết cơ sở; còn lại chưa chia (vẫn trừ ở P&L toàn công ty, lọc cơ sở thì không thấy) — gắn phiếu thu cho hoá đơn là tự chia lại.','Kế toán 26/11: "lấy đúng theo hoá đơn đã xuất trên meInvoice trong tháng". Trước: sáng 26/11 theo hoá đơn Kiot × phần tiền về 599; trước nữa theo tiền về 599 trong tháng. Lệnh danh sách hoá đơn của MISA không trả trạng thái huỷ / bị thay thế — nếu có hoá đơn huỷ cần đối chiếu bảng kê MISA. Hoa hồng vẫn trừ VAT theo tiền về 599 (không đổi).','26/11'],
@@ -9398,6 +9411,7 @@ const LOGIC2=[
  ['cong_no','Công nợ cũ','Trang công nợ nhập tay (sheet cũ) đã ẩn, chỉ để tra lại.','','08/10'],
  // ── HOÁ ĐƠN & THUẾ
  ['thue','Đối chiếu vận chuyển (02/12)','Hoá đơn & Thuế → Đối chiếu vận chuyển: phiếu thu chuyển khoản trong kỳ (mặc định TK công ty, bỏ thu khác). Cột: Ngày · Số hoá đơn (HĐ điện tử đã gắn; "Đơn cọc · chưa đi hàng" khi phiếu chỉ có đơn đặt Kiot còn Phiếu tạm / đang giao, chưa ra hoá đơn; còn lại "Chưa gắn") · Tên khách trên hoá đơn · Tên khách · Số tiền · Hình thức (đọc ghi chú Kiot: Nhất Tín, Viettel, GHTK, GHN, J&T, bưu điện, Shopee, máy bay, chành, xe tải, xe ghép, xe khách / gửi xe → xe nhà → nhân viên giao → khách tự đặt ship → khách tự lấy; chỉ có COD = "COD · chưa ghi đơn vị", cần bổ sung) · Thu COD (số đồng: 6tr2, 3.900k, 10.570 viết tắt nghìn…) · Phí ship (file đơn vị vận chuyển; chưa có thì số trong ghi chú; 2 bên = phần khách chịu) · Người chịu phí ship (Khách · Công ty — freeship, miễn cước, hỗ trợ khách tiền vc · 2 bên — chia phí, hỗ trợ %) · Khách lấy HĐ ✓ / ✕ · Ghi chú. Hoá đơn + đơn đặt cùng ghi chú chỉ tính 1 lần.','Anh 02/12; ghi chú gõ tay — chỉ đọc được khi nhân viên ghi.','02/12'],
+ ['thue','Sổ VAT công ty (07/12)','Hoá đơn & Thuế → Sổ VAT công ty, theo quý: VAT đầu ra (HĐ meInvoice, bỏ huỷ / bị thay thế) − VAT đầu vào (HĐ MISA theo THÁNG HOÁ ĐƠN: đã / chưa gắn phiếu + VAT nhập tay trên phiếu không có HĐ) − khấu trừ kỳ trước chuyển sang = phải nộp; âm → chuyển kỳ sau. Đã nộp = phiếu loại Thuế VAT đã khấu trừ chi từ TK công ty, xếp quý theo tháng hạch toán → "Q2 / quý 2" trong nội dung → quý liền trước ngày nộp. Mở sổ quý 1/2026, khấu trừ đầu kỳ = 0.','Kế toán 07/12: VAT đầu vào theo tháng xuất HĐ, khai theo quý. Đang TẠM TÍNH — chưa đối chiếu tờ khai (Q2 sổ tính phải nộp lớn hơn số đã nộp).','07/12'],
  ['thue','Nguồn hoá đơn','Hộ Hiền Thủy, Chánh Tâm: file 3TShop (anh xuất ra Google Sheet / kéo thả trên app).','Đọc theo tên cột.','09/10'],
  ['thue','Nguồn hoá đơn','Công ty tổng: HĐ bán từ MISA meInvoice (00:25 và 12:25), HĐ mua từ MISA Xử lý hoá đơn (00:35 và 12:35) — 2 lần / ngày (anh 03/11).','Chỉ đọc; không tính 2 ký hiệu máy tính tiền nhà hàng.','12/10'],
  ['thue','Ghép HĐ mua','Mọi phiếu chi đã trả từ 01/01 (trừ chi cá nhân) ↔ HĐ đầu vào MISA: số tiền lệch ≤ 1.000đ, ngày HĐ từ 30 ngày trước → 15 ngày sau ngày trả. Tự gắn khi 1 phiếu ↔ 1 HĐ duy nhất VÀ khớp STK người nhận (học từ lần gắn trước) / tên người nhận ≥ 50% / tên trong nội dung ≥ 80%. 1 lần trả nhiều HĐ cùng người bán: tổng HĐ = số tiền → gắn cả nhóm.','Chỉ khớp số tiền, không khớp tên / STK → không gợi ý. Không thấy → ô "Tìm HĐ MISA" (số HĐ / MST / tên) trong khung Hoá đơn đỏ.','23/10'],
@@ -10493,6 +10507,76 @@ function skBangHtml(kq,sua){const f=S.f,l=skLocDong(kq),loc=[f.sk_chieu&&(f.sk_c
       ${hdC(r.vao,r,'vao')}${hdC(r.ra,r,'ra')}<td class="sk-s">${phO(r)}</td><td>${hai(esc(String(r.gc).replace(/^Chưa (xuất HĐ|nhận HĐ đầu vào) — /,''))+(r.tay&&!kq.the?' <span class="muted">(sửa tay)</span>':''),'',r.gc)}</td></tr>`).join('')||'<tr><td colspan="15" class="m-empty">Không có dòng nào</td></tr>'}
     <tr class="tong"><td></td><td colspan="2">Tổng ${fmt(l.length)} dòng</td><td class="num neg-t">${fmt(sumBy(l,r=>r.no))}</td><td class="num pos-t">${fmt(sumBy(l,r=>r.co))}</td><td colspan="10"></td></tr></table></div>`}
 const skKyTxt=kq=>fmtD(kq.tu)+' – '+fmtD(kq.den);
+// ── SỔ VAT CÔNG TY (07/12/2026, VIEC 467) — kế toán 05/12: "tách phần VAT ra quản lí VAT đầu ra đầu vào riêng"; trả lời 07/12: VAT đầu vào theo THÁNG HOÁ ĐƠN,
+// công ty khai GTGT THEO QUÝ. Mỗi quý: VAT đầu ra (HĐ meInvoice, bỏ HĐ huỷ / bị thay thế) − VAT đầu vào (HĐ MISA theo ngày HĐ, đã / chưa gắn phiếu chi
+// + VAT nhập tay trên phiếu không có HĐ, vd VAT nhập khẩu) − khấu trừ kỳ trước chuyển sang = phải nộp (âm → chuyển kỳ sau). Đã nộp = phiếu loại "Thuế VAT đã khấu trừ"
+// chi từ TK công ty, xếp vào quý theo tháng hạch toán → chữ "Q2 / quý 2" trong nội dung → quý liền trước ngày nộp. Quý 1/2026 mở sổ, khấu trừ đầu kỳ = 0. — Monsieur Claude
+const svQ=m=>Math.floor((+String(m).slice(5,7)-1)/3)+1;
+function svKyNop(x){const d=String(x.ngay||'').slice(0,10),y=+d.slice(0,4);if(x.thang_ht)return x.thang_ht.slice(0,4)+'-Q'+svQ(x.thang_ht);
+  const m=String(x.nd||'').match(/(?:\bq|quý\s*)([1-4])\b/i);if(m){const q=+m[1];return (q>=svQ(d)?y-1:y)+'-Q'+q}
+  let q=svQ(d)-1,yy=y;if(!q){q=4;yy--}return yy+'-Q'+q}
+function svTinh(D,nam){const nay=homNay().slice(0,7),M={},mo=m=>M[m]=M[m]||{ra:0,tien:0,nra:0,vg:0,vc:0,vk:0,nvg:0,nvc:0,nvk:0};
+  D.ra.forEach(x=>{const o=mo(x.ngay.slice(0,7));o.ra+=+x.vat||0;o.tien+=+x.tien||0;o.nra++});
+  D.vao.forEach(x=>{const o=mo(x.ngay.slice(0,7));if((x.pc||[]).length){o.vg+=+x.vat||0;o.nvg++}else{o.vc+=+x.vat||0;o.nvc++}});
+  D.khac.forEach(x=>{const o=mo(String(x.ngay).slice(0,7));o.vk+=+x.vat||0;o.nvk++});
+  const nop={};D.nop.forEach(x=>{const k=svKyNop(x);x.ky=k;(nop[k]=nop[k]||[]).push(x)});
+  let chuyen=0;const Q=[];
+  for(let q=1;q<=4;q++){const ms=[1,2,3].map(i=>nam+'-'+String((q-1)*3+i).padStart(2,'0')).filter(m=>m<=nay);if(!ms.length)break;
+    const c=k=>sumBy(ms,m=>(M[m]||{})[k]||0),ra=c('ra'),vao=c('vg')+c('vc')+c('vk'),dau=chuyen,con=ra-vao-dau,phai=Math.max(0,con),sau=Math.max(0,-con),
+      da=sumBy(nop[nam+'-Q'+q]||[],x=>+x.so_tien||0),xong=ms.length===3&&ms[2]<nay;
+    Q.push({q,ms,ra,tien:c('tien'),vg:c('vg'),vc:c('vc'),vk:c('vk'),vao,dau,phai,sau,da,con_nop:phai-da,xong});chuyen=sau}
+  return {M,Q,nop}}
+async function pageSoVat(){const el=$('#page'),f=S.f,nam=f.sv_nam||+homNay().slice(0,4),k='sv_'+nam;f.sv_nam=nam;
+  if(!S.cache[k])el.innerHTML='<div class="m-empty">Đang tải...</div>';
+  const D=S.cache[k]||await rpc('kt_so_vat',{p_nam:nam});S.cache[k]=D;S.cache.sv_D=D;const T=svTinh(D,nam);S.cache.sv_T=T;
+  const namO=[2026,...Array.from({length:Math.max(0,+homNay().slice(0,4)-2026)},(_,i)=>2027+i)].map(y=>`<option value="${y}" ${y===nam?'selected':''}>Năm ${y}</option>`).join('');
+  const pl=sumBy(D.pl,x=>+x.vat||0);
+  el.innerHTML=`<section class="tq2"><div class="tq2-h" style="flex-wrap:wrap;row-gap:8px"><b class="nw">Sổ VAT công ty</b><span class="badge">Khai theo quý</span>${pill('Tạm tính · chưa đối chiếu tờ khai','warn')}
+      <span style="margin-left:auto;display:flex;gap:8px"><select class="m-in" style="width:auto" onchange="S.f.sv_nam=+this.value;S.f.sv_loc='';S.f.sv_qy='';render()">${namO}</select></span></div>
+    <div class="sk-info"><span>Đầu ra: <b>HĐ công ty MISA meInvoice</b></span><span>Đầu vào: <b>HĐ MISA theo tháng hoá đơn</b></span><span>Đã tách khỏi chi phí P&L năm: <b>${fmt(pl)}</b></span></div>
+    <div id="sv-the">${svTheHtml()}</div>
+    <div class="m-st" style="margin-top:14px">Theo quý</div>${svBangHtml(T)}
+    <div id="sv-ds">${svDsHtml()}</div></section>`}
+function svTheHtml(){const D=S.cache.sv_D,T=S.cache.sv_T,f=S.f,raV=sumBy(T.Q,q=>q.ra),vaoV=sumBy(T.Q,q=>q.vao),con=sumBy(T.Q,q=>Math.max(0,q.con_nop)),chua=D.vao.filter(x=>!(x.pc||[]).length);
+  const th=(v,nhan,so,cls)=>`<div class="sk-th${(f.sv_loc||'ra')===v&&f.sv_loc?' on':''}" onclick="S.f.sv_loc=S.f.sv_loc==='${v}'?'':'${v}';svVe()"><span>${nhan}</span><b class="${cls||''}">${so}</b></div>`;
+  return `<div class="bc-k sk-k">${th('ra','VAT đầu ra',fmt(raV))}${th('vao','VAT đầu vào',fmt(vaoV))}${th('nop','Còn phải nộp · đã nộp '+fmt(sumBy(T.Q,q=>q.da)),fmt(con),con?'neg-t':'')}</div>
+    <div class="bc-k sk-k" style="margin-top:0">${th('ra','Hoá đơn đầu ra',fmt(D.ra.length))}${th('vao','Hoá đơn đầu vào',fmt(D.vao.length))}${th('chua','HĐ đầu vào chưa gắn phiếu chi',fmt(chua.length))}</div>`}
+function svBangHtml(T){const ten=q=>'Quý '+q.q,thg=m=>'Tháng '+(+m.slice(5,7)),M=T.M,n=v=>v?fmt(v):'<span class="muted">–</span>';
+  const dongQ=q=>`<tr class="sv-q click" onclick="S.f.sv_qy=S.f.sv_qy==='${q.q}'?'':'${q.q}';svVe()"><td><b>${ten(q)}</b>${q.xong?'':' <span class="muted">· đang chạy</span>'}</td><td class="num">${n(q.tien)}</td><td class="num"><b>${n(q.ra)}</b></td>
+      <td class="num">${n(q.vg)}</td><td class="num">${n(q.vc)}</td><td class="num">${n(q.vk)}</td><td class="num"><b>${n(q.vao)}</b></td>
+      <td class="num">${n(q.dau)}</td><td class="num"><b>${n(q.phai)}</b></td><td class="num">${n(q.da)}</td><td class="num">${q.con_nop>0?`<b class="neg-t">${fmt(q.con_nop)}</b>`:q.con_nop<0?`<span class="pos-t">${fmt(q.con_nop)}</span>`:n(0)}</td><td class="num">${n(q.sau)}</td></tr>`;
+  const dongM=m=>{const o=M[m]||{};return `<tr class="sv-m"><td class="muted">${thg(m)}</td><td class="num muted">${n(o.tien)}</td><td class="num muted">${n(o.ra)}</td><td class="num muted">${n(o.vg)}</td><td class="num muted">${n(o.vc)}</td><td class="num muted">${n(o.vk)}</td><td class="num muted">${n((o.vg||0)+(o.vc||0)+(o.vk||0))}</td><td colspan="5"></td></tr>`};
+  const S_=k=>sumBy(T.Q,q=>q[k]);
+  return `<div class="scroll"><table class="m-t sk-t sv-t"><colgroup><col style="width:130px">${'<col>'.repeat(11)}</colgroup>
+    <tr class="sk-nh"><th rowspan="2" class="sk-c">Kỳ</th><th colspan="2" class="sk-c">Đầu ra</th><th colspan="4" class="sk-b">Đầu vào</th><th colspan="5" class="sk-a">Quyết toán quý</th></tr>
+    <tr class="sk-cot"><th class="sk-c2">Tiền hàng chưa VAT</th><th class="sk-c2">VAT đầu ra</th><th class="sk-b2">HĐ đã gắn phiếu</th><th class="sk-b2">HĐ chưa gắn phiếu</th><th class="sk-b2">VAT nhập tay</th><th class="sk-b2">Cộng đầu vào</th>
+      <th class="sk-a2">Kỳ trước chuyển sang</th><th class="sk-a2">Phải nộp</th><th class="sk-a2">Đã nộp</th><th class="sk-a2">Còn phải nộp</th><th class="sk-a2">Chuyển kỳ sau</th></tr>
+    ${T.Q.map(q=>dongQ(q)+q.ms.map(dongM).join('')).join('')||'<tr><td colspan="12" class="m-empty">Chưa có dữ liệu</td></tr>'}
+    <tr class="tong"><td>Cả năm</td><td class="num">${fmt(S_('tien'))}</td><td class="num">${fmt(S_('ra'))}</td><td class="num">${fmt(S_('vg'))}</td><td class="num">${fmt(S_('vc'))}</td><td class="num">${fmt(S_('vk'))}</td><td class="num">${fmt(S_('vao'))}</td>
+      <td></td><td class="num">${fmt(S_('phai'))}</td><td class="num">${fmt(S_('da'))}</td><td class="num">${fmt(sumBy(T.Q,q=>Math.max(0,q.con_nop)))}</td><td></td></tr></table></div>`}
+function svVe(){const a=$('#sv-the'),b=$('#sv-ds');if(a)a.innerHTML=svTheHtml();if(b)b.innerHTML=svDsHtml();document.querySelectorAll('.sv-t tr.sv-q').forEach((r,i)=>r.classList.toggle('on',S.f.sv_qy===String(i+1)))}
+function svDsHtml(){const D=S.cache.sv_D,f=S.f,loc=f.sv_loc||'ra',qy=f.sv_qy,qq=(f.sv_q||'').trim().toLowerCase(),inQ=d=>!qy||String(svQ(String(d).slice(0,7)))===qy;
+  const TAB=[['ra','Hoá đơn đầu ra'],['vao','Hoá đơn đầu vào'],['chua','HĐ đầu vào chưa gắn phiếu'],['khac','VAT nhập tay trên phiếu'],['nop','Đã nộp']];
+  const tim=(...a)=>!qq||a.join(' ').toLowerCase().includes(qq);
+  const hai=(a,b)=>`<div class="sk-2"><div>${a}</div>${b?`<div class="muted">${b}</div>`:''}</div>`,pc=id=>`<span class="m-link" onclick="moPhieu('PC',${id})">PC${String(id).padStart(6,'0')}</span>`;
+  let cot,rows,tong;
+  if(loc==='ra'||loc==='vao'||loc==='chua'){const ds=(loc==='ra'?D.ra:D.vao.filter(x=>loc==='vao'||!(x.pc||[]).length)).filter(x=>inQ(x.ngay)&&tim(x.so,x.kh,x.ten,x.mst,x.vat,x.tien));
+    cot=['Ngày','Số hoá đơn',loc==='ra'?'Khách hàng':'Nhà cung cấp','Tiền hàng','VAT',...(loc==='ra'?[]:['Phiếu chi'])];
+    rows=ds.map(x=>`<tr><td class="nw">${fmtD(x.ngay)}</td><td>${hai(esc(x.so||''),esc(x.kh||''))}</td><td>${hai(esc(x.ten||''),esc(x.mst||''))}</td><td class="num">${fmt(x.tien)}</td><td class="num">${fmt(x.vat)}</td>
+      ${loc==='ra'?'':`<td>${(x.pc||[]).length?x.pc.map(pc).join(', '):pill('Chưa gắn','warn')}</td>`}</tr>`);tong=[sumBy(ds,x=>+x.tien||0),sumBy(ds,x=>+x.vat||0)];
+  }else if(loc==='khac'){const ds=D.khac.filter(x=>inQ(x.ngay)&&tim(x.nd,x.vat,x.so_tien,x.id));cot=['Ngày','Phiếu chi','Nội dung','Số tiền phiếu','VAT'];
+    rows=ds.map(x=>`<tr><td class="nw">${fmtD(x.ngay)}</td><td>${pc(x.id)}</td><td>${hai(esc(x.nd||''))}</td><td class="num">${fmt(x.so_tien)}</td><td class="num">${fmt(x.vat)}</td></tr>`);tong=[sumBy(ds,x=>+x.so_tien||0),sumBy(ds,x=>+x.vat||0)];
+  }else{const ds=D.nop.filter(x=>(!qy||x.ky===f.sv_nam+'-Q'+qy)&&tim(x.nd,x.so_tien,x.id));cot=['Ngày nộp','Phiếu chi','Nội dung','Kỳ thuế','Số tiền'];
+    rows=ds.map(x=>`<tr><td class="nw">${fmtD(x.ngay)}</td><td>${pc(x.id)}</td><td>${hai(esc(x.nd||''))}</td><td class="nw">${esc(x.ky.replace(/^(\d+)-Q(\d)$/,'Quý $2/$1'))}</td><td class="num">${fmt(x.so_tien)}</td></tr>`);tong=[sumBy(ds,x=>+x.so_tien||0)]}
+  const nc=cot.length,soCot=['Tiền hàng','VAT','Số tiền phiếu','Số tiền'],W={'Ngày':110,'Ngày nộp':110,'Số hoá đơn':150,'Phiếu chi':150,'Kỳ thuế':110,'Tiền hàng':150,'VAT':140,'Số tiền phiếu':150,'Số tiền':150},nTong=rows.length;
+  rows=rows.reverse();const hien=Math.min(rows.length,f.sv_n||200);
+  return `<div class="m-st" style="margin-top:14px">Chi tiết</div><div class="m-seg" style="width:max-content;max-width:100%;overflow-x:auto;margin-bottom:10px">${TAB.map(([k,t])=>`<button class="${loc===k?'on':''}" onclick="S.f.sv_loc='${k}';S.f.sv_n=0;svVe()">${t}</button>`).join('')}</div>
+    <div class="sk-loc"><span class="muted">${fmt(nTong)} dòng</span>${qy?`<span class="m-pill click" onclick="S.f.sv_qy='';svVe()">Quý ${qy} ✕</span>`:''}
+      <input id="sv-q" class="m-in" type="search" placeholder="Tìm số HĐ, công ty, MST, nội dung, số tiền..." value="${esc(f.sv_q||'')}" oninput="clearTimeout(window._svq);const v=this.value;window._svq=setTimeout(()=>{S.f.sv_q=v;svVe();const i=$('#sv-q');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)"></div>
+    <div class="scroll"><table class="m-t sk-t sv-ds"><colgroup>${cot.map(c=>W[c]?`<col style="width:${W[c]}px">`:'<col>').join('')}</colgroup><tr class="sk-cot">${cot.map(c=>`<th class="sk-c2">${c}</th>`).join('')}</tr>
+      ${rows.slice(0,hien).join('')||`<tr><td colspan="${nc}" class="m-empty">Không có dòng nào</td></tr>`}${hien<rows.length?`<tr><td colspan="${nc}" style="text-align:center"><button class="m-btn" onclick="S.f.sv_n=(S.f.sv_n||200)+200;svVe()">Xem thêm ${fmt(Math.min(200,rows.length-hien))} dòng · còn ${fmt(rows.length-hien)}</button></td></tr>`:''}
+      <tr class="tong"><td colspan="${cot.findIndex(c=>soCot.includes(c))}">Tổng ${fmt(nTong)} dòng</td>${cot.slice(cot.findIndex(c=>soCot.includes(c))).map((c,i)=>{const v=c==='Phiếu chi'?null:tong[i];return `<td class="num">${v!=null&&c!=='Phiếu chi'?fmt(v):''}</td>`}).join('')}</tr></table></div>`}
+
 // ── ĐỐI CHIẾU VẬN CHUYỂN (02/12/2026 anh: "thêm 1 phần đối chiếu vận chuyển bên Hoá đơn & Thuế: lấy tất cả đơn chuyển tiền vào công ty, hoá đơn nào (phiếu thu có sẵn
 // thông tin — kéo từ phiếu thu sang), sử dụng hình thức vận chuyển nào") → 1 dòng / phiếu thu chuyển khoản (mặc định TK công ty): HĐ điện tử đã gắn (như trang Phiếu thu),
 // chứng từ Kiot của phiếu (kt_dc_vc), hình thức vận chuyển đọc từ ghi chú hoá đơn / đơn đặt Kiot (+ ô COD): đơn vị vận chuyển · xe khách · nhân viên giao · khách tự lấy,
