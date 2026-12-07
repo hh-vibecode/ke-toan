@@ -1292,8 +1292,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.488';
-const APP_VERSION='05/12/2026 17:19';
+const APP_SO='1.489';
+const APP_VERSION='07/12/2026 13:47';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -7291,15 +7291,10 @@ function hhTinh(d,ms){
   // (đơn kênh trống của sales vẫn tính cho sales); chỉ bỏ luật "khách từng mua kênh online" ở cờ online: 1% hỗ trợ vận hành = đơn đạt luật báo cáo MKT (on_mkt) VÀ có kênh online
   // trên Kiot ở chính đơn đó (cờ on, SQL đã bỏ kt_khach_nguon) — đơn kênh trống mà MKT xếp "tháng đầu" không còn tính. dtR = phần tính mốc của 1 phiếu (chưa VAT, trừ dịch vụ; đơn kết hợp bán tính đủ — 03/12).
   const dtR=r=>{const dt=+r.dt||0;return dt?(dt-(+r.vat||0))*(dt-(+r.dv||0))/dt:0};
-  // 02/12/2026 kế toán: "DT tính mốc sỉ có vài đơn gắn tên sales cũ có trả hàng nên không trừ trả hàng, chỉ tính bán mới → nhận diện theo tên sales phụ trách BỘ PHẬN nào;
-  // đơn đánh dưới tên Sales Admin không thuộc quyền hạn sales sỉ" → bộ phận của 1 tên người bán = chi nhánh lập nhiều hoá đơn nhất (d.nv_bp). Phiếu trả của người bán không còn trong
-  // cấu hình (sales cũ), không phải tài khoản "Sales Admin", cùng bộ phận với sales sỉ → trừ vào doanh thu xét mốc của sales sỉ đó (người sỉ đầu tiên của bộ phận). Chỉ doanh thu xét mốc. — Monsieur Claude
-  const BP=d.nv_bp||{},SI_BP={};CH.nguoi.forEach((p,i)=>{if(p.cs!=='si')return;const b=(p.kiot||[]).map(k=>BP[k]).find(Boolean);if(b&&SI_BP[b]==null)SI_BP[b]=i});
-  // 02/12 chiều anh: "ai bán người đấy hưởng, chỉ tính đơn TRẢ vào bộ phận" — đơn bán của sales cũ KHÔNG chuyển; phiếu trả HĐ sales sỉ cũ tính cho sales sỉ hiện tại
-  // ở CẢ doanh thu xét mốc lẫn thực thu (tiền hoàn / phần dư phiếu trả trừ vào thực thu, đơn trả hiện trong danh sách đơn của sales sỉ hiện tại)
-  const traBP=(r,i)=>(r.loai==='tra'||r.la_tra||r.la_hoan)&&(r.thang||'')>='2026-11'&&kiotCua[r.nv]==null&&!/admin/i.test(r.nv||'')&&BP[r.nv]!=null&&SI_BP[BP[r.nv]]===i;
-  const dsBan=(m,i)=>(d.dt_sale||[]).filter(r=>r.thang===m&&(kiotCua[r.nv]===i||traBP(r,i))&&!laQC(r.nv,r.cn,r.thang,kenhMa(r.ma))).map(r=>kiotCua[r.nv]===i?r:{...r,bp:1}),dtBan=(m,i)=>sumBy(dsBan(m,i),dtR);   // 06/11 kế toán: doanh thu xét mốc là doanh thu CHƯA VAT (trừ VAT tiền về TK 599)
-  const SA=[];ms.forEach(m=>CH.nguoi.forEach((p,i)=>{const onl=p.cs==='online',H=HD.filter(h=>h.thang===m&&(onl?h.on_mkt&&h.on:(kiotCua[h.nv]===i&&!h.qc)||traBP(h,i))),dtM=onl?0:dtBan(m,i);if(!H.length&&!dtM)return;
+  // 07/12/2026 kế toán: "xét mốc hoa hồng theo DT đánh trên Kiot, trừ trả hàng dưới tên sales, không tính của những sales khác" + anh chọn bỏ cả ở thực thu →
+  // BỎ luật 02/12 (VIEC 433 / 445) chuyển phiếu trả HĐ sales sỉ cũ sang sales sỉ hiện tại: mỗi sales chỉ trừ phiếu trả của hoá đơn chính mình bán (ai bán người đó chịu). — Monsieur Claude
+  const dsBan=(m,i)=>(d.dt_sale||[]).filter(r=>r.thang===m&&kiotCua[r.nv]===i&&!laQC(r.nv,r.cn,r.thang,kenhMa(r.ma))),dtBan=(m,i)=>sumBy(dsBan(m,i),dtR);   // 06/11 kế toán: doanh thu xét mốc là doanh thu CHƯA VAT (trừ VAT tiền về TK 599)
+  const SA=[];ms.forEach(m=>CH.nguoi.forEach((p,i)=>{const onl=p.cs==='online',H=HD.filter(h=>h.thang===m&&(onl?h.on_mkt&&h.on:(kiotCua[h.nv]===i&&!h.qc))),dtM=onl?0:dtBan(m,i);if(!H.length&&!dtM)return;
     const dt=onl?sumBy(H,h=>h.dt):dtM,thu=onl?sumBy(H,h=>h.thu):sumBy(H,h=>h.thu*tlS(h));
     const ht=p.ho_tro&&p.ho_tro.tu&&m>=p.ho_tro.tu.slice(0,7)&&m<(p.ho_tro.den||'9999').slice(0,7),moc=ht?+p.ho_tro.moc||600e6:600e6;
     let hh,cach,tl=null;if(onl)[hh,cach]=hhTl(thu,+p.tl||0);
@@ -7528,18 +7523,17 @@ function hhMocHTML(x){const si=x.p.cs==='si',M=si?HH_MOC_SI:HH_MOC_LE,thu=+x.dt|
 // A hoá đơn Kiot − B HĐ của phiếu đặt cọc tháng trước (đã tính tháng đặt) + C phiếu đặt cọc trong tháng chưa ra HĐ trong tháng − D trả hàng = Σ dt_sale. — Monsieur Claude
 function hhDcKiot(x){const r=x.dsDT||[];if(!r.length)return '';const S_=f=>sumBy(r.filter(f),v=>+(v.kiot??v.dt)||0);
   const hd=r.filter(v=>v.loai==='hd'||v.loai==='hd_coc'),A=S_(v=>v.loai==='hd'||v.loai==='hd_coc'),B=S_(v=>v.loai==='hd_coc'&&v.th_dat<x.m),
-    C=S_(v=>v.loai==='dat')-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m),D=-S_(v=>v.loai==='tra'&&!v.bp),D2=-S_(v=>v.loai==='tra'&&v.bp),E=sumBy(r,v=>+v.vat||0);
+    C=S_(v=>v.loai==='dat')-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m),D=-S_(v=>v.loai==='tra'),E=sumBy(r,v=>+v.vat||0);
   // 02/12: − phí vận chuyển / dịch vụ (nhóm DỊCH VỤ)
   const b1=v=>{const t=+v.dt||0;return t?(t-(+v.vat||0))*(t-(+v.dv||0))/t:0},F=sumBy(r,v=>(+v.dt||0)-(+v.vat||0)-b1(v));
-  const dt=A-B+C-D-D2-E-F,lech=Math.round(dt-(+x.dt||0));
+  const dt=A-B+C-D-E-F,lech=Math.round(dt-(+x.dt||0));
   const d=(a,b,c)=>`<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`;
   return `<div class="hh-dc"><div class="hh-dc-h">Đối chiếu Kiot ${lech?pill('Lệch '+fmt(lech),'bad'):pill('Khớp','ok')}</div><table>
     ${d('Hoá đơn trên Kiot (người bán: '+esc((x.p.kiot||[]).join(', ')||x.p.ten)+')',hd.length+' HĐ',fmt(A))}
     ${d('− Hoá đơn của phiếu đặt đã cọc tháng trước (doanh thu tính ở tháng đặt)',r.filter(v=>v.loai==='hd_coc'&&v.th_dat<x.m).length+' HĐ',B?fmt(-B):'0')}
     ${d('+ Phiếu đặt đã cọc tạo trong tháng (tính cả giá trị phiếu)',r.filter(v=>v.loai==='dat').length+' phiếu','+'+fmt(S_(v=>v.loai==='dat')))}
     ${(()=>{const n=r.filter(v=>v.loai==='hd_coc'&&v.th_dat===x.m).length;return n?d('− Hoá đơn của phiếu đặt đó ra ngay trong tháng (đã có ở dòng hoá đơn trên)',n+' HĐ',fmt(-S_(v=>v.loai==='hd_coc'&&v.th_dat===x.m))):''})()}
-    ${d('− Trả hàng trong tháng',r.filter(v=>v.loai==='tra'&&!v.bp).length+' phiếu',fmt(-D))}
-    ${(()=>{const t=r.filter(v=>v.loai==='tra'&&v.bp);return t.length?d('− Trả hàng HĐ của sales cũ cùng bộ phận ('+esc([...new Set(t.map(v=>v.nv))].join(', '))+')',t.length+' phiếu',fmt(-D2)):''})()}
+    ${d('− Trả hàng trong tháng (hoá đơn của chính người bán)',r.filter(v=>v.loai==='tra').length+' phiếu',fmt(-D))}
     ${E?d('− VAT tiền khách trả vào TK công ty 599 (doanh thu xét mốc chưa VAT)',r.filter(v=>+v.vat).length+' phiếu',fmt(-E)):''}
     ${Math.round(F)?d('− Phí vận chuyển / dịch vụ trong hoá đơn (không tính hoa hồng)',r.filter(v=>+v.dv).length+' phiếu',fmt(-F)):''}
     <tr class="tong"><td>= Doanh thu xét mốc</td><td></td><td class="num">${fmt(dt)}</td></tr></table></div>`}
@@ -9459,7 +9453,7 @@ const LOGIC2=[
  ['bao_cao','Hoa hồng — trả hàng (02/12)','Trừ ở tháng trả: tiền hoàn mặt + phần dư (giá trị trả − hoàn tiền − phần bù vào hoá đơn đổi HDD_), chỉ khi khách đã trả thừa trên hoá đơn gốc. Đổi hàng đủ bù: trừ 0. Hoá đơn chưa thu đủ: trả hàng chỉ giảm nợ.','Chi Trả Lại KH đúng bằng phần dư trong 90 ngày sau → không trừ lần 2. Bảng ở tab Đối chiếu.','02/12'],
  ['bao_cao','Hoa hồng — online (02/12)','Cờ online = kênh Kiot của CHÍNH đơn (hoặc tên khách là sàn); bỏ luật "khách từng mua kênh online". Sales online vẫn tính theo người bán. 1% hỗ trợ vận hành = đơn đạt luật báo cáo MKT VÀ có kênh online trên Kiot.','Kế toán 02/12: đơn kênh trống vẫn bị tính online (do khách từng mua kênh online).','02/12'],
  ['cong_no','Công nợ NCC nước ngoài — mốc 01/11 (02/12)','Công nợ NCC nước ngoài / trung gian (danh sách + hồ sơ) chỉ tính PO nhập khẩu ngày từ 01/11/2026, hoặc PO cũ đã có thanh toán trung gian từ 01/11 / khoản thanh toán tại hồ sơ. PO cũ không có khoản trả trong app (dữ liệu nhập trước) không tính nợ, vẫn xem ở trang PO. Đơn vị vận chuyển không đổi.','Kế toán 02/12: clear công nợ, chỉ theo dõi từ thanh toán trung gian T11.','02/12'],
- ['bao_cao','Hoa hồng sỉ — trả hàng sales cũ (02/12)','Phiếu trả của hoá đơn sales sỉ cũ cùng bộ phận tính cho sales sỉ hiện tại: trừ doanh thu xét mốc và trừ thực thu (tiền hoàn / phần dư phiếu trả). Đơn bán của sales cũ không chuyển — ai bán người đó hưởng (bộ phận = chi nhánh người bán lập nhiều hoá đơn nhất trong 1 năm; người bán không còn trong cấu hình). Tài khoản Sales Admin không tính cho sales sỉ. ','Kế toán 02/12: đơn gắn tên sales cũ có trả hàng mà không trừ; anh 02/12 chiều: chỉ chuyển đơn trả, tính cả vào thực thu.','02/12'],
+ ['bao_cao','Hoa hồng — trả hàng theo người bán (07/12)','Doanh thu xét mốc và thực thu của mỗi sales chỉ trừ phiếu trả của hoá đơn chính người đó bán (người bán Kiot cấu hình cho sales). Phiếu trả hoá đơn của sales khác / sales cũ đã nghỉ không trừ vào ai — bỏ luật 02/12 chuyển phiếu trả sales sỉ cũ sang sales sỉ hiện tại.','Kế toán 07/12: "xét mốc theo DT đánh trên Kiot, trừ trả hàng dưới tên sales, không tính của những sales khác"; anh chọn bỏ ở cả doanh thu xét mốc lẫn thực thu.','07/12'],
  ['bao_cao','Hoa hồng — file Excel (02/12)','Sheet Tổng hợp · HĐ Shidai / Hiền Thủy / Chánh Tâm (1 dòng / hoá đơn: tiền về, thực thu tính HH, bán hàng, hỗ trợ, quỹ cửa hàng, đóng gói, giao; dưới = tổng từng người của cơ sở) · Đối chiếu sổ quỹ (như tab Đối chiếu + phiếu lệch + trả hàng) · Online · Quỹ cửa hàng · Thông số.','Kế toán 02/12: báo cáo cũ khó nhìn, khó đối chiếu.','02/12'],
  ['bao_cao','Hoa hồng — đối chiếu sổ quỹ (02/12)','Tab Đối chiếu: sổ quỹ Kiot (Tiền khách trả + Thu tiền đặt cọc) theo chi nhánh lập phiếu ↔ tiền tính hoa hồng theo chi nhánh hoá đơn; kê phiếu làm lệch: thu hộ chi nhánh khác, phiếu cọc không gắn đơn (không tính).','','02/12'],
  // ── KIOT
