@@ -1,3 +1,4 @@
+-- ĐÃ BỊ THAY bởi supabase-schema-kt-hh-dat-chot.sql (07/12/2026) — KHÔNG chạy lại file này.
 -- 07/12/2026 — Hoa hồng: GIỮ luật doanh thu xét mốc 04/11 (phiếu đặt đã cọc tính cả giá trị ở tháng đặt; hoá đơn của phiếu đó không tính lại).
 -- Anh 07/12 chiều: "bỏ cái mới đi" → bỏ bản v1.491 chỉ tính hoá đơn (file supabase-schema-kt-hh-dt-hoa-don.sql đã xoá, KHÔNG chạy lại).
 -- Chỉ thêm: phiếu trả hàng khách nhóm Kiot có "NPP" (kiot_customers.customer_group — bảng app MKT, CHỈ ĐỌC) đánh cờ npp, trang không trừ mốc (anh 07/12).
