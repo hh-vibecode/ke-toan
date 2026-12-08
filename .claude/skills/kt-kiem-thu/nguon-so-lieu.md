@@ -1,0 +1,24 @@
+# Sổ "1 chỉ số = 1 nguồn" (lập 08/12/2026 — Monsieur Claude)
+
+Mỗi chỉ số: nguồn CHUẨN (nơi duy nhất được tính), màn nào đang dùng, chỗ còn tính riêng (cần gộp).
+Kiểm bằng `scripts/chup-so-lieu.js cheo <mốc>`. Sửa cách tính một chỉ số → sửa ở nguồn chuẩn + cập nhật dòng ở đây cùng commit.
+
+| Chỉ số | Nguồn chuẩn | Dùng ở | Còn tính riêng (nợ gộp) | Đối chéo 08/12 |
+|---|---|---|---|---|
+| P&L (DT thuần, giá vốn, chi phí, lợi nhuận) theo tháng / cơ sở | JS `plTinh()` ← `kt_bc_pl2` + `kt_pl_dinh_ky_thang` + `kt_vat_599` + `kt_pnl_t18` (T1–T8) | P&L, Tổng quan (KQKD), Hiệu quả cơ sở | Tổng quan vẫn tính thêm 1 bản cũ (`K1o` từ `kt_bc_ban_hang`) cho ô "Doanh thu thực tế (đã đi hàng)"; `kt_bc_pl` (trang P&L cũ ẩn) | khớp |
+| Doanh thu gộp / trả hàng theo cơ sở | SQL đọc `kt_kiot_hoa_don` (trạng thái 1, 3) + `kt_kiot_tra_hang` theo ngày VN | — | **~50 hàm tự viết lại câu lọc này** (kt_bc_pl2, kt_bc_ban_hang, kt_bc_qt, kt_dt_thang_cs, kt_pl_dt_nhom, kt_tq_*, kt_drill, kt_bc_hoa_hong_dl…) — chưa có view chung | khớp ở 5 hàm đã đối chéo |
+| Giá vốn hàng bị trả | (chưa thống nhất) | P&L / Hiệu quả cơ sở: tiền trả × tỷ lệ giá vốn HĐ gốc, **không thấy HĐ gốc → 0** · Bán hàng / Tổng quan ô cũ: không thấy HĐ gốc → **tỷ lệ bình quân kỳ** | `kt_bc_pl2`, `kt_bc_qt`, `kt_bc_ban_hang` | **LỆCH** T9–T11 (Shidai, HT T11) |
+| Doanh thu thuần chia lương | `kt_dt_thang_cs` | Chia lương | đọc lại hoá đơn riêng | khớp |
+| Chi phí hạch toán (theo kỳ hạch toán, đã tách VAT công ty từ T9, ads theo số chốt app MKT) | view `kt_v_chi_ht` | P&L, Tổng quan, Hiệu quả cơ sở, ngân sách, drill, Sổ VAT, khoản định kỳ | `kt_bao_cao`, `kt_so_lieu_thang`, `kt_ds_dcp_pnl`, `kt_bc_pl` đọc thẳng `kt_chi` | khớp (3 hàm) |
+| Số dư tài khoản / dòng tiền | view `kt_v_bien_dong` | Số dư TK, Sổ quỹ, Dòng tiền, Tổng quan, Đối soát, sao kê | `kt_so_quy_ngay`, `kt_doi_soat_gd` đọc thẳng thu / chi / điều chuyển | khớp (4 hàm + nối kỳ) |
+| Công nợ khách / NCC | `kt_cong_no_dt` (số Kiot + tuổi nợ FIFO) | Công nợ, Tổng quan | `kt_bao_cao.cong_no`, `kt_bc_khach`, `kt_bc_ncc`, `kt_bc_qt:du_kien` mỗi hàm tự cộng | chưa có luật |
+| Tồn kho | Kiot hiện tại `kt_kiot_hang`; chụp cuối ngày / tháng `kt_ton_kho_ngay` / `kt_ton_kho_thang` | Tổng quan, Hàng tồn | báo cáo theo tháng đang lấy tồn **hôm nay**, không lấy bản chụp cuối tháng | — |
+| VAT đầu ra / đầu vào công ty | `kt_so_vat` | Sổ VAT | `kt_vat_599` (trừ VAT trong P&L), `kt_chi_vat_tl` | chưa có luật |
+| Hoa hồng | `kt_bc_hoa_hong_dl` (dữ liệu) + JS `hhTinh` (tính) — Edge `kt-so-hh`, `kt-hoa-hong-ma` dùng lại `hhTinh` | Hoa hồng, tra cứu mã, so 2 app | `kt_bc_hoa_hong_quy`, `kt_bc_hoa_hong` (bọc) | — |
+| Doanh thu so 2 app | `kt_so_dt_2app_gui` (ghi `so_dt_2app`, ben='kt') | lịch `kt-so-dt-2app` | đọc hoá đơn riêng | chưa có luật |
+
+## Việc gộp đề xuất (thứ tự)
+1. View `kt_v_doanh_thu` (từng HĐ / phiếu trả: ngày VN, chi nhánh, tiền, giá vốn, giá vốn trả theo 1 luật) → các hàm báo cáo đọc view này.
+2. Luật giá vốn hàng trả thống nhất (kế toán chọn) → sửa 1 chỗ trong view.
+3. `kt_bao_cao` (Tổng quan) bỏ phần chi phí đọc thẳng `kt_chi` → dùng `kt_v_chi_ht` (đã là nguồn KQKD).
+4. Công nợ: các báo cáo đọc `kt_cong_no_dt` thay vì tự cộng.

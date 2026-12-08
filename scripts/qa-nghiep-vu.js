@@ -60,14 +60,15 @@ const buoc = async (ten, f) => { nhom = ten; console.log('\n■ ' + ten); try { 
       await rpc('kt_luu_chi', { p_phien: KT, p_dong: { ...(await chiDong(id)), trang_thai: 'cho_gd' } });
       kq('Kế toán kiểm lượt 1 → Chờ GĐ', (await daLuu('chi', id)).trang_thai === 'cho_gd');
       kq('Kế toán không tự xác nhận lượt 2', !!(await loi(async () => rpc('kt_luu_chi', { p_phien: KT, p_dong: { ...(await chiDong(id)), trang_thai: 'cho_tt' } }))));
-      await rpc('kt_luu_chi', { p_phien: GD, p_dong: { ...(await chiDong(id)), trang_thai: 'cho_tt' } });
+      // từ 16/10 (luồng thủ quỹ): GĐ xác nhận phải chọn tài khoản đi tiền — test cập nhật 08/12
+      await rpc('kt_luu_chi', { p_phien: GD, p_dong: { ...(await chiDong(id)), trang_thai: 'cho_tt', tai_khoan_id: tkNH } });
       kq('Giám đốc xác nhận → Chờ thanh toán', (await daLuu('chi', id)).trang_thai === 'cho_tt');
       const e3 = await loi(async () => rpc('kt_luu_chi', { p_phien: KT, p_dong: { ...(await chiDong(id)), so_tien: 999000 } }));
       kq('GĐ đã xác nhận: kế toán không đổi được số tiền', !!e3 || +(await daLuu('chi', id)).so_tien === 222000, e3 ? '' : 'số tiền bị đổi');
       if (!e3) await sql(`update kt_chi set so_tien=222000 where id=${id}`);
       const n0 = await sdTk(tkNH);
       kq('Thanh toán thiếu tài khoản bị chặn', !!(await loi(async () => rpc('kt_luu_chi', { p_phien: KT, p_dong: { ...(await chiDong(id)), trang_thai: 'da_tt', ngay_tt: HOM, tai_khoan_id: null, loai_id: loChi } }))));
-      await rpc('kt_luu_chi', { p_phien: KT, p_dong: { ...(await chiDong(id)), trang_thai: 'da_tt', ngay_tt: HOM, tai_khoan_id: tkNH, loai_id: loChi, kiot: 'khong' } });
+      await rpc('kt_luu_chi', { p_phien: KT, p_dong: { ...(await chiDong(id)), trang_thai: 'da_tt', ngay_tt: HOM, tai_khoan_id: tkNH, loai_id: loChi, kiot: 'khong', unc: ND + ' UNC' } });   // từ 10/2026 bắt ảnh / link UNC trước Đã chi tiền
       kq('Thanh toán → Đã TT, số dư ngân hàng −222.000', (await daLuu('chi', id)).trang_thai === 'da_tt' && n0 - (await sdTk(tkNH)) === 222000);
       // từ chối
       const id2 = await rpc('kt_luu_chi', { p_phien: KT, p_dong: { nguoi_de_nghi: ND, bo_phan_id: bp, noi_dung: ND + ' chi từ chối', so_tien: 44000, ngay_su_dung: HOM, ngay_de_nghi: HOM,
@@ -205,8 +206,8 @@ const buoc = async (ten, f) => { nhom = ten; console.log('\n■ ' + ten); try { 
         or (bang in ('kt_tam_ung','kt_tam_ung_hoan','kt_vay','kt_vay_nhan','kt_vay_tra','kt_kiem_quy','kt_thue_dieu_chinh','kt_ngan_sach','kt_khoa_ky','kt_nguoi_dung') and nguoi like '${ND}%');
       delete from kt_chi where id in (${L(T.chi)}); delete from kt_thu where id in (${L(T.thu)}); delete from kt_dieu_chuyen where id in (${L(T.dc)});`).catch(e => console.log('  lỗi dọn:', e.message));
     for (const t of tamDs) await xoaTam(t).catch(() => {});
-    const con = (await sql(`select (select count(*) from kt_chi where noi_dung like '${ND}%')+(select count(*) from kt_thu where noi_dung like '${ND}%')+(select count(*) from kt_dieu_chuyen where noi_dung like '${ND}%')
-      +(select count(*) from kt_tam_ung where nguoi_nhan like '${ND}%')+(select count(*) from kt_vay where ten like '${ND}%')+(select count(*) from kt_nguoi_dung where ten_dang_nhap like 'tam-qa%') n`))[0].n;
+    const con = (await sql(`select (select count(*) from kt_chi where not da_xoa and noi_dung like '${ND}%')+(select count(*) from kt_thu where not da_xoa and noi_dung like '${ND}%')+(select count(*) from kt_dieu_chuyen where not da_xoa and noi_dung like '${ND}%')
+      +(select count(*) from kt_tam_ung where not da_xoa and nguoi_nhan like '${ND}%')+(select count(*) from kt_vay where not da_xoa and ten like '${ND}%')+(select count(*) from kt_nguoi_dung where ten_dang_nhap like 'tam-qa-%') n`))[0].n;
     if (truoc) { const tkTM = (await sql(`select id from kt_tai_khoan where hoat_dong and loai='tien_mat' and ngay_ton_dau<='${HOM}' order by id limit 1`))[0].id, tkNH = (await sql(`select id from kt_tai_khoan where hoat_dong and loai='ngan_hang' and ngay_ton_dau<='${HOM}' order by id limit 1`))[0].id;
       console.log(`  số dư sau dọn: két ${(await sdTk(tkTM)) === truoc.tm ? 'như cũ' : 'LỆCH'}, ngân hàng ${(await sdTk(tkNH)) === truoc.nh ? 'như cũ' : 'LỆCH'} · còn ${con} bản ghi thử`); }
     const d = KQ.filter(x => x.ok).length, t = KQ.filter(x => !x.ok && x.muc !== 'lưu ý').length, l = KQ.filter(x => !x.ok && x.muc === 'lưu ý').length;
