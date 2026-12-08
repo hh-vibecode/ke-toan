@@ -46,6 +46,11 @@ Mốc nền toàn app: `truoc-chuan-hoa-08-12` (08/12/2026, trước đợt chu�
 | Nghiệp vụ hằng ngày đầu-cuối (thu, chi 2 lượt, điều chuyển, tạm ứng, vay…) | `qa-nghiep-vu.js` | ghi dữ liệu "THỬ HỆ THỐNG" rồi dọn sạch, kiểm số dư quay về |
 | Quyền theo vai | `kiem-thu-quyen-vai.js`, `kiem-thu-quyen-chi.js` | |
 | Độ rối từng trang (thẻ, nút, tab, bảng, chữ dài, nhãn lặp, chiều cao, số lệnh gọi + chậm) | `qa-cau-truc.js [YYYY-MM]` | chỉ đọc; ~3 phút; so trước / sau khi đơn giản hoá |
+| So trang bản đã commit ↔ bản đang sửa (từng dòng chữ / số hiển thị) | `so-trang.js <YYYY-MM\|nam> <trang,...\|tat_ca> [ref]` | sửa giao diện / bỏ chữ: chỉ được mất đúng dòng định bỏ, số không đổi |
+| Liệt kê chữ giải thích dài trên mọi trang + tab | `qa-chu-thich.js [YYYY-MM]` | anh 08/12: tiêu đề gọn, không chú thích |
+| Nhảy màn hình khi gõ trong form (PO, phiếu chi / thu, NCC, vay…) | `qa-nhay-man.js [tên form]` | đo vẽ lại cả form, lệch px, mất con trỏ; không lưu gì |
+| Bật về đầu trang khi lọc / đổi tab / đổi kỳ | `qa-cuon.js [trang,...]` | mục tiêu 0 trang nhảy |
+| Trang có theo ô kỳ trên cùng không, ô kỳ riêng | `qa-ky.js [trang,...]` | trang có ô kỳ riêng phải dùng `theoKy()` |
 | Chụp ảnh trang để soát mắt | `chup-trang.js` | xoá ảnh + hồ sơ tạm ngay khi xong (CLAUDE.md toàn máy) |
 
 Tài khoản test: `scripts/tk-tam.js` (tạo TK tạm mật khẩu ngẫu nhiên, xoá sau). Script mở trình duyệt phải gọi `scripts/tat-trinh-duyet.js`.
@@ -60,6 +65,12 @@ Mỗi lần dùng RPC mới trong test: đo thời gian (mục tiêu < 0,5 s / t
 4. **Trang Logic** (`LOGIC2`) — đổi luật thì sửa dòng tương ứng cùng commit.
 5. Có thao tác ghi → test đầu-cuối bằng TK tạm, xoá dữ liệu thử.
 6. Có giao diện → chụp soát mắt (thẳng hàng, nhãn 1 dòng, không lặp thông tin, 3 thẻ / hàng, nút Thêm · Sửa · Xoá).
+7. **Không chữ giải thích** (anh 08/12): tiêu đề / đầu mục gọn đủ ý; không phụ đề "cách tính", không ghi chú cuối bảng — cách tính để ở trang Logic.
+8. **Trải nghiệm gõ / lọc** (anh 08/12: "làm kĩ, không thì rất khó chịu"): ô nhập trong form không được vẽ lại cả cửa sổ nếu chỉ đổi vài con số (cập nhật tại chỗ như `poCapNhat`);
+   lọc / tab / đổi kỳ không được bật về đầu trang (`render` + `ganGiu` đã giữ chỗ — trang mới tự ghi "Đang tải" vẫn được giữ). Chạy `qa-nhay-man.js` + `qa-cuon.js`.
+9. **Bộ lọc theo kỳ** (anh 08/12): trang có ô ngày / kỳ riêng gọi `theoKy('<khoá>')` để tự theo ô kỳ trên cùng mỗi khi đổi kỳ.
+   Danh sách việc đang mở theo trạng thái (đơn đặt hàng, hồ sơ nhập khẩu, tạm ứng) không lọc theo kỳ để không giấu việc chưa xong.
+10. **Trần 3 s của trình duyệt**: báo cáo nặng gọi qua Edge `kt-bao-cao-nang` (`rpcNang`, thêm hàm vào DANH_SACH) — vẫn kiểm phiên + quyền.
 
 ## 5. Khi đánh giá / tư vấn (anh hỏi "cần nâng cấp gì", "cái gì thừa")
 

@@ -5,9 +5,9 @@ Kiểm bằng `scripts/chup-so-lieu.js cheo <mốc>`. Sửa cách tính một ch
 
 | Chỉ số | Nguồn chuẩn | Dùng ở | Còn tính riêng (nợ gộp) | Đối chéo 08/12 |
 |---|---|---|---|---|
-| P&L (DT thuần, giá vốn, chi phí, lợi nhuận) theo tháng / cơ sở | JS `plTinh()` ← `kt_bc_pl2` + `kt_pl_dinh_ky_thang` + `kt_vat_599` + `kt_pnl_t18` (T1–T8) | P&L, Tổng quan (KQKD), Hiệu quả cơ sở | Tổng quan vẫn tính thêm 1 bản cũ (`K1o` từ `kt_bc_ban_hang`) cho ô "Doanh thu thực tế (đã đi hàng)"; `kt_bc_pl` (trang P&L cũ ẩn) | khớp |
+| P&L (DT thuần, giá vốn, chi phí, lợi nhuận) theo tháng / cơ sở | JS `plTinh()` ← `kt_bc_pl2` + `kt_pl_dinh_ky_thang` + `kt_vat_599` + `kt_pnl_t18` (T1–T8) | P&L, Tổng quan (mọi khối KQKD + ô "Doanh thu thực tế" từ 08/12), Hiệu quả cơ sở | `kt_bc_pl` (trang P&L cũ đã chuyển hướng 08/12, hàm còn) | khớp |
 | Doanh thu gộp / trả hàng theo cơ sở | SQL đọc `kt_kiot_hoa_don` (trạng thái 1, 3) + `kt_kiot_tra_hang` theo ngày VN | — | **~50 hàm tự viết lại câu lọc này** (kt_bc_pl2, kt_bc_ban_hang, kt_bc_qt, kt_dt_thang_cs, kt_pl_dt_nhom, kt_tq_*, kt_drill, kt_bc_hoa_hong_dl…) — chưa có view chung | khớp ở 5 hàm đã đối chéo |
-| Giá vốn hàng bị trả | (chưa thống nhất) | P&L / Hiệu quả cơ sở: tiền trả × tỷ lệ giá vốn HĐ gốc, **không thấy HĐ gốc → 0** · Bán hàng / Tổng quan ô cũ: không thấy HĐ gốc → **tỷ lệ bình quân kỳ** | `kt_bc_pl2`, `kt_bc_qt`, `kt_bc_ban_hang` | **LỆCH** T9–T11 (Shidai, HT T11) |
+| Giá vốn hàng bị trả | `kt_tra_gv(tu, den)` (08/12): HĐ gốc có tiền → tỷ lệ giá vốn HĐ gốc · không có → SL × giá vốn SP tại chi nhánh · vẫn không → tỷ lệ bình quân THÁNG của phiếu trả | P&L, Bán hàng, Hiệu quả cơ sở, Tổng quan | — | khớp (79 / 79) |
 | Doanh thu thuần chia lương | `kt_dt_thang_cs` | Chia lương | đọc lại hoá đơn riêng | khớp |
 | Chi phí hạch toán (theo kỳ hạch toán, đã tách VAT công ty từ T9, ads theo số chốt app MKT) | view `kt_v_chi_ht` | P&L, Tổng quan, Hiệu quả cơ sở, ngân sách, drill, Sổ VAT, khoản định kỳ | `kt_bao_cao`, `kt_so_lieu_thang`, `kt_ds_dcp_pnl`, `kt_bc_pl` đọc thẳng `kt_chi` | khớp (3 hàm) |
 | Số dư tài khoản / dòng tiền | view `kt_v_bien_dong` | Số dư TK, Sổ quỹ, Dòng tiền, Tổng quan, Đối soát, sao kê | `kt_so_quy_ngay`, `kt_doi_soat_gd` đọc thẳng thu / chi / điều chuyển | khớp (4 hàm + nối kỳ) |
