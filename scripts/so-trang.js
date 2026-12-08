@@ -26,7 +26,7 @@ async function moTrang(html, phien, ds) {
       await ev(`go('${k}')`);
       for (let i = 0; i < 160; i++) { await ngu(500); const s = await ev(`(()=>{const p=document.querySelector('#page');return p?p.innerText.slice(0,200):''})()`); if (s && !/^\s*Đang (tải|tính)/.test(s)) break; }
       await ngu(1500);
-      kq['_giay_' + k] = 0; kq[k] = await ev(`(document.querySelector('#page')||{}).innerText||''`);
+      kq[k] = await ev(`(document.querySelector('#page')||{}).innerText||''`);
     }
   } finally { try { ws && ws.close(); } catch (e) {} ed.kill(); require('./tat-trinh-duyet')(dir); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
   return kq;

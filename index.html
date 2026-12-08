@@ -1293,8 +1293,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.504';
-const APP_VERSION='08/12/2026 16:00';
+const APP_SO='1.505';
+const APP_VERSION='08/12/2026 16:19';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1386,7 +1386,11 @@ const chiSua=x=>coGhi('chi')||(can('chi_de_nghi')&&x&&x.tao_boi===S.toi.ho_ten&&
 const chiCT=x=>coGhi('chi')||(can('chi_de_nghi')&&x&&x.tao_boi===S.toi.ho_ten);
 
 // Gọi hàm kt_* kèm phiên đăng nhập. Ô để trống ('') đổi thành null trước khi gửi (hàm SQL ép kiểu ngày / số).
-async function rpc(fn,args={},khongPhien){
+// 08/12/2026: lệnh GHI (lưu, xoá, đổi, ghép, duyệt…) tăng S.ghiVer → đệm danh sách (Phiếu chi / thu) tự hết hạn, lọc / tab giữa 2 lần ghi không gọi lại máy chủ. — Monsieur Claude
+const GHI_RE=/^kt_(luu|xoa|doi|dat|xac|danh|gan|ghep|tach|huy|lap|chia|them|sua|bill|an_|gui|duyet|nap|thu_hoi|khoa|bo_|chot|tu_|xn_|sao_ke_(nap|sua|xoa|luu)|hh_ma_luu|po_|bg_|tt_nn_|vc_|lo_nk|vay_|pl_dinh_ky_(luu|xoa|chot)|dx_|thue_(luu|don_luu|hd_luu|nhom)|hkd_(luu|chot)|ncc_(gan|tu_gan|dong_bo))/;
+const demKy=k=>S.tu+'|'+S.den+'|'+(S.ghiVer||0)+'|'+k,demCon=(k,khoa)=>S.cache[k]&&S.cache[k+'_k']===khoa&&Date.now()-(S.cache[k+'_t']||0)<12e4;   // đệm 2 phút
+async function rpc(fn,args={},khongPhien){if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1;try{return await rpc0(fn,args,khongPhien)}finally{if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1}}
+async function rpc0(fn,args={},khongPhien){
   const sach=v=>v===''?null:(v&&typeof v==='object'&&!Array.isArray(v))?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,sach(x)])):v;
   // 27/10: CSDL dùng chung lúc bận → "canceling statement due to statement timeout" (57014, anon giới hạn 3s). Lệnh bị huỷ là đã hoàn tác,
   // chưa lưu gì → tự gọi lại tối đa 2 lần (chờ 0,5s / 1,5s) thay vì hiện lỗi / trang trắng. — Monsieur Claude
@@ -2725,10 +2729,10 @@ function khoaMenu(){const k=!sbKhoa();try{localStorage.setItem('kt_sb_khoa',k?'1
 if(!sbKhoa())document.body.classList.add('sb-an');   // 16/10 anh: tự ẩn là CHẾ ĐỘ mặc định — máy tính: menu thu về icon, trỏ vào mở, rời 1 giây thu lại
 async function pageThu(){
   // PHIẾU THU — giao diện mẫu (kế toán 14/10/2026: "giao diện hơi kì", trạng thái chỉ Đã thu / Chưa thu): thẻ số · tab · lọc · bảng + khung chi tiết khi bấm
-  const el=$('#page');el.innerHTML='<div class="m-empty">Đang tải...</div>';
+  const el=$('#page'),kR=demKy('thu'),cuR=demCon('thu_R',kR);if(!cuR)el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const [tu0,den0]=kyTruoc(S.tu,S.den);
-  const [ds,ds0,dsT,hdt]=S._timNhanh&&S.cache.thu_R?await timR('thu'):S.cache.thu_R=await Promise.all([rpc('kt_ds',{p_bang:'thu',p_tu:S.tu,p_den:S.den}),rpc('kt_ds',{p_bang:'thu',p_tu:tu0,p_den:den0}),
-    S.f.thu_q?rpc('kt_ds',{p_bang:'thu',p_tu:'2000-01-01',p_den:'2099-12-31'}):null,rpc('kt_hd_thu_ds',{}).catch(()=>S.cache.hdt||null)]);S.cache.thu=dsT||ds;   // đang tìm: lấy mọi kỳ
+  const [ds,ds0,dsT,hdt]=(S._timNhanh||cuR)&&S.cache.thu_R?await timR('thu'):(S.cache.thu_R_k=kR,S.cache.thu_R_t=Date.now(),S.cache.thu_R=await Promise.all([rpc('kt_ds',{p_bang:'thu',p_tu:S.tu,p_den:S.den}),rpc('kt_ds',{p_bang:'thu',p_tu:tu0,p_den:den0}),
+    S.f.thu_q?rpc('kt_ds',{p_bang:'thu',p_tu:'2000-01-01',p_den:'2099-12-31'}):null,rpc('kt_hd_thu_ds',{}).catch(()=>S.cache.hdt||null)]));S.cache.thu=dsT||ds;   // đang tìm: lấy mọi kỳ
   if(hdt)S.cache.hdt=hdt;   // HĐ bán ra gắn phiếu thu (05/11: tải cùng lúc — cột Hoá đơn trên danh sách)
   const f=S.f,q=(f.thu_q||'').toLowerCase();f.thu_tt=f.thu_tt||'tat_ca';
   const csOK=x=>locCSAll()||locCS().includes(csCuaDV(x.don_vi_id)),tkOK=x=>locTK().length===LOC_TK.length||(x.tai_khoan_id&&locTK().includes(tkNhom(x.tai_khoan_id)));
@@ -3391,12 +3395,12 @@ async function tuChiLoatLuu(){const t=formData($('#ftt'));if(!t.tai_khoan_id||!t
 async function pageChi(){
   // THU CHI & NGÂN QUỸ · PHIẾU CHI — giao diện mẫu kế toán (13/10/2026): 6 thẻ có icon + so tháng trước · tab nút liền · hàng lọc ·
   // bảng (Loại, Hoá đơn, KiotViet dạng nhãn) + phân trang · khung chi tiết 5 tab bên phải. Giữ nguyên duyệt 2 lượt / thanh toán / chứng từ.
-  const el=$('#page');el.innerHTML='<div class="m-empty">Đang tải...</div>';
+  const el=$('#page'),kR=demKy('chi'),cuR=demCon('chi_R',kR);if(!cuR)el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const [tu0,den0]=kyTruoc(S.tu,S.den);
   const lui=(d,n)=>ymd(new Date(new Date(d+'T00:00:00').getTime()+n*864e5));   // 16/10: tháng theo ngày sử dụng → tải rộng hơn kỳ rồi lọc
-  const [ds,ds0,hv,dsT,vay]=S._timNhanh&&S.cache.chi_R?await timR('chi'):S.cache.chi_R=await Promise.all([rpc('kt_ds',{p_bang:'chi',p_tu:lui(S.tu,-150),p_den:lui(S.den,90)}),rpc('kt_ds',{p_bang:'chi',p_tu:lui(tu0,-150),p_den:lui(den0,90)}),
+  const [ds,ds0,hv,dsT,vay]=(S._timNhanh||cuR)&&S.cache.chi_R?await timR('chi'):(S.cache.chi_R_k=kR,S.cache.chi_R_t=Date.now(),S.cache.chi_R=await Promise.all([rpc('kt_ds',{p_bang:'chi',p_tu:lui(S.tu,-150),p_den:lui(S.den,90)}),rpc('kt_ds',{p_bang:'chi',p_tu:lui(tu0,-150),p_den:lui(den0,90)}),
     chiDuyet()||can('hoa_don_thue')?rpc('kt_hd_vao_goi_y',{}).catch(()=>({goi_y:[],da_ghep:[]})):{goi_y:[],da_ghep:[]},
-    S.f.chi_q?rpc('kt_ds',{p_bang:'chi',p_tu:'2000-01-01',p_den:'2099-12-31'}):null,can('vay')?rpc('kt_ds_vay',{}).catch(()=>[]):[]]);S.cache.chi=dsT||ds;S.cache.hdv=hv;if(can('vay'))S.cache.vay=vay;   // đang tìm: lấy mọi kỳ
+    S.f.chi_q?rpc('kt_ds',{p_bang:'chi',p_tu:'2000-01-01',p_den:'2099-12-31'}):null,can('vay')?rpc('kt_ds_vay',{}).catch(()=>[]):[]]));S.cache.chi=dsT||ds;S.cache.hdv=hv;if(can('vay'))S.cache.vay=vay;   // đang tìm: lấy mọi kỳ
   const f=S.f;f.chi_tt=f.chi_tt||(ds.some(viecCuaToi)?'cua_toi':'tat_ca');const q=(f.chi_q||'').toLowerCase();   // như Lark: mở ra thấy ngay phiếu chờ mình
   const loc={cua_toi:viecCuaToi,tat_ca:x=>true,thieu_ct:x=>['cho_duyet','cho_gd','cho_tt'].includes(x.trang_thai)&&!coCT(x),thieu_unc:x=>!!x.thieu_unc,nhac:x=>+x.nhac_mo>0,cho_duyet:x=>x.trang_thai==='cho_duyet',cho_gd:x=>x.trang_thai==='cho_gd',nghi_trung:x=>!!x.nghi_trung&&x.trang_thai!=='tu_choi',nghi_loai:x=>!!x.nghi_loai,cho_tt:x=>x.trang_thai==='cho_tt',da_tt:x=>x.trang_thai==='da_tt',
     tu_choi:x=>x.trang_thai==='tu_choi'||x.trang_thai==='tu_choi_tt',hd_do:x=>x.trang_thai==='da_tt'&&x.co_hd_do&&!x.ca_nhan&&!x.hd_do_nhan&&x.ngay_tt>=MOC_SODU,lenh:x=>x.trang_thai==='cho_tt'&&!!x.lap_lenh_luc,kxd:x=>!!x.loai_con_kxd&&!x.khong_hach_toan&&!tuChoi(x),
@@ -3408,7 +3412,7 @@ async function pageChi(){
   const csOK=x=>locCSAll()||(x.phan_bo||[]).some(p=>locCS().includes(csCuaDV(p.don_vi_id))),tkOK=x=>locTK().length===LOC_TK.length||(x.tai_khoan_id&&locTK().includes(tkNhom(x.tai_khoan_id)));
   const ngSD=x=>x.ngay_su_dung||x.ngay_de_nghi,trongKy=(x,a,b)=>{const d=ngSD(x);return !!d&&d>=a&&d<=b};
   // tháng đang chạy: ngày sử dụng tính hết tháng (phiếu chi phí tổ chức ngày 20 vẫn thuộc tháng này, như sheet)
-  const denSD=S.den.slice(0,7)===S.tu.slice(0,7)&&S.tu.endsWith('-01')?cuoiThang(S.tu.slice(0,7)):S.den;
+  const denSD=S.den>=homNay()||(S.den.slice(0,7)===S.tu.slice(0,7)&&S.tu.endsWith('-01'))?cuoiThang(S.den.slice(0,7)):S.den;   // 08/12: kỳ năm / kỳ tới hôm nay cũng tính hết tháng đang chạy — cộng 12 tháng = cả năm
   const nen=ds.filter(x=>theoNhom('chi',x)&&csOK(x)&&tkOK(x)&&trongKy(x,S.tu,denSD)),nen0=ds0.filter(x=>theoNhom('chi',x)&&csOK(x)&&tkOK(x)&&trongKy(x,tu0,den0));
   const cuCho=ds.filter(x=>theoNhom('chi',x)&&csOK(x)&&tkOK(x)&&['cho_duyet','cho_gd','cho_tt'].includes(x.trang_thai)&&ngSD(x)<S.tu);   // tháng trước còn chờ xử lý
   const gocVay=(vay||[]).flatMap(v=>v.lan_tra||[]).filter(t=>+t.goc>0&&t.ngay>=S.tu&&t.ngay<=denSD).length;   // dòng trả gốc vay trên sheet → trang Vay

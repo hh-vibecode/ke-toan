@@ -51,6 +51,7 @@ Mốc nền toàn app: `truoc-chuan-hoa-08-12` (08/12/2026, trước đợt chu�
 | Nhảy màn hình khi gõ trong form (PO, phiếu chi / thu, NCC, vay…) | `qa-nhay-man.js [tên form]` | đo vẽ lại cả form, lệch px, mất con trỏ; không lưu gì |
 | Bật về đầu trang khi lọc / đổi tab / đổi kỳ | `qa-cuon.js [trang,...]` | mục tiêu 0 trang nhảy |
 | Trang có theo ô kỳ trên cùng không, ô kỳ riêng | `qa-ky.js [trang,...]` | trang có ô kỳ riêng phải dùng `theoKy()` |
+| Bộ lọc trang danh sách (Phiếu chi / thu): mỗi dòng đúng điều kiện, lựa chọn cộng lại = Tất cả, số trên tab, cơ sở, 12 tháng = năm, ô tìm, tốc độ + số lần gọi máy chủ | `qa-loc.js [chi,thu] [YYYY-MM]` | lấy đúng danh sách sau lọc qua `S.cache.<trang>_xuat`; 08/12: đạt hết (thẻ "Tổng thu" ✕ là bộ kiểm đọc nhầm số Ngân hàng) |
 | Chụp ảnh trang để soát mắt | `chup-trang.js` | xoá ảnh + hồ sơ tạm ngay khi xong (CLAUDE.md toàn máy) |
 
 Tài khoản test: `scripts/tk-tam.js` (tạo TK tạm mật khẩu ngẫu nhiên, xoá sau). Script mở trình duyệt phải gọi `scripts/tat-trinh-duyet.js`.
