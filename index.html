@@ -617,7 +617,7 @@ tr.lhd-de td{background:color-mix(in srgb,var(--warn) 11%,var(--surface))}
 .sk-t{border:2.5px solid var(--text)!important}.sk-t td{height:52px;border-left:1px solid var(--border)}.sk-t td:first-child{border-left:none}
 .sk-t th{border:1px solid var(--text)!important;font-weight:700!important;color:var(--text);text-align:center!important;vertical-align:middle!important}.sk-t tr.sk-cot th,.sk-t tr.sk-nh th[rowspan]{border-bottom:2.5px solid var(--text)!important}
 .sk-t tr.sk-nh th[rowspan]{vertical-align:middle;text-align:center}
-.sv-t{min-width:1600px}.sv-t tr.sv-q td{background:var(--surface-2,rgba(0,0,0,.025));border-top:1px solid var(--text)}.sv-t tr.sv-q.on td{background:rgba(52,120,246,.10)}.sv-t tr.sv-m td{height:38px;font-size:12px}.sv-ds{min-width:900px}.sk-t tr.tong td{border-top:1px solid var(--text)}
+.sv-t{min-width:1730px}.sv-t tr.sv-q td{background:var(--surface-2,rgba(0,0,0,.025));border-top:1px solid var(--text)}.sv-t tr.sv-q.on td{background:rgba(52,120,246,.10)}.sv-t tr.sv-m td{height:38px;font-size:12px}.sv-ds{min-width:900px}.sk-t tr.tong td{border-top:1px solid var(--text)}
 .sk-2{line-height:1.4;overflow:hidden}.sk-2>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.sk-2>div+div{-webkit-line-clamp:1;font-size:11.5px}
 .sk-2:has(>div+div)>div:first-child{-webkit-line-clamp:1}
 .sk-d{display:inline-block;min-width:24px;font-size:10.5px;color:var(--muted);font-weight:600;margin-right:4px}
@@ -1293,8 +1293,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.501';
-const APP_VERSION='08/12/2026 10:08';
+const APP_SO='1.502';
+const APP_VERSION='08/12/2026 10:18';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -5220,14 +5220,14 @@ function lnkVe(){const c=S.cache.lnk;if(!c)return;const l=c.lo,f=S.f,g=nccGhi(),
         <td class="c">${pill(...(LNK_DON[d.trang_thai]||[d.trang_thai,'']))}</td>
         ${g?`<td class="c nw" onclick="event.stopPropagation()"><span class="lnk-nut">${nut(IC_SUA,`lnkDonForm(${d.id})`)}${nut('✕',`lnkDonXoa(${d.id})`,'do')}</span></td>`:''}</tr>`}).join('')||`<tr><td colspan="${g?10:9}" class="m-empty">Chưa có đơn hàng — bấm + Thêm đơn hàng (nhiều NCC cùng 1 container)</td></tr>`}
       ${c.don.length?`<tr class="tong"><td colspan="5">Tổng</td><td class="num">${fmt(P.gt)}</td><td colspan="${g?4:3}"></td></tr>`:''}</table></div></div>`;
-  }else if(tab==='cp'){const ds=c.cp,tg=sumBy(ds.filter(x=>x.tinh_gv),x=>+x.so_tien);
+  }else if(tab==='cp'){const ds=c.cp,tg=sumBy(ds.filter(x=>x.tinh_gv),x=>+x.so_tien),vat=x=>x.loai==='vat_nk'?+x.so_tien||0:+x.tien_vat||0,tv=sumBy(ds,vat);   // 08/12: cột VAT → sổ VAT
     body=`<div class="gd-k">${dau('Chi phí liên quan',ds.length+' khoản',g?`<label class="m-btn sm out" title="Bảng kê chi phí của forwarder / hải quan (Excel): mỗi dòng thành 1 khoản chi phí, xem trước rồi mới lưu; file tự lưu vào tab Chứng từ" style="margin-right:6px">⬆ Tải bảng kê (Excel / Word / PDF)<input type="file" hidden accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" onchange="lnkBKDoc(this.files[0]);this.value=''"></label><button class="m-btn sm pri" onclick="lnkCpForm()">+ Thêm chi phí</button>`:'')}
-      <div class="scroll"><table class="m-t"><tr><th>Ngày</th><th>Loại chi phí</th><th>Nội dung</th><th>Phiếu chi</th><th class="num">Số tiền (đ)</th><th class="c">Tính giá vốn</th>${g?'<th class="c"></th>':''}</tr>
+      <div class="scroll"><table class="m-t"><tr><th>Ngày</th><th>Loại chi phí</th><th>Nội dung</th><th>Phiếu chi</th><th class="num">Số tiền (đ)</th><th class="num">VAT (đ)</th><th class="c">Tính giá vốn</th>${g?'<th class="c"></th>':''}</tr>
       ${ds.map(x=>`<tr class="click" onclick="${x.ao?`closeModal();ttForm(${x.tt_id})`:`lnkCpForm(${x.id})`}" ${x.ao?'title="Tự tính từ Thanh toán trung gian — sửa phí ở lần thanh toán đó"':''}><td class="nw">${x.ngay?fmtD(x.ngay):'<span class="muted">—</span>'}</td><td class="nw">${esc(LNK_CP[x.loai]||x.loai)}</td><td class="gd-nd">${esc(x.noi_dung||'')||'<span class="muted">—</span>'}</td>
         <td class="nw">${x.ao?pill('Tự động','info'):x.chi?`<span class="m-link" title="${esc(x.chi.noi_dung||'')}" onclick="event.stopPropagation();closeModal();moPhieu('PC',${x.chi.id})">${maPh('chi',x.chi.id)}</span>${pill(...(TT_CHI[x.chi.trang_thai]||['','']))}`:pill('Chưa trả','warn')}${x.don_vi_nhan?`<div class="muted" style="font-size:11px">${esc(x.don_vi_nhan)}</div>`:''}</td>
-        <td class="num"><b>${fmt(x.so_tien)}</b></td><td class="c">${x.tinh_gv?pill('Có','ok'):pill('Không','')}</td>
-        ${g?`<td class="c nw" onclick="event.stopPropagation()">${x.ao?'':`<span class="lnk-nut">${nut(IC_SUA,`lnkCpForm(${x.id})`)}${nut('✕',`lnkCpXoa(${x.id})`,'do')}</span>`}</td>`:''}</tr>`).join('')||`<tr><td colspan="${g?7:6}" class="m-empty">Chưa có chi phí — vận chuyển, thuế nhập khẩu, hải quan, bốc xếp…</td></tr>`}
-      ${ds.length?`<tr class="tong"><td colspan="4">Tính vào giá vốn</td><td class="num">${fmt(tg)}</td><td colspan="${g?2:1}"></td></tr>${cpKhac?`<tr class="tong"><td colspan="4">Không tính giá vốn (VAT nhập khẩu…)</td><td class="num">${fmt(cpKhac)}</td><td colspan="${g?2:1}"></td></tr>`:''}`:''}</table></div></div>`;
+        <td class="num">${x.loai==='vat_nk'?'<span class="muted">—</span>':`<b>${fmt(x.so_tien)}</b>`}</td><td class="num">${vat(x)?fmt(vat(x)):'<span class="muted">—</span>'}</td><td class="c">${x.tinh_gv?pill('Có','ok'):pill('Không','')}</td>
+        ${g?`<td class="c nw" onclick="event.stopPropagation()">${x.ao?'':`<span class="lnk-nut">${nut(IC_SUA,`lnkCpForm(${x.id})`)}${nut('✕',`lnkCpXoa(${x.id})`,'do')}</span>`}</td>`:''}</tr>`).join('')||`<tr><td colspan="${g?8:7}" class="m-empty">Chưa có chi phí — vận chuyển, thuế nhập khẩu, hải quan, bốc xếp…</td></tr>`}
+      ${ds.length?(()=>{const kh=sumBy(ds.filter(x=>!x.tinh_gv&&x.loai!=='vat_nk'),x=>+x.so_tien||0);return `<tr class="tong"><td colspan="4">Tính vào giá vốn</td><td class="num">${fmt(tg)}</td><td class="num">${tv?fmt(tv):''}</td><td colspan="${g?2:1}"></td></tr>${kh?`<tr class="tong"><td colspan="4">Không tính giá vốn</td><td class="num">${fmt(kh)}</td><td></td><td colspan="${g?2:1}"></td></tr>`:''}`})():''}</table></div></div>`;
   }else if(tab==='pb'){const R=P.rows,coK=R.some(r=>r.kiot);
     body=`<div class="m-flt" style="align-items:center">${g?`<select class="m-in" style="width:auto" onchange="lnkCachPB(this.value)">${optsObj({gia_tri:'Chia chi phí theo giá trị hàng',so_luong:'Chia chi phí theo số lượng'},l.cach_pb)}</select>`:`<span class="badge">${l.cach_pb==='so_luong'?'Theo số lượng':'Theo giá trị hàng'}</span>`}
         <span class="badge">Chi phí phân bổ ${fmt(P.cp)}</span>${P.thieuTy.length?`<span class="badge" style="background:var(--bad-bg);color:var(--bad)">${P.thieuTy.length} đơn thiếu tỷ giá</span>`:''}
@@ -5349,8 +5349,9 @@ async function lnkDonXoa(id){const c=S.cache.lnk,d=c.don.find(x=>x.id===id);if(!
 // ── form chi phí: loại · số tiền · tính giá vốn (VAT nhập khẩu mặc định không) · nối phiếu chi (gợi ý phiếu có chữ hải quan / thuế / vận chuyển / cont…)
 function lnkCpForm(id){const c=S.cache.lnk,x=id?c.cp.find(z=>z.id===id):{loai:'van_chuyen_qt',tinh_gv:true,ngay:homNay()};if(!x)return;S.cache.lnk_chi=x.chi||null;S.cache.lnk_tim=null;
   modal2(`<div class="ncc-tab2"><b style="font-size:15px">${id?'Sửa chi phí':'Thêm chi phí vào '+esc(c.lo.ma)}</b><button class="x" style="margin-left:auto" title="Đóng" onclick="dong2()">✕</button></div><div class="form" id="flnc">
-    <label><span>Loại chi phí${BB}</span><select name="loai" onchange="if(this.value==='vat_nk')$('#flnc [name=tinh_gv]').checked=false">${optsObj(LNK_CP,x.loai)}</select></label><label>Ngày<input type="date" name="ngay" value="${x.ngay||''}"></label>
-    <label><span>Số tiền (đ)${BB}</span>${moneyIn('so_tien',x.so_tien??'')}</label><label class="lnk-chk"><input type="checkbox" name="tinh_gv" ${x.tinh_gv?'checked':''}><span>Tính vào giá vốn</span></label>
+    <label><span>Loại chi phí${BB}</span><select name="loai" onchange="if(this.value==='vat_nk')$('#flnc [name=tinh_gv]').checked=false;$('#lnc-vat').style.visibility=this.value==='vat_nk'?'hidden':''">${optsObj(LNK_CP,x.loai)}</select></label><label>Ngày<input type="date" name="ngay" value="${x.ngay||''}"></label>
+    <label><span>Số tiền trước thuế (đ)${BB}</span>${moneyIn('so_tien',x.so_tien??'')}</label><label id="lnc-vat" style="${x.loai==='vat_nk'?'visibility:hidden':''}">Tiền thuế VAT (đ)${moneyIn('tien_vat',x.tien_vat??'')}</label>
+    <label class="lnk-chk"><input type="checkbox" name="tinh_gv" ${x.tinh_gv?'checked':''}><span>Tính vào giá vốn</span></label><label>Số hoá đơn<input name="so_hd" value="${esc(x.so_hd||'')}"></label>
     <label class="full">Nội dung<input name="noi_dung" value="${esc(x.noi_dung||'')}" placeholder="VD: Cước biển Xiamen – Hải Phòng"></label>
     <label class="full">Đơn vị nhận tiền<input name="don_vi_nhan" value="${esc(x.don_vi_nhan||'')}" placeholder="VD: Cty dịch vụ khai hải quan ABC — chưa gắn phiếu chi = còn nợ đơn vị này"></label>
     <div class="full" style="grid-column:1/-1"><div class="sec" style="margin:4px 0 6px">Phiếu chi liên quan</div><div id="lnc-chon"></div>
@@ -5367,7 +5368,7 @@ async function lnkTimChi(q){const el=$('#lnc-tim');if(!el)return;el.innerHTML='<
 function lnkChonChi(i){const p=(S.cache.lnk_tim||[])[i];if(!p)return;S.cache.lnk_chi=p;const f=$('#flnc'),e=k=>f.querySelector(`[name=${k}]`);
   if(!so(e('so_tien').value))e('so_tien').value=fmt(p.so_tien);if(!e('noi_dung').value)e('noi_dung').value=p.noi_dung||'';if(p.ngay)e('ngay').value=String(p.ngay).slice(0,10);lnkChiVe()}
 async function lnkCpLuu(id){const c=S.cache.lnk,f=$('#flnc'),v=k=>f.querySelector(`[name=${k}]`).value;
-  const o={id,lo_id:c.lo.id,loai:v('loai'),ngay:v('ngay'),don_vi_nhan:v('don_vi_nhan'),so_tien:so(v('so_tien')),tinh_gv:f.querySelector('[name=tinh_gv]').checked,noi_dung:v('noi_dung'),ghi_chu:v('ghi_chu'),chi_id:S.cache.lnk_chi?S.cache.lnk_chi.id:null};
+  const o={id,lo_id:c.lo.id,loai:v('loai'),ngay:v('ngay'),don_vi_nhan:v('don_vi_nhan'),so_tien:so(v('so_tien')),tien_vat:v('loai')==='vat_nk'?null:so(v('tien_vat')),so_hd:v('so_hd'),tinh_gv:f.querySelector('[name=tinh_gv]').checked,noi_dung:v('noi_dung'),ghi_chu:v('ghi_chu'),chi_id:S.cache.lnk_chi?S.cache.lnk_chi.id:null};
   if(o.so_tien==null)return alert('Nhập số tiền');
   try{await rpc('kt_luu_lo_nk_cp',{p_dong:o})}catch(e){return alert(e.message)}toast('Đã lưu chi phí');lnkSau(c.lo.id,'cp')}
 async function lnkCpXoa(id){const c=S.cache.lnk;if(!confirm('Xoá khoản chi phí này khỏi hồ sơ?'))return;
@@ -5391,12 +5392,15 @@ async function lnkBKDoc(file){if(!file)return;let A;
   const so1=v=>{if(typeof v==='number')return v;const t=String(v??'').trim();return !t||/^-+$/.test(t)?null:soVi(t)},tim=(r,re,bo)=>r.findIndex(x=>re.test(lnkNm(x))&&!(bo&&bo.test(lnkNm(x))));
   let h=-1,c={};
   for(let i=0;i<Math.min(40,A.length);i++){const r=A[i],z={nd:tim(r,/^(noi dung|dien giai|ten chi phi|khoan muc)/),tong:tim(r,/(tong thanh toan|bao gom thue|tong tien|tong cong)/),
-      truoc:tim(r,/(truoc thue|thanh tien|so tien)/,/(tong|bao gom)/),thue:tim(r,/^(tien thue|tien vat|thue gtgt)$/),hd:tim(r,/so hoa don/)};
+      truoc:tim(r,/(truoc thue|thanh tien|so tien)/,/(tong|bao gom)/),thue:tim(r,/^(tien thue|tien vat|thue gtgt|thue vat|vat|thue)\b/,/(suat|truoc|nhap khau|\bnk\b|%)/),
+      ts:tim(r,/(thue suat|% ?(vat|gtgt|thue)|(vat|gtgt) ?%)/),hd:tim(r,/so hoa don/)};   // 08/12 kế toán: cột thuế VAT từng khoản (tiền thuế hoặc thuế suất)
     if(z.nd>=0&&(z.tong>=0||z.truoc>=0)){h=i;c=z;break}}
   if(h<0)return alert('Không thấy dòng tiêu đề — bảng kê cần cột "Nội dung" và "Thành tiền" / "Tổng thanh toán"');
   const it=[],lo=[];let tongT=null,j=h+1;
   for(;j<A.length;j++){const r=A[j];if(r.some(x=>/danh sach cac lo/.test(lnkNm(x))))break;
-    const nd=String(r[c.nd]??'').trim(),a=c.truoc>=0?so1(r[c.truoc]):null,t=c.thue>=0?so1(r[c.thue]):null,g=c.tong>=0?so1(r[c.tong]):null;
+    const nd=String(r[c.nd]??'').trim(),a=c.truoc>=0?so1(r[c.truoc]):null,g=c.tong>=0?so1(r[c.tong]):null,
+      ts=c.ts>=0?(v=>{if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace('%','').replace(',','.'));return isNaN(n)?null:n>1?n/100:n})(r[c.ts]):null,
+      t=c.thue>=0&&so1(r[c.thue])!=null?so1(r[c.thue]):ts!=null&&(a!=null||g!=null)?(a!=null?a*ts:g-g/(1+ts)):null;
     if(/^(tong cong|tong|cong)$/.test(lnkNm(nd))){if(a!=null)tongT=a;continue}
     if(!nd||(a==null&&t==null&&g==null))continue;
     const truoc=a!=null?a:g!=null?g-(t||0):0,loai=lnkBKLoai(nd);
@@ -5405,19 +5409,19 @@ async function lnkBKDoc(file){if(!file)return;let A;
     for(let i=j+1;i<A.length&&k.ten>=0;i++){const q=A[i],ten=String(q[k.ten]??'').trim();if(!ten)break;
       lo.push({ten,st:k.st>=0?so1(q[k.st]):null,cp:k.cp>=0?so1(q[k.cp]):null,th:k.th>=0?so1(q[k.th]):null})}}
   if(!it.length)return alert('Bảng kê không có dòng chi phí nào có số tiền');
-  // dòng gốc (100%): kieu t = tiền trước thuế (tính giá vốn) · v = thuế (không tính giá vốn)
-  const L=[];it.forEach(x=>{if(x.loai==='vat_nk')L.push({nd:x.nd,loai:'vat_nk',goc:x.truoc+x.thue,gv:false,kieu:'v',hd:x.hd});else if(x.truoc)L.push({nd:x.nd,loai:x.loai,goc:x.truoc,gv:true,kieu:'t',hd:x.hd})});
-  const thueDV=sumBy(it.filter(x=>x.loai!=='vat_nk'),x=>x.thue);if(thueDV)L.push({nd:'Thuế GTGT các dịch vụ trên bảng kê (khấu trừ)',loai:'khac',goc:thueDV,gv:false,kieu:'v',hd:''});
+  // dòng gốc (100%): kieu t = tiền trước thuế (tính giá vốn) + VAT riêng từng dòng (08/12 kế toán: tách vào sổ VAT, không gộp 1 dòng) · v = VAT hàng nhập khẩu (không tính giá vốn)
+  const L=[];it.forEach(x=>{if(x.loai==='vat_nk')L.push({nd:x.nd,loai:'vat_nk',goc:x.truoc+x.thue,vat:0,gv:false,kieu:'v',hd:x.hd});else if(x.truoc||x.thue)L.push({nd:x.nd,loai:x.loai,goc:x.truoc,vat:x.thue,gv:true,kieu:'t',hd:x.hd})});
   L.forEach(x=>x.on=true);
-  const Tt=sumBy(L.filter(x=>x.kieu==='t'),x=>x.goc),Tv=sumBy(L.filter(x=>x.kieu==='v'),x=>x.goc);
+  const Tt=sumBy(L.filter(x=>x.kieu==='t'),x=>x.goc),Tv=sumBy(L.filter(x=>x.kieu==='v'),x=>x.goc)+sumBy(L,x=>x.vat);
   S.cache.lnk_bk={file,L,lo:lo.filter(x=>x.cp!=null||x.th!=null),Tt,Tv,tongT,chon:-1};lnkBKMo()}
 // số tiền theo lô chọn: nhân tỷ lệ rồi dồn phần lẻ vào dòng lớn nhất để cộng đúng số "phân bổ" của bảng kê
-function lnkBKTinh(){const B=S.cache.lnk_bk,l=B.lo[B.chon];B.L.forEach(x=>x.so=x.sua!=null?x.sua:x.goc);if(!l)return;
-  [['t',l.cp,B.Tt],['v',l.th,B.Tv]].forEach(([k,dich,goc])=>{const ds=B.L.filter(x=>x.kieu===k&&x.sua==null);if(dich==null||!goc||!ds.length)return;
+function lnkBKTinh(){const B=S.cache.lnk_bk,l=B.lo[B.chon],Tg=sumBy(B.L.filter(x=>x.kieu==='t'),x=>x.goc),r=l&&l.cp!=null&&Tg?l.cp/Tg:1;
+  B.L.forEach(x=>{x.so=x.sua!=null?x.sua:x.goc;x.vso=x.suaV!=null?x.suaV:Math.round((x.vat||0)*r)});if(!l)return;
+  [['t',l.cp,Tg],['v',l.th,sumBy(B.L.filter(x=>x.kieu==='v'),x=>x.goc)]].forEach(([k,dich,goc])=>{const ds=B.L.filter(x=>x.kieu===k&&x.sua==null);if(dich==null||!goc||!ds.length)return;
     ds.forEach(x=>x.so=Math.round(x.goc*dich/goc));const lech=Math.round(dich)-sumBy(B.L.filter(x=>x.kieu===k),x=>x.so);if(lech)ds.reduce((a,b)=>b.goc>a.goc?b:a).so+=lech})}
 function lnkBKMo(){const B=S.cache.lnk_bk,c=S.cache.lnk;
   modal2(`<div class="ncc-tab2"><b style="font-size:15px">Bảng kê chi phí → ${esc(c.lo.ma)}</b><span class="badge" style="margin-left:8px">${esc(B.file.name)}</span><button class="x" style="margin-left:auto" title="Đóng" onclick="dong2()">✕</button></div>
-    <div class="bk-top"><label class="m-f"><span>Áp cho hồ sơ này</span><select class="m-in" onchange="S.cache.lnk_bk.chon=+this.value;S.cache.lnk_bk.L.forEach(x=>delete x.sua);lnkBKVe()"><option value="-1">Cả bảng kê (100%)</option>
+    <div class="bk-top"><label class="m-f"><span>Áp cho hồ sơ này</span><select class="m-in" onchange="S.cache.lnk_bk.chon=+this.value;S.cache.lnk_bk.L.forEach(x=>{delete x.sua;delete x.suaV});lnkBKVe()"><option value="-1">Cả bảng kê (100%)</option>
       ${B.lo.map((l,i)=>`<option value="${i}">Lô ghép: ${esc(l.ten)} — ${B.Tt&&l.cp!=null?(l.cp/B.Tt*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%':''}</option>`).join('')}</select></label>
       <div class="bk-tg"><span>Tổng bảng kê</span><div>Trước thuế <b>${fmt(B.Tt)}</b> · thuế <b>${fmt(B.Tv)}</b>${B.tongT!=null&&Math.abs(B.tongT-B.Tt)>1?` · <span class="neg-t">dòng Tổng cộng ghi ${fmt(B.tongT)}</span>`:''}</div></div></div>
     <div id="bk-b"></div>
@@ -5425,18 +5429,20 @@ function lnkBKMo(){const B=S.cache.lnk_bk,c=S.cache.lnk;
     <div class="acts"><button class="btn" onclick="dong2()">Huỷ</button><button class="btn pri" id="bk-luu" onclick="lnkBKLuu()">Thêm chi phí</button></div>`,1080);
   if(B.lo.length===1){B.chon=0;$('#modal2 select').value='0'}lnkBKVe()}
 function lnkBKVe(){const B=S.cache.lnk_bk,el=$('#bk-b');if(!el)return;lnkBKTinh();const on=B.L.filter(x=>x.on);
-  el.innerHTML=`<div class="scroll"><table class="m-t bk-t"><tr><th class="c"><input type="checkbox" ${on.length===B.L.length?'checked':''} onchange="S.cache.lnk_bk.L.forEach(x=>x.on=this.checked);lnkBKVe()"></th><th>Nội dung</th><th>Loại chi phí</th><th class="num">Số tiền (đ)</th><th class="c">Tính giá vốn</th></tr>
+  el.innerHTML=`<div class="scroll"><table class="m-t bk-t"><tr><th class="c"><input type="checkbox" ${on.length===B.L.length?'checked':''} onchange="S.cache.lnk_bk.L.forEach(x=>x.on=this.checked);lnkBKVe()"></th><th>Nội dung</th><th>Loại chi phí</th><th class="num">Số tiền trước thuế (đ)</th><th class="num">VAT (đ)</th><th class="c">Tính giá vốn</th></tr>
     ${B.L.map((x,i)=>`<tr class="${x.on?'':'muted'}"><td class="c"><input type="checkbox" ${x.on?'checked':''} onchange="S.cache.lnk_bk.L[${i}].on=this.checked;lnkBKVe()"></td>
       <td class="gd-nd">${esc(x.nd)}${x.hd?` <span class="badge">${/\d/.test(x.hd)?'HĐ ':''}${esc(x.hd)}</span>`:''}</td>
       <td><select class="m-in" onchange="S.cache.lnk_bk.L[${i}].loai=this.value">${optsObj(LNK_CP,x.loai)}</select></td>
       <td><input class="m-in num" inputmode="numeric" value="${fmt(x.so)}" onchange="S.cache.lnk_bk.L[${i}].sua=so(this.value)||0;lnkBKVe()"></td>
+      <td>${x.kieu==='v'?'<span class="muted">cả dòng là VAT</span>':`<input class="m-in num" inputmode="numeric" value="${x.vso?fmt(x.vso):''}" onchange="S.cache.lnk_bk.L[${i}].suaV=so(this.value)||0;lnkBKVe()">`}</td>
       <td class="c"><input type="checkbox" ${x.gv?'checked':''} onchange="S.cache.lnk_bk.L[${i}].gv=this.checked;lnkBKVe()"></td></tr>`).join('')}
-    <tr class="tong"><td></td><td colspan="2">Tính vào giá vốn</td><td class="num">${fmt(sumBy(on.filter(x=>x.gv),x=>x.so))}</td><td></td></tr>
-    <tr class="tong"><td></td><td colspan="2">Không tính giá vốn (thuế GTGT khấu trừ…)</td><td class="num">${fmt(sumBy(on.filter(x=>!x.gv),x=>x.so))}</td><td></td></tr></table></div>`;
+    <tr class="tong"><td></td><td colspan="2">Tính vào giá vốn</td><td class="num">${fmt(sumBy(on.filter(x=>x.gv),x=>x.so))}</td><td class="num">${fmt(sumBy(on.filter(x=>x.gv),x=>x.vso||0))}</td><td></td></tr>
+    <tr class="tong"><td></td><td colspan="2">Không tính giá vốn</td><td class="num">${fmt(sumBy(on.filter(x=>!x.gv&&x.kieu==='t'),x=>x.so))}</td><td class="num">${fmt(sumBy(on.filter(x=>!x.gv),x=>x.kieu==='v'?x.so:x.vso||0))}</td><td></td></tr>
+    <tr class="tong"><td></td><td colspan="3">VAT tách vào sổ VAT</td><td class="num"><b>${fmt(sumBy(on,x=>x.kieu==='v'?x.so:x.vso||0))}</b></td><td></td></tr></table></div>`;
   const b=$('#bk-luu');if(b)b.textContent=`Thêm ${on.length} khoản chi phí`}
 async function lnkBKLuu(){const B=S.cache.lnk_bk,c=S.cache.lnk,id=c.lo.id,l=B.lo[B.chon],on=B.L.filter(x=>x.on);if(!on.length)return alert('Chưa chọn dòng nào');
   const gc='Bảng kê '+B.file.name+(l?' · phần lô '+l.ten:'');
-  const ds=on.map(x=>({loai:x.loai,noi_dung:x.nd,so_tien:x.so,tinh_gv:x.gv,ghi_chu:gc+(x.hd?' · '+(/\d/.test(x.hd)?'HĐ ':'')+x.hd:'')}));
+  const ds=on.map(x=>({loai:x.loai,noi_dung:x.nd,so_tien:x.so,tien_vat:x.kieu==='t'&&x.vso?x.vso:null,so_hd:/\d/.test(x.hd||'')?x.hd:null,tinh_gv:x.gv,ghi_chu:gc+(x.hd?' · '+(/\d/.test(x.hd)?'HĐ ':'')+x.hd:'')}));
   const b=$('#bk-luu');if(b){b.disabled=true;b.textContent='Đang lưu…'}
   try{await rpc('kt_luu_lo_nk_cp_nhieu',{p_lo:id,p_ds:ds})}catch(e){if(b){b.disabled=false;lnkBKVe()}return alert(e.message)}
   const ct=($('#bk-ct')||{}).checked;toast('Đã thêm '+ds.length+' khoản chi phí'+(ct?' · đang lưu file vào Chứng từ':''));
@@ -9431,6 +9437,7 @@ const LOGIC2=[
  ['cong_no','Menu Khách hàng & NCC chia nhóm (16/11)','Khách hàng (nhóm riêng — kiểm soát công nợ khách hàng): Công nợ khách hàng · Đơn hàng khách đặt (16/11 anh: bỏ nhóm Đề xuất mua, bỏ Bổ sung cửa hàng, Đơn khách đặt riêng đổi tên và chuyển sang nhóm này). NCC nội địa: Quản lí NCC · Đặt hàng (PO nội địa) · Vận chuyển nội địa (đơn vị vận chuyển + từng chuyến, gợi ý kéo phiếu chi) · Báo giá NCC. NCC nước ngoài: Quản lí NCC · Đặt hàng (PO nhập khẩu) · Thanh toán trung gian · Hồ sơ nhập khẩu · Báo giá NCC. Giá cả (16/11 anh tách riêng): Đối chiếu giá nhập · Định giá bán. PO không còn ô thuế GTGT (PO cũ có thuế vẫn hiện); PO Excel tự điền bên mua THT từ cài đặt. Hồ sơ nhập khẩu thêm cảng đi, cảng đến, đơn vị đứng tên xuất khẩu, đơn vị nhận tiền thanh toán, đơn vị dịch vụ mở tờ khai.','Kế toán 16/11: "chia riêng NCC nước ngoài và nội địa, chia phân hệ cha con", "bỏ ô cộng tiền hàng + thuế GTGT", "tải PO xuống không thấy tự fill bên mua THT".','16/11'],
  ['cong_no','Báo giá theo NCC (16/11)','Báo giá NCC nội địa / nước ngoài: danh sách NCC (số SP, nhóm hàng, ngày báo gần nhất, số SP báo giá quá 180 ngày) → Mở danh mục: SP chia theo nhóm hàng; cột như bảng Hàng đặt của PO (19/11, bỏ SL đặt / MOQ): STT, Mã THT, Mã NCC, Hình ảnh, Tên hàng, Màu, Kích thước, Chất liệu, Quy cách, ĐVT, Đơn giá, Ngày báo, Ghi chú. File mẫu (nút Báo giá mẫu ngoài trang + trong danh mục) và Tải báo giá xuống cùng khung, tải lên lại được. Dòng có ô số (STT, giá) không bao giờ là dòng tiêu đề. Thêm vào báo giá từ PO: nút + Báo giá ở danh sách Đặt hàng NCC nội địa / nước ngoài và Lưu vào báo giá NCC trong PO (dòng có đơn giá; trùng mã → cập nhật giá). PO + file Excel PO + form đặt hàng có cột Chất liệu sau Kích thước (19/11). 1 SP 1 dòng: báo giá mới cùng mã NCC (không có mã NCC thì mã THT, rồi tên) → cập nhật giá, giá cũ vào lịch sử ("trước: …"). Tải file báo giá Excel của NCC: tìm dòng tiêu đề có cột Tên / Mã + Giá (nhận cả tiêu đề tiếng Trung 货号 / 品名 / 单价…), dòng chỉ có 1 ô chữ = tên nhóm hàng cho các dòng dưới, ảnh dán trong file gắn theo dòng; xem trước Mới / Cập nhật rồi mới lưu. Không có ngày hết hạn — báo giá quá 180 ngày tô cam "cần hỏi lại". Đèn (02/12): tên / nhóm hàng có chữ "đèn" (灯 / 燈) → NCC đó hiện 2 cột giá Đã lắp đặt · Chưa lắp đặt (bảng, phiếu Thêm / Sửa, file Excel tải xuống / tải lên); nhập 1 trong 2 giá là đủ; Tạo PO lấy giá đã lắp, không có thì giá chưa lắp (ghi chú dòng "Giá chưa lắp đặt"). Tick SP → Tạo PO.','Kế toán 16/11: "quản lí báo giá theo từng NCC, ấn chi tiết ra toàn bộ danh mục SP kèm mã, hình, đơn giá tệ", "không muốn sinh ra quá nhiều báo giá lẻ, chia theo nhóm hàng", "chỉ lưu ngày họ báo".','16/11'],
  ['cong_no','Kê khai hải quan từng mã hàng (16/11)','Hồ sơ nhập khẩu → tab Kê khai hải quan: mỗi mã hàng 1 dòng (mã, tên, mã HS, SL, ĐVT, đơn giá khai, tiền tệ, trị giá khai, thuế NK %, thuế NK, thuế GTGT). Tải packing list / tờ khai Excel (tự tìm dòng tiêu đề; thiếu trị giá thì = SL × đơn giá), file tự lưu vào tab Chứng từ. Cột "Lần khai trước" = cùng mã ở hồ sơ khác gần nhất (lệch > 5% tô màu). Nút "Tra giá đã khai" ở danh sách hồ sơ: gõ mã / tên / mã HS → mọi lần đã khai. Tiền tệ trị giá khai mặc định USD (kế toán 16/11: tờ khai để USD), thuế NK / GTGT nhập VND. Giá khai CHỈ lưu hồ sơ, không dùng tính giá vốn (giá vốn theo giá trị giao dịch thật ở tab Đơn hàng + Chi phí).','Kế toán 16/11: "giá trị kê khai cụ thể từng mã hàng, upload lên để lưu, sau còn tra lại xem cont trước khai giá bao nhiêu".','16/11'],
+ ['thue','VAT chi phí nhập khẩu vào sổ VAT (08/12)','Kế toán 08/12: chi phí hồ sơ nhập khẩu có cột VAT. Số tiền = trước thuế (tính giá vốn), VAT riêng từng khoản; khoản loại "VAT nhập khẩu" (thuế GTGT hàng NK theo tờ khai) thì cả số tiền là VAT. Tải bảng kê: đọc cột Tiền thuế, hoặc Thuế suất × tiền trước thuế, mỗi dòng 1 VAT (không gộp). Sổ VAT → cột / tab "Nhập khẩu", theo ngày khoản (trống thì ngày hàng về). Không tính 2 lần: khoản nối phiếu chi đã có VAT / HĐ MISA, hoặc số HĐ trùng HĐ MISA đầu vào → hiện nhưng không cộng.','08/12'],
  ['cong_no','Hồ sơ nhập khẩu: hàng theo PO trên app (08/12)','Kế toán 08/12: đơn hàng trong hồ sơ nhập khẩu có gắn PO → danh sách hàng = ĐÚNG danh sách PO trên app (mã, tên, SL, đơn giá; dòng đã xoá ở PO — vd hàng chuyển lẻ về — thì hồ sơ cũng bỏ). Sửa PO thì hồ sơ tự theo (trigger CSDL), giá trị đơn cập nhật theo tổng hàng. Form đơn hàng gắn PO chỉ xem hàng, sửa ở PO; không gắn PO mới nhập tay / đọc file. Phân bổ giá vốn, Excel giá vốn, ghép phiếu nhập Kiot dùng mã này.','08/12'],
  ['cong_no','Thanh toán trung gian chưa trả = công nợ (08/12)','Kế toán 08/12: lần thanh toán trung gian KHÔNG bắt chọn tài khoản trả. Để trống = trung gian đi tiền trước → ghi CÔNG NỢ phải trả đơn vị trung gian (nhãn Công nợ, không trừ số dư tài khoản nào; PO / NCC vẫn nhận phần phân bổ). Khi trả trung gian thì mở lần đó chọn tài khoản → trừ số dư theo ngày chuyển. Tab Đơn vị trung gian có cột Công nợ.','08/12'],
  ['cong_no','Thanh toán trung gian NCC nước ngoài (16/11)','NCC nước ngoài → Thanh toán trung gian: 1 dòng = 1 lần chuyển tiền (ngày, tài khoản nguồn — vay hay tiền công ty, đơn vị trung gian nhận, nguyên tệ, tỷ giá lúc chuyển, phí, phiếu chi nếu có) + phân bổ cho NCC / PO (số nguyên tệ; tổng phân bổ ≤ số chuyển, phần còn lại = chưa phân bổ / trả trước). PO: Đã trả NCC = phiếu chi gắn PO (đã chi) + phần được phân bổ từ các lần chuyển, quy đổi VND theo tỷ giá TỪNG lần; phiếu chi đã gắn vào 1 lần chuyển thì không cộng lần nữa ở PO. Chọn PO trong phân bổ tự điền số còn phải trả (không vượt số chuyển). 19/11 anh: tách khỏi phiếu chi — mỗi lần chuyển TỰ TRỪ số dư tài khoản nguồn như 1 phiếu chi (ngày chuyển, nguyên tệ × tỷ giá + phí; hiện ở Sổ quỹ theo ngày, Tổng quan, báo cáo dòng tiền); thiếu tỷ giá / nguồn tiền → chưa trừ (thẻ Cần bổ sung). Không làm phiếu chi, không nối phiếu chi: mỗi lần có mã phiếu riêng PCTG + số (hiện ở bảng, cửa sổ, sổ quỹ theo ngày, tìm được). Phiếu chi cùng TK cùng số tiền ± 10 ngày → báo Nghi trùng (xoá phiếu chi đó ở Thu chi nếu cùng khoản). Trả từ tài khoản vay + gắn khoản vay: giải ngân vào chính TK đó rồi chuyển ra (như phiếu chi từ TK vay). Phí chuyển tiền (đ) chia theo tỷ lệ nguyên tệ phân bổ cho từng PO → vào hồ sơ nhập khẩu chứa PO đó thành dòng chi phí tự động "Phí chuyển tiền thanh toán trung gian" tính giá vốn (PO ở n hồ sơ chia đều; phần chưa gắn PO chưa vào lô nào).','Kế toán 16/11: "tiền hàng từ nhiều nguồn, chia nhiều lần, mỗi lần 1 tỷ giá — tách hẳn phần thanh toán nước ngoài, quản lí theo từng lần chi, mỗi lần phân bổ cho NCC nào, trả PO nào bao nhiêu".','16/11'],
@@ -10549,18 +10556,20 @@ const svQ=m=>Math.floor((+String(m).slice(5,7)-1)/3)+1;
 function svKyNop(x){const d=String(x.ngay||'').slice(0,10),y=+d.slice(0,4);if(x.thang_ht)return x.thang_ht.slice(0,4)+'-Q'+svQ(x.thang_ht);
   const m=String(x.nd||'').match(/(?:\bq|quý\s*)([1-4])\b/i);if(m){const q=+m[1];return (q>=svQ(d)?y-1:y)+'-Q'+q}
   let q=svQ(d)-1,yy=y;if(!q){q=4;yy--}return yy+'-Q'+q}
-function svTinh(D,nam){const nay=homNay().slice(0,7),M={},mo=m=>M[m]=M[m]||{ra:0,tien:0,nra:0,vg:0,vc:0,vk:0,va:0,nvg:0,nvc:0,nvk:0,nva:0};
+function svTinh(D,nam){const nay=homNay().slice(0,7),M={},mo=m=>M[m]=M[m]||{ra:0,tien:0,nra:0,vg:0,vc:0,vk:0,va:0,vn:0,nvg:0,nvc:0,nvk:0,nva:0,nvn:0};
   D.ra.forEach(x=>{const o=mo(x.ngay.slice(0,7));o.ra+=+x.vat||0;o.tien+=+x.tien||0;o.nra++});
   D.vao.forEach(x=>{const o=mo(x.ngay.slice(0,7));if((x.pc||[]).length){o.vg+=+x.vat||0;o.nvg++}else{o.vc+=+x.vat||0;o.nvc++}});
   D.khac.forEach(x=>{const o=mo(String(x.ngay).slice(0,7));o.vk+=+x.vat||0;o.nvk++});
   // 07/12 anh: VAT quảng cáo Meta (biên lai, số chốt tháng app MKT) vào đầu vào, theo tháng chi tiêu
   (D.ads||[]).forEach(x=>{const o=mo(x.thang);o.va+=+x.vat||0;o.nva++});
+  // 08/12 kế toán: VAT chi phí hồ sơ nhập khẩu (tờ khai + bảng kê); dòng trung (đã có HĐ MISA / phiếu chi) không cộng
+  (D.nk||[]).forEach(x=>{if(x.trung)return;const o=mo(String(x.ngay).slice(0,7));o.vn+=+x.vat||0;o.nvn++});
   const nop={};D.nop.forEach(x=>{const k=svKyNop(x);x.ky=k;(nop[k]=nop[k]||[]).push(x)});
   let chuyen=0;const Q=[];
   for(let q=1;q<=4;q++){const ms=[1,2,3].map(i=>nam+'-'+String((q-1)*3+i).padStart(2,'0')).filter(m=>m<=nay);if(!ms.length)break;
-    const c=k=>sumBy(ms,m=>(M[m]||{})[k]||0),ra=c('ra'),vao=c('vg')+c('vc')+c('vk')+c('va'),dau=chuyen,con=ra-vao-dau,phai=Math.max(0,con),sau=Math.max(0,-con),
+    const c=k=>sumBy(ms,m=>(M[m]||{})[k]||0),ra=c('ra'),vao=c('vg')+c('vc')+c('vk')+c('va')+c('vn'),dau=chuyen,con=ra-vao-dau,phai=Math.max(0,con),sau=Math.max(0,-con),
       da=sumBy(nop[nam+'-Q'+q]||[],x=>+x.so_tien||0),xong=ms.length===3&&ms[2]<nay;
-    Q.push({q,ms,ra,tien:c('tien'),vg:c('vg'),vc:c('vc'),vk:c('vk'),va:c('va'),vao,dau,phai,sau,da,con_nop:phai-da,xong});chuyen=sau}
+    Q.push({q,ms,ra,tien:c('tien'),vg:c('vg'),vc:c('vc'),vk:c('vk'),va:c('va'),vn:c('vn'),vao,dau,phai,sau,da,con_nop:phai-da,xong});chuyen=sau}
   return {M,Q,nop}}
 async function pageSoVat(){const el=$('#page'),f=S.f,nam=f.sv_nam||+homNay().slice(0,4),k='sv_'+nam;f.sv_nam=nam;
   if(!S.cache[k])el.innerHTML='<div class="m-empty">Đang tải...</div>';
@@ -10569,7 +10578,7 @@ async function pageSoVat(){const el=$('#page'),f=S.f,nam=f.sv_nam||+homNay().sli
   const pl=sumBy(D.pl,x=>+x.vat||0);
   el.innerHTML=`<section class="tq2"><div class="tq2-h" style="flex-wrap:wrap;row-gap:8px"><b class="nw">Sổ VAT công ty</b><span class="badge">Khai theo quý</span>${pill('Tạm tính · chưa đối chiếu tờ khai','warn')}
       <span style="margin-left:auto;display:flex;gap:8px"><select class="m-in" style="width:auto" onchange="S.f.sv_nam=+this.value;S.f.sv_loc='';S.f.sv_qy='';render()">${namO}</select></span></div>
-    <div class="sk-info"><span>Đầu ra: <b>HĐ công ty MISA meInvoice</b></span><span>Đầu vào: <b>HĐ MISA theo tháng hoá đơn</b></span><span>Quảng cáo Meta: <b>biên lai, số chốt app MKT</b></span><span>Đã tách khỏi chi phí P&L năm: <b>${fmt(pl)}</b></span></div>
+    <div class="sk-info"><span>Đầu ra: <b>HĐ công ty MISA meInvoice</b></span><span>Đầu vào: <b>HĐ MISA theo tháng hoá đơn</b></span><span>Nhập khẩu: <b>tờ khai + bảng kê chi phí hồ sơ</b></span><span>Quảng cáo Meta: <b>biên lai, số chốt app MKT</b></span><span>Đã tách khỏi chi phí P&L năm: <b>${fmt(pl)}</b></span></div>
     <div id="sv-the">${svTheHtml()}</div>
     <div class="m-st" style="margin-top:14px">Theo quý</div>${svBangHtml(T)}
     <div id="sv-ds">${svDsHtml()}</div></section>`}
@@ -10579,20 +10588,20 @@ function svTheHtml(){const D=S.cache.sv_D,T=S.cache.sv_T,f=S.f,raV=sumBy(T.Q,q=>
     <div class="bc-k sk-k" style="margin-top:0">${th('ra','Hoá đơn đầu ra',fmt(D.ra.length))}${th('vao','Hoá đơn đầu vào',fmt(D.vao.length))}${th('chua','HĐ đầu vào chưa gắn phiếu chi',fmt(chua.length))}</div>`}
 function svBangHtml(T){const ten=q=>'Quý '+q.q,thg=m=>'Tháng '+(+m.slice(5,7)),M=T.M,n=v=>v?fmt(v):'<span class="muted">–</span>';
   const dongQ=q=>`<tr class="sv-q click" onclick="S.f.sv_qy=S.f.sv_qy==='${q.q}'?'':'${q.q}';svVe()"><td><b>${ten(q)}</b>${q.xong?'':' <span class="muted">· đang chạy</span>'}</td><td class="num">${n(q.tien)}</td><td class="num"><b>${n(q.ra)}</b></td>
-      <td class="num">${n(q.vg)}</td><td class="num">${n(q.vc)}</td><td class="num">${n(q.vk)}</td><td class="num">${n(q.va)}</td><td class="num"><b>${n(q.vao)}</b></td>
+      <td class="num">${n(q.vg)}</td><td class="num">${n(q.vc)}</td><td class="num">${n(q.vk)}</td><td class="num">${n(q.vn)}</td><td class="num">${n(q.va)}</td><td class="num"><b>${n(q.vao)}</b></td>
       <td class="num">${n(q.dau)}</td><td class="num"><b>${n(q.phai)}</b></td><td class="num">${n(q.da)}</td><td class="num">${q.con_nop>0?`<b class="neg-t">${fmt(q.con_nop)}</b>`:q.con_nop<0?`<span class="pos-t">${fmt(q.con_nop)}</span>`:n(0)}</td><td class="num">${n(q.sau)}</td></tr>`;
-  const dongM=m=>{const o=M[m]||{};return `<tr class="sv-m"><td class="muted">${thg(m)}</td><td class="num muted">${n(o.tien)}</td><td class="num muted">${n(o.ra)}</td><td class="num muted">${n(o.vg)}</td><td class="num muted">${n(o.vc)}</td><td class="num muted">${n(o.vk)}</td><td class="num muted">${n(o.va)}</td><td class="num muted">${n((o.vg||0)+(o.vc||0)+(o.vk||0)+(o.va||0))}</td><td colspan="5"></td></tr>`};
+  const dongM=m=>{const o=M[m]||{};return `<tr class="sv-m"><td class="muted">${thg(m)}</td><td class="num muted">${n(o.tien)}</td><td class="num muted">${n(o.ra)}</td><td class="num muted">${n(o.vg)}</td><td class="num muted">${n(o.vc)}</td><td class="num muted">${n(o.vk)}</td><td class="num muted">${n(o.vn)}</td><td class="num muted">${n(o.va)}</td><td class="num muted">${n((o.vg||0)+(o.vc||0)+(o.vk||0)+(o.vn||0)+(o.va||0))}</td><td colspan="5"></td></tr>`};
   const S_=k=>sumBy(T.Q,q=>q[k]);
-  return `<div class="scroll"><table class="m-t sk-t sv-t"><colgroup><col style="width:130px">${'<col>'.repeat(12)}</colgroup>
-    <tr class="sk-nh"><th rowspan="2" class="sk-c">Kỳ</th><th colspan="2" class="sk-c">Đầu ra</th><th colspan="5" class="sk-b">Đầu vào</th><th colspan="5" class="sk-a">Quyết toán quý</th></tr>
-    <tr class="sk-cot"><th class="sk-c2">Tiền hàng chưa VAT</th><th class="sk-c2">VAT đầu ra</th><th class="sk-b2">HĐ đã gắn phiếu</th><th class="sk-b2">HĐ chưa gắn phiếu</th><th class="sk-b2">VAT nhập tay</th><th class="sk-b2">Quảng cáo Meta</th><th class="sk-b2">Cộng đầu vào</th>
+  return `<div class="scroll"><table class="m-t sk-t sv-t"><colgroup><col style="width:130px">${'<col>'.repeat(13)}</colgroup>
+    <tr class="sk-nh"><th rowspan="2" class="sk-c">Kỳ</th><th colspan="2" class="sk-c">Đầu ra</th><th colspan="6" class="sk-b">Đầu vào</th><th colspan="5" class="sk-a">Quyết toán quý</th></tr>
+    <tr class="sk-cot"><th class="sk-c2">Tiền hàng chưa VAT</th><th class="sk-c2">VAT đầu ra</th><th class="sk-b2">HĐ đã gắn phiếu</th><th class="sk-b2">HĐ chưa gắn phiếu</th><th class="sk-b2">VAT nhập tay</th><th class="sk-b2">Nhập khẩu</th><th class="sk-b2">Quảng cáo Meta</th><th class="sk-b2">Cộng đầu vào</th>
       <th class="sk-a2">Kỳ trước chuyển sang</th><th class="sk-a2">Phải nộp</th><th class="sk-a2">Đã nộp</th><th class="sk-a2">Còn phải nộp</th><th class="sk-a2">Chuyển kỳ sau</th></tr>
-    ${T.Q.map(q=>dongQ(q)+q.ms.map(dongM).join('')).join('')||'<tr><td colspan="13" class="m-empty">Chưa có dữ liệu</td></tr>'}
-    <tr class="tong"><td>Cả năm</td><td class="num">${fmt(S_('tien'))}</td><td class="num">${fmt(S_('ra'))}</td><td class="num">${fmt(S_('vg'))}</td><td class="num">${fmt(S_('vc'))}</td><td class="num">${fmt(S_('vk'))}</td><td class="num">${fmt(S_('va'))}</td><td class="num">${fmt(S_('vao'))}</td>
+    ${T.Q.map(q=>dongQ(q)+q.ms.map(dongM).join('')).join('')||'<tr><td colspan="14" class="m-empty">Chưa có dữ liệu</td></tr>'}
+    <tr class="tong"><td>Cả năm</td><td class="num">${fmt(S_('tien'))}</td><td class="num">${fmt(S_('ra'))}</td><td class="num">${fmt(S_('vg'))}</td><td class="num">${fmt(S_('vc'))}</td><td class="num">${fmt(S_('vk'))}</td><td class="num">${fmt(S_('vn'))}</td><td class="num">${fmt(S_('va'))}</td><td class="num">${fmt(S_('vao'))}</td>
       <td></td><td class="num">${fmt(S_('phai'))}</td><td class="num">${fmt(S_('da'))}</td><td class="num">${fmt(sumBy(T.Q,q=>Math.max(0,q.con_nop)))}</td><td></td></tr></table></div>`}
 function svVe(){const a=$('#sv-the'),b=$('#sv-ds');if(a)a.innerHTML=svTheHtml();if(b)b.innerHTML=svDsHtml();document.querySelectorAll('.sv-t tr.sv-q').forEach((r,i)=>r.classList.toggle('on',S.f.sv_qy===String(i+1)))}
 function svDsHtml(){const D=S.cache.sv_D,f=S.f,loc=f.sv_loc||'ra',qy=f.sv_qy,qq=(f.sv_q||'').trim().toLowerCase(),inQ=d=>!qy||String(svQ(String(d).slice(0,7)))===qy;
-  const TAB=[['ra','Hoá đơn đầu ra'],['vao','Hoá đơn đầu vào'],['chua','HĐ đầu vào chưa gắn phiếu'],['khac','VAT nhập tay trên phiếu'],['ads','VAT quảng cáo Meta'],['nop','Đã nộp']];
+  const TAB=[['ra','Hoá đơn đầu ra'],['vao','Hoá đơn đầu vào'],['chua','HĐ đầu vào chưa gắn phiếu'],['khac','VAT nhập tay trên phiếu'],['nk','VAT nhập khẩu'],['ads','VAT quảng cáo Meta'],['nop','Đã nộp']];
   const tim=(...a)=>!qq||a.join(' ').toLowerCase().includes(qq);
   const hai=(a,b)=>`<div class="sk-2"><div>${a}</div>${b?`<div class="muted">${b}</div>`:''}</div>`,pc=id=>`<span class="m-link" onclick="moPhieu('PC',${id})">PC${String(id).padStart(6,'0')}</span>`;
   let cot,rows,tong;
@@ -10602,11 +10611,14 @@ function svDsHtml(){const D=S.cache.sv_D,f=S.f,loc=f.sv_loc||'ra',qy=f.sv_qy,qq=
       ${loc==='ra'?'':`<td>${(x.pc||[]).length?x.pc.map(pc).join(', '):pill('Chưa gắn','warn')}</td>`}</tr>`);tong=[sumBy(ds,x=>+x.tien||0),sumBy(ds,x=>+x.vat||0)];
   }else if(loc==='khac'){const ds=D.khac.filter(x=>inQ(x.ngay)&&tim(x.nd,x.vat,x.so_tien,x.id));cot=['Ngày','Phiếu chi','Nội dung','Số tiền phiếu','VAT'];
     rows=ds.map(x=>`<tr><td class="nw">${fmtD(x.ngay)}</td><td>${pc(x.id)}</td><td>${hai(esc(x.nd||''))}</td><td class="num">${fmt(x.so_tien)}</td><td class="num">${fmt(x.vat)}</td></tr>`);tong=[sumBy(ds,x=>+x.so_tien||0),sumBy(ds,x=>+x.vat||0)];
+  }else if(loc==='nk'){const ds=(D.nk||[]).filter(x=>inQ(x.ngay)&&tim(x.ma,x.nd,x.hd,x.vat,x.tien)),tt={pc:'Đã có trên phiếu chi',hd:'Đã có HĐ MISA'};cot=['Ngày','Hồ sơ','Nội dung','Tiền trước thuế','VAT'];
+    rows=ds.map(x=>`<tr class="${x.trung?'muted':''}"><td class="nw">${fmtD(x.ngay)}</td><td><span class="m-link" onclick="lnkMo(${x.lo},'cp')">${esc(x.ma||'')}</span></td><td>${hai(esc(x.nd||'')+(x.trung?' '+pill(tt[x.trung]+' · không cộng',''):''),x.loai==='vat_nk'?'VAT hàng nhập khẩu (tờ khai)':x.hd?'HĐ '+esc(x.hd):'')}</td><td class="num">${x.tien!=null?fmt(x.tien):''}</td><td class="num">${fmt(x.vat)}</td></tr>`);
+    const dc=ds.filter(x=>!x.trung);tong=[sumBy(dc,x=>+x.tien||0),sumBy(dc,x=>+x.vat||0)];
   }else if(loc==='ads'){const ds=(D.ads||[]).filter(x=>inQ(x.thang)&&tim(x.th,x.tk,x.nt,x.vat,x.chi));cot=['Tháng','Thương hiệu','Tài khoản quảng cáo','Chi phí chưa VAT','VAT'];
     rows=ds.map(x=>`<tr><td class="nw">Tháng ${+x.thang.slice(5)}/${x.thang.slice(0,4)}</td><td>${esc(x.th||'')}</td><td>${hai(esc(x.tk||''),esc(x.nt||''))}</td><td class="num">${fmt(x.chi)}</td><td class="num">${fmt(x.vat)}</td></tr>`);tong=[sumBy(ds,x=>+x.chi||0),sumBy(ds,x=>+x.vat||0)];
   }else{const ds=D.nop.filter(x=>(!qy||x.ky===f.sv_nam+'-Q'+qy)&&tim(x.nd,x.so_tien,x.id));cot=['Ngày nộp','Phiếu chi','Nội dung','Kỳ thuế','Số tiền'];
     rows=ds.map(x=>`<tr><td class="nw">${fmtD(x.ngay)}</td><td>${pc(x.id)}</td><td>${hai(esc(x.nd||''))}</td><td class="nw">${esc(x.ky.replace(/^(\d+)-Q(\d)$/,'Quý $2/$1'))}</td><td class="num">${fmt(x.so_tien)}</td></tr>`);tong=[sumBy(ds,x=>+x.so_tien||0)]}
-  const nc=cot.length,soCot=['Tiền hàng','VAT','Số tiền phiếu','Số tiền','Chi phí chưa VAT'],W={'Tháng':130,'Thương hiệu':150,'Chi phí chưa VAT':170,'Ngày':110,'Ngày nộp':110,'Số hoá đơn':150,'Phiếu chi':150,'Kỳ thuế':110,'Tiền hàng':150,'VAT':140,'Số tiền phiếu':150,'Số tiền':150},nTong=rows.length;
+  const nc=cot.length,soCot=['Tiền hàng','VAT','Số tiền phiếu','Số tiền','Chi phí chưa VAT','Tiền trước thuế'],W={'Hồ sơ':130,'Tiền trước thuế':150,'Tháng':130,'Thương hiệu':150,'Chi phí chưa VAT':170,'Ngày':110,'Ngày nộp':110,'Số hoá đơn':150,'Phiếu chi':150,'Kỳ thuế':110,'Tiền hàng':150,'VAT':140,'Số tiền phiếu':150,'Số tiền':150},nTong=rows.length;
   rows=rows.reverse();const hien=Math.min(rows.length,f.sv_n||200);
   return `<div class="m-st" style="margin-top:14px">Chi tiết</div><div class="m-seg" style="width:max-content;max-width:100%;overflow-x:auto;margin-bottom:10px">${TAB.map(([k,t])=>`<button class="${loc===k?'on':''}" onclick="S.f.sv_loc='${k}';S.f.sv_n=0;svVe()">${t}</button>`).join('')}</div>
     <div class="sk-loc"><span class="muted">${fmt(nTong)} dòng</span>${qy?`<span class="m-pill click" onclick="S.f.sv_qy='';svVe()">Quý ${qy} ✕</span>`:''}
