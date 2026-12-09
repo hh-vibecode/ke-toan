@@ -1293,8 +1293,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.505';
-const APP_VERSION='08/12/2026 16:19';
+const APP_SO='1.506';
+const APP_VERSION='09/12/2026 09:44';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -2015,12 +2015,10 @@ const LOC_TK=[['tien_mat','Tiền mặt'],['ngan_hang','Ngân hàng'],['khac','V
 const locTK=()=>S.f.loc_tk||LOC_TK.map(x=>x[0]),tkNhom=id=>{const l=(tk(id)||{}).loai;return l==='tien_mat'||l==='ngan_hang'?l:'khac'};
 const NHOM_KH=[['dai_ly','Đại lý'],['cua_hang','Cửa hàng'],['khach_le','Khách lẻ'],['khac','Khác']];
 const nhomKH=ten=>{const t=String(ten||'').trim().toUpperCase();return /^NPP\b|ĐẠI LÝ/.test(t)?'dai_ly':/^KB\b/.test(t)?'cua_hang':/^KL\b/.test(t)?'khach_le':'khac'};
-const locNhom=()=>S.f.loc_nhom||NHOM_KH.map(x=>x[0]);
-const TT_NO=[['trong_han','Trong hạn'],['qh30','Quá hạn 1–30 ngày'],['qh30p','Quá hạn > 30 ngày']];
-const ttNo=x=>!(x.no>0)?null:x.qua_han==null?'qh30p':x.qua_han<=0?'trong_han':x.qua_han<=30?'qh30':'qh30p';
-const locTT=()=>S.f.loc_ttno||TT_NO.map(x=>x[0]);
+// 09/12/2026 anh: "xem lại filter hết đi" — bỏ Bộ lọc nhanh thanh trái ở nhóm Khách hàng & NCC (Nhóm KH + Trạng thái công nợ): trùng ô lọc trong trang Công nợ,
+// lại hiện cả ở trang NCC / PO / báo giá… mà không có tác dụng. Lọc nhóm / trạng thái chỉ còn ở dải lọc của trang Công nợ khách hàng. — Monsieur Claude
 function batTat(k,v,all){const cur=(S.f[k]||all).slice();const i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);S.f[k]=cur.length===all.length?null:cur;shell()}
-function datLaiLoc(){['loc_cs','loc_tk','loc_nhom','loc_ttno'].forEach(k=>S.f[k]=null);setKy('thang',true);shell()}
+function datLaiLoc(){['loc_cs','loc_tk'].forEach(k=>S.f[k]=null);setKy('thang',true);shell()}
 // kỳ: danh sách tháng 2026 (từ mốc dữ liệu) + 7 ngày + cả năm
 function kyHienTai(){const m=S.tu&&S.tu.slice(0,7);if(S.ky==='nam')return 'nam';if(S.ky==='7')return '7';if(S.ky==='tuy')return 'tuy';if(m&&S.tu.slice(8)==='01'&&S.den.slice(0,7)===m)return 'm:'+m;return 'tuy'}
 function chonKy(v){if(v==='tuy'){S.ky='tuy';shell();return}if(v==='nam'||v==='7')return setKy(v,true),shell();if(v.startsWith('m:')){const m=v.slice(2),t=homNay(),cuoi=ymd(new Date(+m.slice(0,4),+m.slice(5,7),0));
@@ -2029,7 +2027,7 @@ function optKy(){const t=homNay(),ds=[];for(let d=new Date(+MOC.slice(0,4),+MOC.
   const v=kyHienTai();return ds.reverse().map(m=>`<option value="m:${m}" ${v==='m:'+m?'selected':''}>Tháng ${+m.slice(5)}/${m.slice(0,4)}</option>`).join('')+
     `<option value="7" ${v==='7'?'selected':''}>7 ngày qua</option><option value="nam" ${v==='nam'?'selected':''}>Năm ${t.slice(0,4)}</option><option value="tuy" ${v==='tuy'?'selected':''}>Khoảng tuỳ chọn…</option>`}
 // ô ngày cho khoảng tuỳ chọn (chỉ hiện khi chọn "Khoảng tuỳ chọn…")
-const kyTuy=()=>kyHienTai()==='tuy'?`<input type="date" class="hd-ky hd-ng" value="${S.tu}" min="${MOC}" max="${S.den}" onchange="S.ky='tuy';S.tu=this.value;shell()"><span class="muted">→</span><input type="date" class="hd-ky hd-ng" value="${S.den}" min="${S.tu}" onchange="S.ky='tuy';S.den=this.value;shell()">`:'';
+const kyTuy=()=>kyHienTai()==='tuy'?`<input type="date" class="hd-ky hd-ng" value="${S.tu}" min="${MOC}" max="${S.den}" onchange="S.ky='tuy';S.tu=this.value;shell()"><span class="muted hd-kyx">→</span><input type="date" class="hd-ky hd-ng" value="${S.den}" min="${S.tu}" onchange="S.ky='tuy';S.den=this.value;shell()">`:'';
 const chk=(on,t,fn)=>`<label class="lc-c"><input type="checkbox" ${on?'checked':''} onchange="${fn}"><span>${t}</span></label>`;
 // 19/10/2026 anh: "tất cả cơ sở chuyển thành bộ lọc ở thanh trên, thanh đấy chỉ có ngày và cơ sở; cơ sở cho chọn nhiều 1 lúc"
 const csNhan=()=>locCSAll()?'Tất cả cơ sở':locCS().map(k=>(CS3.find(x=>x[0]===k)||[])[1]||k).join(', ');
@@ -2040,8 +2038,16 @@ const csHtml=()=>`<div class="tb-dd hd-csd"><button class="hd-cs" title="Chọn 
 // tạm ứng, NCC / PO / báo giá, thuế, sao kê, cài đặt…) → ẩn ô lọc cơ sở, không để nút bấm mà không có tác dụng. — Monsieur Claude
 const CS_KHONG=new Set(['doi_soat','dieu_chuyen','tam_ung','vay','ncc_noi','po_nd','vc_nd','vc_lg','bg_nd','ncc_ngoai','po_nk','tt_nn','lo_nk','bg_nn','gia_nd','dinh_gia','sap_tra',
   'kho_thue','lap_hd_thue','so_vat','sao_ke_hd','hoa_don_thue','bc_du_kien','bc_ngan_sach','bc_vay','bc_hoa_hong','khoa_ky','cd_phan_quyen','cd_tai_khoan','cd_don_vi','cd_loai','cd_giai_dap','cd_logic','cd_nhat_ky','cd_xuat']);
-const csCo=()=>S.page==='dong_tien'?(S.f.sq_tab==='quy'):!CS_KHONG.has(S.page);
+const csCo=()=>S.page==='dong_tien'?(S.f.sq_tab==='quy'):!CS_KHONG.has(S.page)&&!/^cd_/.test(S.page);   // 09/12: Cài đặt không có dữ liệu theo cơ sở (Hạn dịch vụ, Log so khớp còn hiện ô)
 function csAn(){const d=document.querySelector('.hd-csd');if(d)d.style.display=csCo()?'':'none'}
+// 09/12/2026 anh: "xem lại filter hết đi" (rà scripts/qa-loc-toan-app.js: 60+ trang). Nguyên tắc ô kỳ trên cùng = LỌC THEO NGÀY CHỨNG TỪ (anh chọn cho Công nợ: "Nợ HĐ trong kỳ").
+// Trang không có ngày chứng từ (danh mục, cài đặt, bảng giá) hoặc tính từ HÔM NAY trở đi (Dòng tiền dự kiến, Lịch thanh toán, tồn kho hiện tại) → ẩn ô kỳ như ẩn ô cơ sở,
+// không để ô bấm mà không có tác dụng. Danh sách có lọc kỳ: ô "Mọi thời gian" để xem hết. — Monsieur Claude
+const KY_KHONG=new Set(['sap_tra','bc_du_kien','dinh_gia','khoa_ky','lap_hd_thue','bg_nd','bg_nn']);
+const kyCo=()=>!(KY_KHONG.has(S.page)||(/^cd_/.test(S.page)&&S.page!=='cd_xuat')||(S.page==='vc_lg'&&S.f.vclg_tab!=='nd'));
+function kyAn(){const on=kyCo();document.querySelectorAll('.hd .hd-ky').forEach(e=>e.style.display=on?'':'none');document.querySelectorAll('.hd .hd-kyx').forEach(e=>e.style.display=on?'':'none')}
+const oMoiTG=k=>`<label style="display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap" title="Bỏ lọc theo ô kỳ trên cùng"><input type="checkbox" ${S.f[k]?'checked':''} onchange="S.f['${k}']=this.checked;S.f['${k}_tr']=1;render()"> Mọi thời gian</label>`;
+const trongKyD=(d,all)=>all||(!!d&&String(d).slice(0,10)>=S.tu&&String(d).slice(0,10)<=S.den);
 function csChon(k){const all=CS3.map(x=>x[0]);if(!k)S.f.loc_cs=null;else{const cur=locCSAll()?[]:locCS().slice(),i=cur.indexOf(k);if(i>=0)cur.splice(i,1);else cur.push(k);S.f.loc_cs=!cur.length||cur.length===all.length?null:cur}
   shell();const d=document.querySelector('.hd-csd');if(d)d.classList.add('open')}
 function locNhanh(nv){
@@ -2049,9 +2055,7 @@ function locNhanh(nv){
   if(nv==='tong_quan')return {h:'',b:'',reset:false};   // 19/10 anh: "xoá bộ lọc cơ sở bên tab trái" — cơ sở chỉ lọc ở thanh trên
   if(false)return {h:'Cơ sở kinh doanh',b:`<div class="lc-list">${[['','Tất cả cơ sở'],...CS3.map(x=>[x[0],x[1]])].map(([k,t])=>`<div class="lc-i ${(k===''?locCSAll():locCS().length===1&&locCS()[0]===k)?'on':''}" onclick="S.f.loc_cs=${k?`['${k}']`:'null'};shell()">${IC_SB.so}<span>${t}</span></div>`).join('')}</div>`,reset:false};
   let b='';   // 14/10: bỏ ô kỳ ở đây · 19/10: bỏ cơ sở ở đây (chỉ còn ô cơ sở chọn nhiều ở thanh trên)
-  if(nv==='thu_chi')b+=`<div class="lc-g"><div class="lc-h">${locTK().length===LOC_TK.length?'Tất cả tài khoản':locTK().length+' loại tài khoản'}</div>${LOC_TK.map(([k,t])=>chk(locTK().includes(k),t,`batTat('loc_tk','${k}',LOC_TK.map(x=>x[0]))`)).join('')}</div>`;
-  if(nv==='cong_no')b+=`<div class="lc-g"><div class="lc-h">Nhóm khách hàng</div>${NHOM_KH.map(([k,t])=>chk(locNhom().includes(k),t,`batTat('loc_nhom','${k}',NHOM_KH.map(x=>x[0]))`)).join('')}</div>
-    <div class="lc-g"><div class="lc-h">Trạng thái công nợ</div>${TT_NO.map(([k,t])=>chk(locTT().includes(k),t,`batTat('loc_ttno','${k}',TT_NO.map(x=>x[0]))`)).join('')}</div>`;
+  if(nv==='thu_chi'&&['chi','thu','dieu_chuyen','dong_tien'].includes(S.page))b+=`<div class="lc-g"><div class="lc-h">${locTK().length===LOC_TK.length?'Tất cả tài khoản':locTK().length+' loại tài khoản'}</div>${LOC_TK.map(([k,t])=>chk(locTK().includes(k),t,`batTat('loc_tk','${k}',LOC_TK.map(x=>x[0]))`)).join('')}</div>`;
   return {h:'Bộ lọc nhanh',b,reset:true};
 }
 // ô tìm kiếm trên đầu trang: mỗi trang 1 khoá lọc riêng
@@ -2118,7 +2122,7 @@ async function render(){
 async function renderTrang(){
   const el=$('#page');if(!el)return;
   try{await PAGES[S.page].fn()}catch(e){el.innerHTML=`<div class="empty neg">${esc(e.message)}</div>`}
-  csAn();gonGan(el);
+  csAn();kyAn();gonGan(el);
   if(KIOT_P.includes(S.page))kiotBanner(el);
   // Trang danh sách: gộp tab + bộ lọc + danh sách (mọi thứ dưới tiêu đề) vào 1 khung trắng kiểu Xero
   if(['thu','chi','dieu_chuyen','cong_no','sap_tra','dong_tien'].includes(S.page)){
@@ -3617,9 +3621,14 @@ const IC_XLS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // trạng thái 1 khách / NCC theo hạn nợ (số ngày được nợ: cài đặt han_no_*_ngay — giám đốc chốt 19/10: khách sỉ 30, NCC 30)
 // nợ tính hạn = nợ thật (khách đã tách COD / chưa lấy hàng); chưa tách → cả số nợ
 const noHan=x=>x.no_that!=null?Math.max(0,+x.no_that):Math.max(0,+x.no||0);
-function ttCongNo(x){if(!(x.no>0))return x.no<0?['Trả trước','info']:['Đã thanh toán','ok'];if(!(noHan(x)>0))return +x.no_tra_hang>0&&!(+x.no_cod)&&!(+x.no_chua_lay)?['Chờ trả hàng','vio']:['Chờ thu COD / lấy hàng','info'];   // 28/10: chỉ còn hàng sẽ trả → không thu được tiềnif(x.qua_han==null)return ['Quá hạn','bad'];
+function ttCongNo(x){if(!(x.no>0))return x.no<0?['Trả trước','info']:['Đã thanh toán','ok'];if(!(noHan(x)>0))return +x.no_tra_hang>0&&!(+x.no_cod)&&!(+x.no_chua_lay)?['Chờ trả hàng','vio']:['Chờ thu COD / lấy hàng','info'];   // 28/10: chỉ còn hàng sẽ trả → không thu được tiền
+  if(x.qua_han==null)return ['Quá hạn','bad'];   // 09/12: câu này trước nằm lọt trong chú thích → nợ trước 2026 (không gắn HĐ) bị ghi "Trong hạn"
   if(x.qua_han>0)return ['Quá hạn','bad'];const con=x.den_han?Math.round((new Date(x.den_han)-new Date(homNay()))/864e5):99;return con<=7?['Đến hạn','warn']:['Trong hạn','ok']}
 const pill=(t,c)=>`<span class="m-pill ${c||''}">${esc(t)}</span>`;
+// 09/12/2026: ô Trạng thái ở Công nợ — đủ mọi trạng thái ttCongNo (trước thiếu "Chờ thu COD / lấy hàng", "Chờ trả hàng" → 77 khách không lọc ra được), quá hạn tách 1–30 / > 30 ngày
+const TT_NO_LOC=[['qh30p','Quá hạn > 30 ngày'],['qh30','Quá hạn 1–30 ngày'],['Đến hạn','Đến hạn'],['Trong hạn','Trong hạn'],['Chờ thu COD / lấy hàng','Chờ thu COD / lấy hàng'],['Chờ trả hàng','Chờ trả hàng'],['tra_truoc','Trả trước']];
+const ttLocNo=x=>{if(x.no<0)return 'tra_truoc';const t=ttCongNo(x)[0];return t==='Quá hạn'?(x.qua_han==null||x.qua_han>30?'qh30p':'qh30'):t};
+const kyNhanNo=()=>{const v=kyHienTai();return v.startsWith('m:')?'T'+(+v.slice(7))+'/'+v.slice(2,6):v==='nam'?'năm '+(S.den||homNay()).slice(0,4):fmtD(S.tu)+' → '+fmtD(S.den)};
 function phanTrang(k,n,moi){const tr=Math.min(S.f[k+'_tr']||1,Math.max(1,Math.ceil(n/moi)));S.f[k+'_tr']=tr;return [(tr-1)*moi,tr*moi,tr]}
 function thanhTrang(k,n,moi,tr,donVi){const so=Math.max(1,Math.ceil(n/moi));const ds=[];for(let i=1;i<=so;i++)if(i<=2||i>so-2||Math.abs(i-tr)<=1)ds.push(i);else if(ds[ds.length-1]!=='…')ds.push('…');
   return `<div class="m-pg">Hiển thị <select onchange="S.f['${k}_moi']=+this.value;S.f['${k}_tr']=1;render()">${[10,20,50,100].map(v=>`<option ${v===moi?'selected':''} value="${v}">${v} / trang</option>`).join('')}</select><span>Tổng ${fmt(n)} ${donVi}</span>
@@ -3673,14 +3682,22 @@ async function pageCongNoDT(loai){
   el.innerHTML=tabNo(f.no_tab||S.page)+'<div class="m-empty">Đang tính...</div>';
   if(f.no_tab&&!TAB_NO.some(t=>t[0]===f.no_tab))f.no_tab=null;
   if(f.no_tab){f.no_tab_tu=S.page;el.innerHTML=tabNo(f.no_tab)+`<div class="m-card"><div class="m-empty">${f.no_tab==='doi_chieu_no'?'Đối chiếu công nợ: cần biên bản đối chiếu với khách / NCC (chưa có dữ liệu). Số nợ hiện lấy theo Kiot.':'Lịch sử thanh toán: xem trong khung chi tiết từng khách / NCC (sổ quỹ Kiot). Màn tổng hợp đang làm.'}</div></div>`;return}
-  const [ds,nsd]=await Promise.all([rpc('kt_cong_no_dt',{p_loai:loai}),rpc('kt_ds_nhan_su').catch(()=>({ns:[]}))]);S.cache[k]=ds;S.cache.ns=nsd.ns;if(KH){S.demNoKH=noCanLuuY(ds);shellBadges()}
+  // 09/12/2026 anh chọn "Nợ HĐ trong kỳ": ô kỳ trên cùng → chỉ phần còn nợ (tính tới hôm nay) của hoá đơn / phiếu nhập LẬP TRONG KỲ (kt_cong_no_dt p_tu / p_den);
+  // khách trả trước (nợ âm, không gắn hoá đơn) giữ số hôm nay. Đệm theo kỳ 2 phút / tới lần ghi kế (bấm lọc không gọi lại máy chủ). — Monsieur Claude
+  const kk=loai+'|'+S.tu+'|'+S.den+'|'+(S.ghiVer||0);let ds=S.cache[k+'_ky'],nsd=S.cache[k+'_ns'];   // khoá riêng: S.cache.no_kh là số hôm nay (không kỳ) cho chuông / Tổng quan
+  if(!ds||S.cache[k+'_kk']!==kk||Date.now()-(S.cache[k+'_luc']||0)>120000){[ds,nsd]=await Promise.all([rpc('kt_cong_no_dt',{p_loai:loai,p_tu:S.tu||null,p_den:S.den||null}),rpc('kt_ds_nhan_su').catch(()=>({ns:[]}))]);
+    S.cache[k+'_ky']=ds;S.cache[k+'_ns']=nsd;S.cache[k+'_kk']=kk;S.cache[k+'_luc']=Date.now()}
+  S.cache.ns=nsd.ns;
   const ganDuoc=can(KH?'khach_hang':'ncc',true);
-  const q=(f[k+'_q']||'').toLowerCase(),cs=locCS(),nh=locNhom(),tt=locTT();
-  const l=ds.filter(x=>(f[k+'_tt']==='tra_truoc'?x.no<0:x.no>0)&&(locCSAll()||cs.includes(csCuaCN(x.cn)))&&(!KH||nh.length===NHOM_KH.length||nh.includes(nhomKH(x.ten)))
-    &&(f[k+'_tt']==='tra_truoc'||tt.length===TT_NO.length||tt.includes(ttNo(x)))&&(!f[k+'_tt']||f[k+'_tt']==='tra_truoc'||ttCongNo(x)[0]===f[k+'_tt'])
+  if(f[k+'_tt']&&!TT_NO_LOC.some(t=>t[0]===f[k+'_tt']))f[k+'_tt']='';   // giá trị lọc cũ ("Quá hạn") → bỏ
+  const q=(f[k+'_q']||'').toLowerCase(),cs=locCS();
+  // đếm theo trạng thái (sau mọi lọc khác, trước lọc trạng thái) → hiện số trên ô chọn, cộng các trạng thái = Tất cả
+  const l=ds.filter(x=>(locCSAll()||cs.includes(csCuaCN(x.cn)))
     &&(!f[k+'_nhom']||nhomKH(x.ten)===f[k+'_nhom'])&&(!f[k+'_tu']||(x.den_han&&x.den_han>=f[k+'_tu']))&&(!f[k+'_den']||(x.den_han&&x.den_han<=f[k+'_den']))
     &&(!f[k+'_pt']||(f[k+'_pt']==='_chua'?!x.nv:x.nv===f[k+'_pt']))
     &&(!q||[x.ma,x.ten,x.sdt,x.nv].join(' ').toLowerCase().includes(q)));
+  const demTT={};l.forEach(x=>{const v=ttLocNo(x);demTT[v]=(demTT[v]||0)+1});
+  {const t=f[k+'_tt']||'';const g=l.splice(0,l.length).filter(x=>t?ttLocNo(x)===t:x.no>0);l.push(...g)}
   // 29/10 (báo lỗi #24): số trên 4 mục loại nợ tính TRƯỚC khi lọc loại nợ → bấm mục nào số các mục cũng giữ nguyên
   const l0=l.splice(0,l.length);l.push(...l0.filter(x=>!KH||!f[k+'_ln']||+x[LOAI_NO_K[f[k+'_ln']]]>0));
   const moi=f[k+'_moi']||20,[a,b,tr]=phanTrang(k,l.length,moi),trang=l.slice(a,b);
@@ -3694,14 +3711,14 @@ async function pageCongNoDT(loai){
     `<div class="m-flt"><div class="m-f"><span>Ngày đến hạn</span><div style="display:flex;gap:6px;align-items:center"><input type="date" value="${f[k+'_tu']||''}" onchange="S.f['${k}_tu']=this.value;render()"><span>→</span><input type="date" value="${f[k+'_den']||''}" onchange="S.f['${k}_den']=this.value;render()"></div></div>
       
       ${KH?`<div class="m-f"><span>Nhóm khách hàng</span>${opt(k+'_nhom',NHOM_KH,'Tất cả')}</div>`:''}
-      <div class="m-f"><span>Trạng thái</span>${opt(k+'_tt',[['Quá hạn','Quá hạn'],['Đến hạn','Đến hạn'],['Trong hạn','Trong hạn'],['tra_truoc','Trả trước']],'Tất cả')}</div>
+      <div class="m-f"><span>Trạng thái</span>${opt(k+'_tt',TT_NO_LOC.filter(([v])=>demTT[v]||f[k+'_tt']===v).map(([v,t])=>[v,t+' ('+fmt(demTT[v]||0)+')']),'Tất cả (còn nợ)')}</div>
       ${KH&&ds.some(x=>x.no_that!=null)?`<div class="m-f"><span>Loại nợ</span>${opt(k+'_ln',Object.entries(LOAI_NO).map(([v,[t]])=>[v,t]),'Tất cả')}</div>`:''}
       <div class="m-f"><span>Người phụ trách</span>${opt(k+'_pt',[...[...new Set(ds.map(x=>x.nv).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi')).map(v=>[v,v]),['_chua','(Chưa có)']],'Tất cả')}</div>
       <div class="m-f"><span>&nbsp;</span><input class="m-in" type="search" placeholder="Tìm kiếm" value="${esc(f[k+'_q']||'')}" onchange="S.f['${k}_q']=this.value;S.f['${k}_tr']=1;render()"></div></div>
     <div class="m-chon" id="no-chon" style="display:none"></div>
     ${KH&&ds.some(x=>x.no_that!=null)?`<div class="no-the">${Object.entries(LOAI_NO).map(([v,[t,c]])=>`<button class="no-k ${f[k+'_ln']===v?'on':''}" style="--c:var(--${c})" title="${f[k+'_ln']===v?'Đang lọc — bấm lại để bỏ lọc':'Bấm để lọc'}" onclick="S.f['${k}_ln']=S.f['${k}_ln']==='${v}'?'':'${v}';S.f['${k}_tr']=1;render()"><span>${t}</span><b>${fmt(sumBy(l0,x=>Math.max(+x[LOAI_NO_K[v]]||0,0)))}</b><em>${fmt(l0.filter(x=>(+x[LOAI_NO_K[v]]||0)>0).length)} khách</em></button>`).join('')}</div>`:''}
     <div class="m-split ${chon?'co':''}"><div class="m-card"><div class="m-ch">Danh sách công nợ ${dt} <span class="m-cnt">(Tổng ${fmt(l.length)} ${dt})</span>
-        <span class="r">${KH&&sumBy(l0,x=>+x.tra_lau||0)?`<span class="m-pill" title="Đơn đánh dấu sẽ trả hàng quá 30 ngày chưa có phiếu trả trên Kiot">${pill('Trả hàng treo > 30 ngày: '+sumBy(l0,x=>+x.tra_lau||0)+' HĐ','bad')}</span> `:''}<span class="m-pill">Hạn nợ ${ds[0]?ds[0].han:30} ngày</span></span></div>
+        <span class="r">${KH&&sumBy(l0,x=>+x.tra_lau||0)?`<span class="m-pill" title="Đơn đánh dấu sẽ trả hàng quá 30 ngày chưa có phiếu trả trên Kiot">${pill('Trả hàng treo > 30 ngày: '+sumBy(l0,x=>+x.tra_lau||0)+' HĐ','bad')}</span> `:''}<span class="m-pill" title="Phần còn nợ (tính tới hôm nay) của ${KH?'hoá đơn':'phiếu nhập'} lập trong kỳ chọn ở ô kỳ trên cùng">${KH?'HĐ':'Phiếu nhập'} lập ${esc(kyNhanNo())}</span> <span class="m-pill">Hạn nợ ${ds[0]?ds[0].han:30} ngày</span></span></div>
       <div class="scroll"><table class="m-t"><tr><th class="c"><input type="checkbox"></th><th>Mã ${KH?'KH':'NCC'}</th><th>${KH?'Tên khách hàng':'Nhà cung cấp'}</th><th>Cơ sở</th><th class="num">Tổng công nợ</th><th class="num">Đã thanh toán</th><th class="num">Còn phải ${KH?'thu':'trả'}</th><th>Ngày đến hạn</th><th class="num">Số ngày<br>quá hạn</th><th class="c">Trạng thái</th><th class="m-nguon">Nguồn</th>${KH?'<th>Nhóm KH</th>':''}<th>Người phụ trách</th></tr>
       ${trang.map(x=>{const t=ttCongNo(x),con=Math.abs(x.no);return `<tr class="click ${x.id===chon?'on':''}" data-id="${x.id}" onclick="xemCongNo('${loai}',${x.id})"><td class="c">${ganDuoc?`<input type="checkbox" ${(f[k+'_sel']||[]).includes(x.id)?'checked':''} onclick="event.stopPropagation();chonNo('${k}',${x.id},this.checked)">`:''}</td>
         <td class="nw">${esc(x.ma)}</td><td class="ten">${esc(x.ten)}</td><td class="nw">${esc((CS3.find(c=>c[0]===csCuaCN(x.cn))||[])[1]||x.cn||'')}</td><td class="num"><b>${fmt(x.tong_ct||con)}</b></td><td class="num">${fmt(Math.max((x.tong_ct||con)-con,0))}</td>
@@ -3714,8 +3731,10 @@ async function pageCongNoDT(loai){
 async function xemCongNo(loai,id){
   const k='no_'+loai,KH=loai==='kh',p=$('#no-ct'),f=S.f;
   if(p&&KHUNG_PHAI&&innerWidth>=1250){f[k+'_chon']=id;p.closest('.m-split').classList.add('co');document.querySelectorAll('.m-t tr[data-id]').forEach(r=>{const on=+r.dataset.id===id;r.classList.toggle('on',on);const c=r.querySelector('input');if(c)c.checked=on})}
-  const c=await rpc('kt_cong_no_dt_ct',{p_loai:loai,p_id:id});if(!c)return;S.cache.no_ct=c;const d=c.dt,x=(S.cache[k]||[]).find(r=>r.id===id)||{no:d.no},t=ttCongNo(x),han=x.han||30;
-  const tab=['chung','gd','tt'].includes(f.no_ct_tab)?f.no_ct_tab:'chung',tong=x.tong_ct||Math.abs(d.no),con=Math.abs(d.no);
+  const c=await rpc('kt_cong_no_dt_ct',{p_loai:loai,p_id:id});if(!c)return;S.cache.no_ct=c;const d=c.dt,x=(S.cache[k+'_ky']||S.cache[k]||[]).find(r=>r.id===id)||{no:d.no},t=ttCongNo(x),han=x.han||30;
+  const tab=['chung','gd','tt'].includes(f.no_ct_tab)?f.no_ct_tab:'chung',con=Math.abs(x.no!=null?x.no:d.no),tong=x.tong_ct||con;
+  // 09/12: danh sách đang theo kỳ → khối số = phần nợ của chứng từ lập trong kỳ; chứng từ ngoài kỳ vẫn liệt kê nhưng mờ
+  const trongKy=r=>(!S.tu||r.ngay>=S.tu)&&(!S.den||r.ngay<=S.den),khacTong=x.no_tong!=null&&Math.round(x.no_tong)!==Math.round(x.no);
   const ttCT=r=>{if(!(+r.con_no>0))return ['Đã TT','ok'];const dh=new Date(r.ngay);dh.setDate(dh.getDate()+han);return ymd(dh)<homNay()?['Quá hạn','bad']:['Đến hạn','warn']};
   const kv=rows=>`<div class="m-kv">${rows.map(([a,b])=>`<div>${a}</div><div>${b||'-'}</div>`).join('')}</div>`;
   const bang=(cols,rows,trong,dong)=>rows.length?`<div class="scroll"><table class="m-t"><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr>${rows.map(r=>`<tr ${dong?dong(r):''}>${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<div class="m-empty">${trong}</div>`;
@@ -3723,10 +3742,10 @@ async function xemCongNo(loai,id){
   let body='';
   if(tab==='chung')body=`<div class="m-st">Thông tin ${KH?'khách hàng':'nhà cung cấp'}</div>${kv([[KH?'Mã khách hàng':'Mã NCC',esc(d.ma)],[KH?'Tên khách hàng':'Tên NCC',esc(d.ten)],['Cơ sở',esc((CS3.find(z=>z[0]===csCuaCN(x.cn))||[])[1]||x.cn||'')],
       ...(KH?[['Nhóm khách hàng',esc((NHOM_KH.find(n=>n[0]===nhomKH(d.ten))||[])[1]||'')]]:[]),['Số điện thoại',esc(d.sdt||'')],[KH?'Tổng mua':'Tổng nhập',fmt(d.tong)],['Nhân viên phụ trách',esc(x.nv||'')]])}
-    <div class="m-st">Công nợ hiện tại</div><div class="m-box3"><div><div class="l">Tổng công nợ</div><div class="v">${fmt(tong)}</div></div><div><div class="l">Đã thanh toán</div><div class="v pos-t">${fmt(Math.max(tong-con,0))}</div></div>
+    <div class="m-st">Công nợ ${KH?'HĐ':'phiếu nhập'} lập ${esc(kyNhanNo())}${khacTong?` <span class="m-pill" style="margin-left:6px">Tổng nợ hôm nay ${fmt(x.no_tong)}</span>`:''}</div><div class="m-box3"><div><div class="l">Tổng công nợ</div><div class="v">${fmt(tong)}</div></div><div><div class="l">Đã thanh toán</div><div class="v pos-t">${fmt(Math.max(tong-con,0))}</div></div>
       <div><div class="l">Còn phải ${KH?'thu':'trả'}</div><div class="v neg-t">${fmt(con)}</div></div><div><div class="l">Ngày đến hạn</div><div class="v" style="font-size:14px">${x.den_han?fmtD(x.den_han):'-'}</div></div>
       <div><div class="l">Số ngày quá hạn</div><div class="v neg-t" style="font-size:14px">${x.qua_han!=null?x.qua_han+' ngày':'-'}</div></div><div><div class="l">Trạng thái</div><div style="margin-top:4px">${pill(t[0],t[1])}</div></div></div>
-    <div class="m-st">Nợ theo chứng từ (${c.dang_no.length})</div>${bang([[KH?'Số hoá đơn':'Số phiếu nhập',r=>esc(r.ma),'nw'],['Ngày',r=>fmtD(r.ngay),'nw'],['Giá trị',r=>fmt(r.tong),'num'],['Đã TT',r=>fmt(r.tong-r.con_no),'num'],['Còn phải '+(KH?'thu':'trả'),r=>`<span class="neg-t">${fmt(r.con_no)}</span>`,'num'],...(KH?[['Phân loại',r=>noTachO(r,loai,id),'nw']]:[]),['Trạng thái',r=>pill(...ttCT(r)),'c']],c.dang_no,'Không có chứng từ đang nợ',r=>KH?xnAttr('hd',r.ma,null,''):'')}
+    <div class="m-st">Nợ theo chứng từ (${c.dang_no.length})</div>${bang([[KH?'Số hoá đơn':'Số phiếu nhập',r=>esc(r.ma),'nw'],['Ngày',r=>fmtD(r.ngay),'nw'],['Giá trị',r=>fmt(r.tong),'num'],['Đã TT',r=>fmt(r.tong-r.con_no),'num'],['Còn phải '+(KH?'thu':'trả'),r=>`<span class="neg-t">${fmt(r.con_no)}</span>`,'num'],...(KH?[['Phân loại',r=>noTachO(r,loai,id),'nw']]:[]),['Trạng thái',r=>pill(...ttCT(r)),'c']],c.dang_no,'Không có chứng từ đang nợ',r=>(KH?xnAttr('hd',r.ma,null,''):'')+(trongKy(r)?'':' style="opacity:.5" title="Ngoài kỳ đang chọn"'))}
     <div class="m-st">Lịch sử thanh toán gần nhất</div>${bang([['Ngày',r=>fmtD(r.ngay),'nw'],['Số tiền',r=>fmt(r.so_tien),'num'],['Phiếu',r=>esc(r.ma),'nw'],['Cách trả',r=>esc(r.pt||''),'']],c.tra_tien.slice(0,5),'Chưa thấy phiếu '+(KH?'thu':'chi')+' khớp tên trên sổ quỹ Kiot')}`;
   else if(tab==='gd')body=bang([[KH?'Số hoá đơn':'Số phiếu',r=>esc(r.ma),'nw'],['Ngày',r=>fmtD(r.ngay),'nw'],['Cơ sở',r=>esc((CS3.find(z=>z[0]===csCuaCN(r.cn))||[])[1]||r.cn||''),''],['Giá trị',r=>fmt(r.tong),'num'],['Trả ngay',r=>fmt(r.da_tra),'num']],c.gan_day,'Chưa có giao dịch',r=>KH?xnAttr('hd',r.ma,null,''):'');
   else if(tab==='tt')body=bang([['Ngày',r=>fmtD(r.ngay),'nw'],['Phiếu',r=>esc(r.ma),'nw'],['Số tiền',r=>fmt(r.so_tien),'num'],['Cách trả',r=>esc(r.pt||''),''],['Nội dung',r=>esc(r.nd||''),'']],c.tra_tien,'Chưa thấy phiếu khớp tên trên sổ quỹ Kiot');
@@ -4141,6 +4160,8 @@ const IC_LNK={tien:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h1
   di:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 17h20v2H2zm2-2 2-6h4V5h4v4h4l2 6z"/></svg>',
   ve:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l10 6v12H2V9zm-6 9v7h12v-7zm2 2h8v2H8z"/></svg>',
   xong:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.2 13.4 6.5-6.5-1.4-1.4-5.1 5.1-2.3-2.3-1.4 1.4z"/></svg>'};
+// 09/12: hồ sơ nhập khẩu theo ô kỳ — ngày về kho (chưa về: ngày dự kiến → ngày khởi hành → ngày tạo hồ sơ); ô Mọi thời gian = hết
+const lnkNgay=x=>x.ngay_ve||x.ngay_du_kien||x.ngay_kh||(x.tao_luc?ymd(new Date(x.tao_luc)):'');
 async function lnkDS(moi){if(!moi&&S.cache.lnk_ds&&Date.now()-(S.cache.lnk_luc||0)<120000)return S.cache.lnk_ds;S.cache.lnk_ds=await rpc('kt_ds_lo_nk');S.cache.lnk_luc=Date.now();return S.cache.lnk_ds}
 // ════ KHUNG NCC TRONG NƯỚC / NƯỚC NGOÀI / ĐỊNH GIÁ BÁN — 12/11/2026 ═══════════════════════════════════════════════════════════════
 // Anh: "dựng trước khung, tự tạo dữ liệu giả lập hoặc dựa trên có sẵn, nào cần gì t update thêm sau, note rõ các phần dữ liệu cần bổ sung" + gửi mẫu PO
@@ -4673,6 +4694,8 @@ async function poKhach(el,P){const f=S.f;if(!S.cache.dx_d)el.innerHTML='<div cla
   const DXd=S.cache.dx_d=S.cache.dx_d||await rpc('kt_dx_ds').catch(()=>[]),{D:D0,C:C0}=kdDL(DXd,P),csT=locCSAll(),D=csT?D0:D0.filter(o=>locCS().includes(csCuaDV(o.x.bo_phan_id))),C=csT?C0:[];
   // 26/11 kế toán: "không cần hiện đơn đặt hàng trong Kiot, sales cần đặt gì thì phải làm phiếu đặt hàng" → bỏ dòng "Chưa gửi đơn" (đơn Kiot đã cọc chưa gửi form, có từ 18/11). — Monsieur Claude
   S.demKD=kdCanLuuY({D:D0,C:C0});shellBadges();
+  // 09/12: theo ngày tạo đơn trong ô kỳ (ô Mọi thời gian = hết); chuông vẫn đếm mọi đơn
+  {const a=f.kd_all,ngT=v=>v?ymd(new Date(v)):'';D.splice(0,D.length,...D.filter(o=>trongKyD(ngT(o.x.tao_luc),a)));C.splice(0,C.length,...C.filter(o=>trongKyD(o.p.ngay,a)))}
   const nhom=t=>['Chưa đặt NCC','Chờ duyệt'].includes(t[0])?'chua':['Đã giao khách','Hàng đã về kho'].includes(t[0])?'ve':'cho',lo=f.kd_loc||'',q=f.kd_q||'',lk=f.kd_lk||'',ngTao=v=>v?ymd(new Date(v)):'',ngO=(d,tb)=>`<td class="nw">${d?fmtD(d):'<span class="muted">—</span>'} <span class="kd-the">${pill(tb?'Trưng bày':'Khách đặt',tb?'info':'ok')}</span></td>`;   // 25/11 anh: ngày tạo lên đầu, thẻ loại đơn cạnh ngày (như app MKT)
   const hop=(t,txt)=>(!lo||nhom(t)===lo)&&(!q||khopTim(q,txt));
   const Dl=D.filter(o=>!lk||(lk==='tb')===!!o.tb).map(o=>({...o,dong:o.dong.filter(d=>hop(d.tt,[o.k.ten,o.k.sdt,o.k.ma_don,maDX(o.x.id),o.x.nguoi,o.x.bo_phan,d.r.ma,d.r.ten,d.z&&d.z.so]))})).filter(o=>o.dong.length),Cl=lk==='tb'?[]:C.filter(o=>hop(o.tt,[o.k.ten,o.k.sdt,o.k.ma_don,o.p.so]));
@@ -4698,7 +4721,7 @@ async function poKhach(el,P){const f=S.f;if(!S.cache.dx_d)el.innerHTML='<div cla
     <div class="m-card"><div class="ncc-top"><div><div class="ncc-tit">Đơn đặt hàng <span class="badge">${fmt(D.length+C.length)} đơn</span></div></div>
       <div class="ncc-ctl"><input class="m-in" type="search" style="width:240px" placeholder="Tìm khách, người đặt, mã đơn, mã hàng, PO..." value="${esc(q)}" onchange="S.f.kd_q=this.value;render()">
         <select class="m-in" style="width:130px" onchange="S.f.kd_lk=this.value;render()">${optsObj({'':'Mọi loại đơn',khach:'Khách đặt',tb:'Trưng bày'},lk)}</select>
-        <select class="m-in" style="width:150px" onchange="S.f.kd_loc=this.value;render()">${optsObj({'':'Tất cả tình trạng',chua:'Chưa đặt NCC',cho:'Đang chờ hàng',ve:'Đã về / đã giao'},lo)}</select>
+        <select class="m-in" style="width:150px" onchange="S.f.kd_loc=this.value;render()">${optsObj({'':'Tất cả tình trạng',chua:'Chưa đặt NCC',cho:'Đang chờ hàng',ve:'Đã về / đã giao'},lo)}</select>${oMoiTG('kd_all')}
         <button class="m-btn out" onclick="navigator.clipboard&&navigator.clipboard.writeText('${location.origin+location.pathname}#de-xuat-mua');toast('Đã chép link form — gửi cho Sale')">Chép link form</button></div></div>
     <div class="scroll"><table class="m-t kd-t"><colgroup><col style="width:186px"><col style="width:140px"><col style="width:124px"><col style="width:100px"><col style="width:100px"><col><col style="width:44px"><col style="width:100px"><col style="width:130px"><col style="width:96px"><col style="width:92px"><col style="width:150px"></colgroup>
       <tr><th>Ngày tạo</th><th>Khách / cửa hàng</th><th>Người đặt</th><th>Mã đơn</th><th class="num">Tiền cọc</th><th>Mặt hàng</th><th class="num">SL</th><th class="num">Giá bán</th><th>PO</th><th>Lô hàng</th><th>Hẹn giao</th><th class="c">Tình trạng</th></tr>
@@ -5201,7 +5224,7 @@ function lnkKkJs(c,K){const l=c.lo,dk=c.don.filter(d=>d.gia_tri_kk!=null),te=d=>
   return {don_n:dk.length,don_vnd:sumBy(dk,d=>te(d)==='VND'?+d.gia_tri_kk:+d.gia_tri_kk*tyD(d)),don_thieu_ty:dk.filter(d=>te(d)!=='VND'&&!tyD(d)).length,
     kk_n:ds.length,kk_tg:s(ds,x=>x.tri_gia),kk_te:tes.length===1?tes[0]:null,kk_nk:s(ds,x=>x.thue_nk),kk_vat:s(ds,x=>x.thue_vat),cp_nk:cp('thue_nk'),cp_vat:cp('vat_nk')}}
 async function pageLoNK(){const el=$('#page'),f=S.f,g=nccGhi();if(!S.cache.lnk_ds)el.innerHTML='<div class="m-empty">Đang tải...</div>';
-  const T=await lnkDS(),nNgoai=(await nccDS()).ncc.filter(NCC_KIEU.ngoai.loc).length,tl=f.lnk_the||'',tt=f.lnk_tt||'',q=f.lnk_q||'';
+  const TA=await lnkDS(),T=TA.filter(x=>trongKyD(lnkNgay(x),f.lnk_all)),nNgoai=(await nccDS()).ncc.filter(NCC_KIEU.ngoai.loc).length,tl=f.lnk_the||'',tt=f.lnk_tt||'',q=f.lnk_q||'';
   const l=T.filter(x=>(!tl||LNK_NHOM[tl].includes(x.trang_thai))&&(!tt||x.trang_thai===tt)&&(!q||khopTim(q,[x.ma,x.ten,x.so_cont,x.forwarder,...(x.ncc||[])])));
   const theT=(c,ic,lb,v,s)=>`<div class="m-k" style="--c:var(--${c})"><div class="m-ic">${ic}</div><div style="min-width:0;flex:1"><div class="l">${lb}</div><div class="v">${v}</div><div class="s">${s}</div></div></div>`;
   const theS=(k,c,ic,lb,s)=>`<div class="m-k click${tl===k?' on':''}" style="--c:var(--${c})" title="Bấm để chỉ xem phần này · bấm lại để xem tất cả" onclick="S.f.lnk_the=S.f.lnk_the==='${k}'?'':'${k}';S.f.lnk_tr=1;render()"><div class="m-ic">${ic}</div><div style="min-width:0;flex:1"><div class="l">${lb}</div><div class="v">${fmt(T.filter(x=>LNK_NHOM[k].includes(x.trang_thai)).length)} hồ sơ</div><div class="s">${s}</div></div></div>`;
@@ -5214,7 +5237,7 @@ async function pageLoNK(){const el=$('#page'),f=S.f,g=nccGhi();if(!S.cache.lnk_d
     <div class="m-kpis m-k3">${theS('di','warn',IC_LNK.di,'Đang về','đặt hàng → thông quan')}${theS('ve','teal',IC_LNK.ve,'Đã về kho','chờ phân bổ giá vốn, hoàn tất')}${theS('xong','ok',IC_LNK.xong,'Hoàn tất','đã đóng hồ sơ')}</div>
     <div class="m-card"><div class="ncc-top"><div><div class="ncc-tit">Hồ sơ nhập khẩu <span class="badge">${fmt(T.length)}</span></div><div class="muted" style="font-size:13px;margin-top:2px">Lô hàng / container nhập khẩu</div></div>
       <div class="ncc-ctl"><input class="m-in" type="search" style="width:260px" placeholder="Tìm mã, lô hàng, container, NCC..." value="${esc(q)}" onchange="S.f.lnk_q=this.value;S.f.lnk_tr=1;render()">
-        <select class="m-in" style="width:180px" onchange="S.f.lnk_tt=this.value;S.f.lnk_tr=1;render()"><option value="">Tất cả trạng thái</option>${optsObj(Object.fromEntries(Object.entries(LNK_TT).map(([k,v])=>[k,v[0]])),tt)}</select>
+        <select class="m-in" style="width:180px" onchange="S.f.lnk_tt=this.value;S.f.lnk_tr=1;render()"><option value="">Tất cả trạng thái</option>${optsObj(Object.fromEntries(Object.entries(LNK_TT).map(([k,v])=>[k,v[0]])),tt)}</select>${oMoiTG('lnk_all')}
         <button class="m-btn out" onclick="kkTraMo()">Tra giá đã khai</button>${g?`<button class="m-btn pri" onclick="lnkForm()">+ Tạo hồ sơ nhập khẩu</button>`:''}</div></div>
     <div class="scroll"><table class="m-t"><tr><th>Mã hồ sơ</th><th>Tên lô hàng</th><th>Nhà cung cấp</th><th class="c">Số đơn</th><th>Ngày khởi hành</th><th>Ngày về</th><th class="num">Giá trị hàng (đ)</th><th class="num">Chi phí (đ)</th><th class="c">Trạng thái</th><th class="c">Chứng từ</th></tr>
     ${l.slice(a,b).map(x=>{const n=x.ncc||[];return `<tr class="click" onclick="lnkMo(${x.id})"><td class="nw"><span class="m-link">${esc(x.ma)}</span></td><td class="ten">${esc(x.ten)}${x.so_cont?`<div class="muted" style="font-size:12px">${esc(x.so_cont)}</div>`:''}</td>
@@ -7764,7 +7787,7 @@ async function pageVay(){
     ${f.vay_nh||f.vay_cv||f.vay_kh||f.vay_ts||f.vay_q?`<button class="m-btn out" onclick="S.f.vay_nh=S.f.vay_cv=S.f.vay_kh=S.f.vay_ts=S.f.vay_q='';render()">Bỏ lọc</button>`:''}</div>`;
   const vayNhan=v=>`<div class="vay-nh">${v.ngoai_pl?'<span>Lãi ngoài P&L</span>':''}${v.chu_vay==='ca_nhan'?'<span>Cá nhân</span>':v.chu_vay==='cong_ty'?'<span>Công ty</span>':''}${v.ky_han==='ngan'?'<span>Ngắn hạn</span>':v.ky_han==='trung_dai'?'<span>Trung dài hạn</span>':''}${v.co_tsdb===true?`<span title="${esc(v.tsdb||'')}">TSĐB${v.tsdb?': '+esc(v.tsdb.length>28?v.tsdb.slice(0,28)+'…':v.tsdb):''}</span>`:v.co_tsdb===false?'<span>Tín chấp</span>':''}</div>`;
   const con=ds.filter(v=>!v.da_tat_toan),thieu=ds.filter(v=>!+v.tong_nhan&&+v.goc_da_tra>0);
-  const goc=t=>String(t.ngay).slice(0,4)===nay.slice(0,4),gocNam=sumBy(ds,v=>sumBy((v.lan_tra||[]).filter(t=>t.da_tra&&goc(t)),t=>t.goc)),laiNam=sumBy(ds,v=>sumBy((v.lan_tra||[]).filter(t=>t.da_tra&&goc(t)),t=>t.lai));
+  const goc=t=>trongKyD(t.ngay),gocNam=sumBy(ds,v=>sumBy((v.lan_tra||[]).filter(t=>t.da_tra&&goc(t)),t=>t.goc)),laiNam=sumBy(ds,v=>sumBy((v.lan_tra||[]).filter(t=>t.da_tra&&goc(t)),t=>t.lai));
   // 27/10 kế toán: "chỉ tính lãi đã trả, không tính gốc cho dễ nhìn"; tách phần lãi khoản vay mục đích cá nhân (ngoài P&L)
   const laiNgoai=sumBy(ds.filter(v=>v.ngoai_pl),v=>sumBy((v.lan_tra||[]).filter(t=>t.da_tra&&goc(t)),t=>t.lai));
   const sapTra=ds.flatMap(v=>{const tay=(v.lan_tra||[]).filter(t=>!t.da_tra&&t.ngay<=sau30).map(t=>({...t,ten:v.ten,vid:v.id}));return tay.length?tay:vayDuKien(v,nay,sau30)})
@@ -7782,11 +7805,11 @@ async function pageVay(){
   const xem=['no','lai','lich'].includes(f.vay_the)?f.vay_the:'',bam=k=>`S.f.vay_the=S.f.vay_the==='${k}'?'':'${k}';S.f.vay_chon=null;render()`;
   const theC=(k,...a)=>the(...a.slice(0,5),bam(k)).replace('class="m-k click"',`class="m-k click${xem===k?' on':''}"`);
   const conDu=con.filter(v=>+v.tong_nhan);
-  const nam=nay.slice(0,4),laiDs=ds.map(v=>{const t=(v.lan_tra||[]).filter(x=>x.da_tra&&+x.lai&&String(x.ngay).slice(0,4)===nam);return {v,n:t.length,lai:sumBy(t,x=>+x.lai),cuoi:t.reduce((m,x)=>x.ngay>m?x.ngay:m,'')}}).filter(x=>x.lai).sort((a,b)=>b.lai-a.lai);
+  const nam=kyNhanNo(),laiDs=ds.map(v=>{const t=(v.lan_tra||[]).filter(x=>x.da_tra&&+x.lai&&trongKyD(x.ngay));return {v,n:t.length,lai:sumBy(t,x=>+x.lai),cuoi:t.reduce((m,x)=>x.ngay>m?x.ngay:m,'')}}).filter(x=>x.lai).sort((a,b)=>b.lai-a.lai);
   const bangLich=()=>`<div class="m-card"><div style="padding:10px 14px;font-weight:700;font-size:13px">Phải trả 30 ngày tới${sapTra.some(t=>t.uoc)?' <span class="badge" style="margin-left:6px;font-weight:600">Lãi ước tính</span>':''}</div><div class="scroll"><table class="m-t"><tr><th>Ngày</th><th>Khoản vay</th><th class="num">Gốc</th><th class="num">Lãi</th><th class="num">Tổng</th><th class="c">Trạng thái</th></tr>
         ${sapTra.map(t=>`<tr class="click" onclick="xemVay(${t.vid})"><td class="nw">${fmtD(t.ngay)}</td><td class="ten">${esc(t.ten)}</td><td class="num">${+t.goc?fmt(t.goc):'–'}</td><td class="num">${+t.lai?fmt(t.lai):'–'}</td><td class="num"><b>${fmt(+t.goc + +t.lai)}</b></td><td class="c">${ttTra(t)}</td></tr>`).join('')||'<tr><td colspan="6" class="m-empty">Không có kỳ trả nào trong 30 ngày tới</td></tr>'}
         ${sapTra.length?`<tr class="tong"><td colspan="2"><b>Tổng</b></td><td class="num"><b>${fmt(sumBy(sapTra,t=>+t.goc))}</b></td><td class="num"><b>${fmt(sumBy(sapTra,t=>+t.lai))}</b></td><td class="num"><b>${fmt(sumBy(sapTra,t=>+t.goc + +t.lai))}</b></td><td></td></tr>`:''}</table></div></div>`;
-  const bangLai=()=>`<div class="m-card"><div style="padding:10px 14px;font-weight:700;font-size:13px">Lãi đã trả năm ${nam} theo khoản vay</div><div class="scroll"><table class="m-t"><tr><th>Khoản vay</th><th>Bên cho vay</th><th class="num">Số lần trả lãi</th><th class="c">Lần gần nhất</th><th class="num">Lãi đã trả</th><th class="c">Tính vào P&L</th></tr>
+  const bangLai=()=>`<div class="m-card"><div style="padding:10px 14px;font-weight:700;font-size:13px">Lãi đã trả ${nam} theo khoản vay</div><div class="scroll"><table class="m-t"><tr><th>Khoản vay</th><th>Bên cho vay</th><th class="num">Số lần trả lãi</th><th class="c">Lần gần nhất</th><th class="num">Lãi đã trả</th><th class="c">Tính vào P&L</th></tr>
         ${laiDs.map(x=>`<tr class="click" onclick="xemVay(${x.v.id})"><td class="ten"><b>${esc(x.v.ten)}</b></td><td>${esc(x.v.ben_cho_vay||'')}</td><td class="num">${x.n}</td><td class="nw c">${fmtD(x.cuoi)}</td><td class="num"><b>${fmt(x.lai)}</b></td><td class="c">${x.v.ngoai_pl?pill('Không','warn'):pill('Có','ok')}</td></tr>`).join('')||'<tr><td colspan="6" class="m-empty">Chưa có lần trả lãi nào trong năm</td></tr>'}
         ${laiDs.length?`<tr class="tong"><td colspan="4"><b>Tổng</b></td><td class="num"><b>${fmt(sumBy(laiDs,x=>x.lai))}</b></td><td></td></tr>`:''}</table></div></div>`;
   const bangVay=(l,coDu)=>`<div class="m-card"><div class="scroll"><table class="m-t"><tr><th>Khoản vay</th><th>Bên cho vay</th><th class="num">Đã nhận</th><th class="num">Gốc đã trả</th><th class="num">Dư nợ</th><th class="num">Lãi đã trả</th><th class="num">Lãi suất</th><th>Đáo hạn</th><th class="c">Tình trạng</th></tr>
@@ -7797,7 +7820,7 @@ async function pageVay(){
           ||`<tr><td colspan="9" class="m-empty">Không có khoản vay${g?' — bấm "+ Thêm khoản vay"':''}</td></tr>`}
         ${l.length>1?`<tr class="tong"><td colspan="2"><b>Tổng</b></td><td class="num"><b>${fmt(sumBy(l,v=>+v.tong_nhan||0))}</b></td><td class="num"><b>${fmt(sumBy(l,v=>+v.goc_da_tra))}</b></td><td class="num">${coDu?`<b>${fmt(sumBy(l.filter(v=>+v.tong_nhan),duNo))}</b>`:''}</td><td class="num"><b>${fmt(sumBy(l,v=>+v.lai_da_tra))}</b></td><td colspan="3"></td></tr>`:''}</table></div></div>`;
   el.innerHTML=`<div class="m-kpis m-k3">${theC('no','bad','no','Tổng dư nợ gốc',fmt(sumBy(conDu,duNo)),con.length+' khoản vay đang có'+(thieu.length?` · <span style="color:var(--warn)">chưa tính ${thieu.length} khoản thiếu giải ngân</span>`:''))}
-      ${theC('lai','warn','lai','Lãi đã trả năm '+nam,fmt(laiNam),laiNgoai?'tính vào P&L: '+fmt(laiNam-laiNgoai)+' · ngoài P&L: '+fmt(laiNgoai):'theo lịch sử trả từng khoản vay')}
+      ${theC('lai','warn','lai','Lãi đã trả '+nam,fmt(laiNam),laiNgoai?'tính vào P&L: '+fmt(laiNam-laiNgoai)+' · ngoài P&L: '+fmt(laiNgoai):'theo lịch sử trả từng khoản vay')}
       ${theC('lich',sapTra.some(t=>!t.uoc&&t.ngay<nay)?'bad':sapTra.some(t=>t.ngay<nay||(t.loai||[]).includes('dao_han'))?'warn':'info','lich','Phải trả 30 ngày tới',fmt(sumBy(sapTra,t=>Number(t.goc)+Number(t.lai))),
         sapTra.length?'gốc '+fmt(sumBy(sapTra,t=>+t.goc))+' · lãi '+fmt(sumBy(sapTra,t=>+t.lai))+(sapTra.some(t=>t.uoc)?' (ước tính)':''):'không có kỳ trả nào')}</div>
     ${thieu.length&&(!xem||xem==='no')?`<div class="m-st" style="color:var(--warn);font-size:12.5px">${thieu.length} khoản vay mới có lần trả, chưa có lần NHẬN TIỀN (giải ngân) → dư nợ chưa đúng. Mở từng khoản, bấm "+ Nhận tiền vay" (ngày, số tiền, tài khoản nhận — xem sao kê).</div>`:''}
@@ -7901,7 +7924,8 @@ const maPC=id=>'PC'+String(id).padStart(6,'0');
 const HT_HOAN={chung_tu:'Quyết toán bằng chứng từ chi phí',tien:'Trả lại tiền (đã xác nhận về)',tru_luong:'Trừ vào lương'};
 async function pageTamUng(){
   const el=$('#page');el.innerHTML='<div class="m-empty">Đang tải...</div>';
-  const [ds,gy,hc]=await Promise.all([rpc('kt_ds_tam_ung'),rpc('kt_goi_y_tam_ung'),rpc('kt_ds_hoan_ung_cho').catch(()=>[])]);S.cache.tu=ds;S.cache.tu_gy=gy;S.cache.tu_hc=hc;
+  const [dsA,gy,hc]=await Promise.all([rpc('kt_ds_tam_ung'),rpc('kt_goi_y_tam_ung'),rpc('kt_ds_hoan_ung_cho').catch(()=>[])]);S.cache.tu=dsA;S.cache.tu_gy=gy;S.cache.tu_hc=hc;
+  const ds=dsA.filter(x=>trongKyD(x.ngay,S.f.tu_all));   // 09/12: theo ngày ứng trong kỳ (ô Mọi thời gian = hết)
   const nay=homNay(),f=S.f,tab=f.tu_tab||'dang',q=(f.tu_q||'').toLowerCase();
   ds.forEach(x=>{x.con=Number(x.so_tien)-Number(x.da_hoan);x.qh=x.con>0&&x.han_hoan&&x.han_hoan<nay});
   const loc={dang:x=>x.con>0,qua_han:x=>x.qh,xong:x=>x.con<=0,tat_ca:x=>true,goi_y:x=>false,hoan:x=>false};
@@ -7911,7 +7935,7 @@ async function pageTamUng(){
     qh:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21 12 2l11 19zm10-3h2v-2h-2zm0-4h2v-4h-2z"/></svg>',
     ok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg>'};
   const the=(c,ic,l1,v,s1,key)=>`<div class="m-k click ${tab===key?'on':''}" style="--c:var(--${c})" onclick="S.f.tu_tab='${key}';render()"><div class="m-ic">${IC[ic]}</div><div style="min-width:0;flex:1"><div class="l">${l1}</div><div class="v">${v}</div><div class="s">${s1||''}</div></div></div>`;
-  const hoanKy=sumBy(ds,x=>sumBy((x.hoan||[]).filter(h=>h.ngay>=S.tu&&h.ngay<=S.den),h=>h.so_tien));
+  const hoanKy=sumBy(dsA,x=>sumBy((x.hoan||[]).filter(h=>h.ngay>=S.tu&&h.ngay<=S.den),h=>h.so_tien));
   const cols=[['Ngày ứng',x=>x.ngay],['Người nhận',x=>x.nguoi_nhan],['Bộ phận',x=>(S.dm.don_vi.find(d=>d.id===x.bo_phan_id)||{}).ten||''],['Lý do',x=>x.ly_do||''],['Số tiền ứng',x=>x.so_tien],['Đã hoàn',x=>x.da_hoan],['Còn phải hoàn',x=>x.con],['Hạn hoàn',x=>x.han_hoan||''],['Phiếu chi',x=>x.chi_id?maPC(x.chi_id):'']];
   S.cache.tu_xuat=()=>xuatCSV('tam-ung',cols,l);
   const chon=f.tu_chon&&ds.some(x=>x.id===f.tu_chon)?f.tu_chon:null;
@@ -7938,7 +7962,7 @@ async function pageTamUng(){
       ${the('ok','ok','Đã hoàn trong kỳ',fmt(hoanKy),'theo ngày hoàn · kỳ đang chọn','xong')}</div>
     <div class="m-split rong ${chon&&tab!=='goi_y'?'co':''}"><div style="min-width:0">
       <div class="m-seg" style="margin-bottom:10px">${[['dang','Chưa clear',dang.length],['qua_han','Quá hạn',qh.length],['xong','Đã clear',ds.filter(loc.xong).length],['tat_ca','Tất cả',ds.length],['goi_y','Phiếu chi tạm ứng chưa theo dõi',gy.length],['hoan','Hoàn ứng chờ xác nhận tiền về',hc.length]].map(([k,t,n])=>`<button class="${tab===k?'on':''}" onclick="S.f.tu_tab='${k}';render()">${t}<span class="c">${n}</span></button>`).join('')}</div>
-      <div class="m-flt" style="align-items:center">${tab==='hoan'?'<span class="badge">Người ứng báo đã trả lại tiền — kế toán đối chiếu sao kê / két rồi xác nhận, khoản ứng mới clear</span>':tab==='goi_y'?'<span class="badge">Phiếu chi có chữ "tạm ứng / ứng lương / ứng trước"</span>':`<input class="m-in" placeholder="Tìm người nhận, lý do..." value="${esc(f.tu_q||'')}" onchange="S.f.tu_q=this.value;render()">`}
+      <div class="m-flt" style="align-items:center">${tab==='hoan'?'<span class="badge">Người ứng báo đã trả lại tiền — kế toán đối chiếu sao kê / két rồi xác nhận, khoản ứng mới clear</span>':tab==='goi_y'?'<span class="badge">Phiếu chi có chữ "tạm ứng / ứng lương / ứng trước"</span>':`<input class="m-in" placeholder="Tìm người nhận, lý do..." value="${esc(f.tu_q||'')}" onchange="S.f.tu_q=this.value;render()">${oMoiTG('tu_all')}`}
         <span style="margin-left:auto"></span>${['goi_y','hoan'].includes(tab)?'':`<button class="m-btn out" onclick="S.cache.tu_xuat()">${IC_XLS} Xuất Excel</button>`}${chiTao()?`<button class="m-btn pri" title="Đề nghị tạm ứng tiền — đi luồng xác nhận → chi tiền như phiếu chi" onclick="formChi(null,true)">+ Đề nghị tạm ứng</button>`:''}${g?`<button class="m-btn out" title="Ghi khoản đã ứng (tiền đã chi ở phiếu chi có sẵn)" onclick="formTU()">+ Ghi khoản đã ứng</button>`:''}</div>
       ${bang}</div>
       <aside class="m-pn" id="tu-ct"></aside></div>`;
@@ -10618,7 +10642,7 @@ function svTinh(D,nam){const nay=homNay().slice(0,7),M={},mo=m=>M[m]=M[m]||{ra:0
       da=sumBy(nop[nam+'-Q'+q]||[],x=>+x.so_tien||0),xong=ms.length===3&&ms[2]<nay;
     Q.push({q,ms,ra,tien:c('tien'),vg:c('vg'),vc:c('vc'),vk:c('vk'),va:c('va'),vn:c('vn'),vao,dau,phai,sau,da,con_nop:phai-da,xong});chuyen=sau}
   return {M,Q,nop}}
-async function pageSoVat(){const el=$('#page'),f=S.f;if(theoKy('sv')){f.sv_nam=+S.den.slice(0,4);f.sv_loc='';f.sv_qy=''}const nam=f.sv_nam||+homNay().slice(0,4),k='sv_'+nam;f.sv_nam=nam;
+async function pageSoVat(){const el=$('#page'),f=S.f;if(theoKy('sv')){const v=kyHienTai();f.sv_nam=+S.den.slice(0,4);f.sv_loc='';f.sv_qy=v.startsWith('m:')?String(Math.ceil(+v.slice(7)/3)):''}/* 09/12: chọn tháng → quý chứa tháng (khai GTGT theo quý), năm → cả năm */const nam=f.sv_nam||+homNay().slice(0,4),k='sv_'+nam;f.sv_nam=nam;
   if(!S.cache[k])el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const D=S.cache[k]||await rpc('kt_so_vat',{p_nam:nam});S.cache[k]=D;S.cache.sv_D=D;const T=svTinh(D,nam);S.cache.sv_T=T;
   const namO=[2026,...Array.from({length:Math.max(0,+homNay().slice(0,4)-2026)},(_,i)=>2027+i)].map(y=>`<option value="${y}" ${y===nam?'selected':''}>Năm ${y}</option>`).join('');
