@@ -3,7 +3,7 @@
 // ghi: vị trí cuộn của mọi vùng cuộn trước / sau, ô đang gõ còn con trỏ không, cửa sổ có bị vẽ lại không. Chạy: Code.exe scripts/qa-nhay-man.js
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const { taoTam, xoaTam } = require('./tk-tam');
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 // [tên, trang, lệnh mở form]
 const CHI = process.argv[2] ? process.argv[2].split(',') : null;
@@ -36,7 +36,7 @@ const FORM = CHI ? FORM0.filter(f => CHI.some(c => f[0].includes(c))) : FORM0;
     const cdp = (method, params = {}) => new Promise(r => { const id = ++n; cho.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
     const ev = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : (r.result && r.result.exceptionDetails ? { loi: r.result.exceptionDetails.text } : undefined); };
     await cdp('Page.enable'); await cdp('Runtime.enable');
-    await cdp('Page.navigate', { url: 'file:///' + tep.replace(/\\/g, '/') + '#tong_quan' }); await ngu(7000);
+    await cdp('Page.navigate', { url: 'file://' + (tep.startsWith('/') ? '' : '/') + tep.replace(/\\/g, '/') + '#tong_quan' }); await ngu(7000);
     // chặn mọi lệnh GHI (không lưu gì): rpc kt_luu_*/kt_xoa_* trả lỗi
     await ev(`(()=>{const o=rpc;rpc=async(fn,...a)=>{if(/^kt_(luu|xoa|them|gui|dat|ghi)/.test(fn))throw new Error('qa: chặn ghi');return o(fn,...a)}})()`);
     for (const [ten, trang, mo] of FORM) {

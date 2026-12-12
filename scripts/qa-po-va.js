@@ -7,7 +7,7 @@
 // Chạy: Code.exe scripts/qa-po-va.js — Monsieur Claude
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const { taoTam, xoaTam } = require('./tk-tam');
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const tk = await taoTam('tam-qa-po-va', 'admin', ['*'], 'THỬ HỆ THỐNG PO vá');
@@ -25,7 +25,7 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
     const cdp = (method, params = {}) => new Promise(r => { const id = ++n; cho.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
     const ev = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : (r.result && r.result.exceptionDetails ? { loi: r.result.exceptionDetails.text + ' ' + JSON.stringify(r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description) } : undefined); };
     await cdp('Page.enable'); await cdp('Runtime.enable');
-    await cdp('Page.navigate', { url: 'file:///' + tep.replace(/\\/g, '/') + '#tong_quan' }); await ngu(7000);
+    await cdp('Page.navigate', { url: 'file://' + (tep.startsWith('/') ? '' : '/') + tep.replace(/\\/g, '/') + '#tong_quan' }); await ngu(7000);
     // chặn ghi; kt_po_luu: ghi lại gói gửi đi rồi báo lỗi (không lưu)
     await ev(`(()=>{const o=rpc;rpc=async(fn,a)=>{if(fn==='kt_po_luu'){window._qaGoi=a.p_dong;throw new Error('qa: chặn ghi')}if(/^kt_(luu|xoa|them|gui|dat|ghi|dx_xu)/.test(fn))throw new Error('qa: chặn ghi');return o(fn,a)}})()`);
     await ev(`go('po_nd')`); await ngu(3500);
