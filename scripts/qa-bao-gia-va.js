@@ -27,7 +27,7 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
     const ev = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : (r.result && r.result.exceptionDetails ? { loi: r.result.exceptionDetails.text + ' ' + JSON.stringify(r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description) } : undefined); };
     await cdp('Page.enable'); await cdp('Runtime.enable');
     await cdp('Page.navigate', { url: 'file://' + (tep.startsWith('/') ? '' : '/') + tep.replace(/\\/g, '/') + '#tong_quan' }); await ngu(7000);
-    await ev(`(()=>{const o=rpc;rpc=async(fn,a)=>{if(/^kt_(luu|xoa|them|gui|dat|ghi|dx_xu|bg_luu|bg_anh|bg_xoa|po_luu)/.test(fn))throw new Error('qa: chặn ghi');return o(fn,a)};const c=ctFn;window._qaKy=0;ctFn=async b=>{if(b.viec==='xem')window._qaKy++;if(b.viec==='tai_len')throw new Error('qa: chặn ghi');return c(b)}})()`);
+    await ev(`(()=>{const o=rpc;window._rpcGoc=o;rpc=async(fn,a)=>{if(/^kt_(luu|xoa|them|gui|dat|ghi|dx_xu|bg_luu|bg_anh|bg_xoa|po_luu)/.test(fn))throw new Error('qa: chặn ghi');return o(fn,a)};const c=ctFn;window._qaKy=0;ctFn=async b=>{if(b.viec==='xem')window._qaKy++;if(b.viec==='tai_len')throw new Error('qa: chặn ghi');return c(b)}})()`);
     const mo = await ev(`(async()=>{const BG=await bgDS(),d={};BG.forEach(x=>d[x.ncc_id]=(d[x.ncc_id]||0)+(x.anh_ct?1:0));const nid=+Object.entries(d).sort((a,b)=>b[1]-a[1])[0][0];
       await nccDS();S.f.bg_n=null;await bgNcc(nid);for(let i=0;i<40&&!$$('#modal img.po-anh').length;i++)await new Promise(z=>setTimeout(z,300));await new Promise(z=>setTimeout(z,1500));
       return {nid,dong:$$('#modal tr').length,anh:$$('#modal img.po-anh').length,nhan:$$('#modal td .badge').length}})()`);
@@ -95,6 +95,19 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
       let x0=null;const a=await thu(q=>{q.tien_te='CNY';x0=x0||BG.find(x=>x.id===(S.f.bg_sel||[])[0]);q.dong=x0?[bgDongPO(x0,'CNY')]:[{}]}),b=await thu(q=>{q.tien_te='VND';q.dong=[{}]}),c=await thu(q=>{const x=BG.find(z=>z.id===(S.f.bg_sel||[])[0]);q.tien_te='CNY';q.dong=x?[{...bgDongPO(x,'CNY'),ma_tht:'SPTHU',ten:'Tên khác'}]:[{}];if(x)x.ma_tht='SPTHU'});S.cache.bg_d=null;window._qaAlert=[];closeModal();S.cache.po_d=null;
       return {ma:c.dong.length,baoMa:c.al,trung:a.dong.length,bao:a.al,te:b.dong.length,gia:b.dong.map(x=>x.don_gia),ghi:b.dong.map(x=>x.ghi_chu)}})()`);
     ok('Sản phẩm PO đã có: không thêm lại + báo; báo giá tệ vào PO tiền Việt: đơn giá trống, giá báo ở Ghi chú', r5c && r5c.ma === 3 && /trùng mã THT/.test(r5c.baoMa) && r5c.trung === 2 && /^1 sản phẩm đã có/.test(r5c.bao) && r5c.te === 2 && r5c.gia.every(x => x === null) && r5c.ghi.every(x => /Giá báo .* CNY/.test(x)), r5c);
+    // 5d. xoá nhiều (14/12 kế toán "không xoá được báo giá để update cái mới"): tick 2 → Xoá 2 sản phẩm; Xoá cả báo giá → đủ mọi SP của NCC (giả lập, soi gói)
+    const r5d = await ev(`(async()=>{const BG=await bgDS(true),d={};BG.forEach(x=>d[x.ncc_id]=(d[x.ncc_id]||0)+1);const nid=+Object.entries(d).sort((a,b)=>b[1]-a[1])[0][0],tong=d[nid];
+      closeModal();dong2();S.f.bg_n=null;S.f.bg_nq='';await bgNcc(nid);await new Promise(z=>setTimeout(z,400));const o=rpc,cf=window.confirm,G=[];window.confirm=()=>true;rpc=async(fn,a)=>{if(fn==='kt_bg_xoa_ds'){G.push(a.p_ids);return a.p_ids.length}return o(fn,a)};
+      const cb=[...$$('#modal td input[type=checkbox]')].slice(0,2),ten=cb.map(c=>+c.getAttribute('onchange').match(/bgChon\\((\\d+)/)[1]);for(const c of cb){c.click();await new Promise(z=>setTimeout(z,150))}
+      const nut=[...$$('#modal .bg-chon button')].find(b=>/^Xoá 2 sản phẩm$/.test(b.textContent));nut&&nut.click();await new Promise(z=>setTimeout(z,1500));const sauChon=(S.f.bg_sel||[]).length;
+      const het=[...$$('#modal button')].find(b=>b.textContent==='Xoá cả báo giá');het&&het.click();await new Promise(z=>setTimeout(z,1500));rpc=o;window.confirm=cf;closeModal();
+      return {nut:!!nut,chon:G[0]&&G[0].length===2&&ten.every(i=>G[0].includes(i)),sauChon,het:!!het,tong,goiHet:G[1]&&G[1].length,dungNcc:!!G[1]&&G[1].every(i=>+(BG.find(x=>x.id===i)||{}).ncc_id===nid)}})()`);
+    ok('Xoá nhiều: tick 2 → "Xoá 2 sản phẩm" gửi đúng 2 mã; "Xoá cả báo giá" gửi đủ mọi sản phẩm của NCC', r5d && r5d.nut && r5d.chon && r5d.sauChon === 0 && r5d.het && r5d.goiHet === r5d.tong && r5d.dungNcc, r5d);
+    // 5e. gọi thật kt_bg_xoa_ds trên 2 dòng thử (ncc_id âm, không ai thấy) — dòng thử chèn + xoá hẳn bằng SQL ở ngoài
+    if (process.env.QA_BG_IDS) {
+      const r5e = await ev(`(async()=>{try{const k=await window._rpcGoc('kt_bg_xoa_ds',{p_ids:${JSON.stringify(process.env.QA_BG_IDS.split(',').map(Number))}});return {k}}catch(e){return {loi:e.message}}})()`);
+      ok('Gọi thật kt_bg_xoa_ds với 2 dòng thử: xoá đúng 2', r5e && r5e.k === 2, r5e);
+    }
     // 6. phiếu chi MỚI (chưa có mã) có ảnh chờ tải, cửa sổ vẽ lại → ô chứng từ và hàng đợi phải khớp nhau
     const r6 = await ev(`(async()=>{closeModal();await formChi();await new Promise(z=>setTimeout(z,1500));const o=()=>$('#modal .ct[data-bang="chi"]');if(!o())return {loi:'không thấy ô chứng từ'};
       CT_MOI.chi=[{uid:1,k:'chi:0',file:new File(['x'],'thu.png',{type:'image/png'}),tt:'moi',url:'data:image/gif;base64,R0lGODlhAQABAAAAACw='}];veLaiCT('chi',0);await new Promise(z=>setTimeout(z,300));const truoc=o().querySelectorAll('img').length;
