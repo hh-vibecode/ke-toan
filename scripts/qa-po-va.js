@@ -60,6 +60,17 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
     ok('Đổi tiền tệ: ô chọn + tiêu đề cột đúng', r5 && r5.te === 'USD' && r5.hien === 'USD' && r5.cot, r5);
     const r6 = await ev(`(async()=>{closeModal();await new Promise(z=>setTimeout(z,200));const d=await poDS();await poForm(d.po[0].id);await new Promise(z=>setTimeout(z,800));return {mo:!!$('#modal'),h:$('#modal h2').innerText.slice(0,30)}})()`);
     ok('Đóng rồi mở PO khác: form mở bình thường', r6 && r6.mo, r6);
+    // 7. (15/12) Sao chép PO: bấm nút ở chân form → PO nháp mới, bấm Lưu gửi gói không id / không số, giữ dòng + ảnh, bỏ SL đã nhận / chi phí / đơn khách
+    if (process.env.CHUP) { await ev(`(async()=>{const d=await poDS();const p=d.po.filter(x=>(x.dong||[]).some(z=>z.anh_ct))[0]||d.po[0];await poForm(p.id);await new Promise(z=>setTimeout(z,800));$('#modal').firstElementChild.scrollTop=1e6})()`);
+      await ngu(400); const s0 = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(process.env.CHUP.replace('.png', '-chan.png'), Buffer.from(s0.result.data, 'base64')); }
+    const r7 = await ev(`(async()=>{const d=await poDS();const p=d.po.filter(x=>(x.dong||[]).some(z=>z.anh_ct))[0]||d.po[0];await poForm(p.id);await new Promise(z=>setTimeout(z,800));
+      const b=[...$('#modal .acts').querySelectorAll('button')].find(x=>x.textContent==='Sao chép PO');if(!b)return {loi:'không thấy nút'};b.click();await new Promise(z=>setTimeout(z,400));
+      const h=$('#modal h2').innerText;window._qaGoi=null;await poLuu();const g=window._qaGoi;const goc=(p.dong||[]).filter(poCo);
+      return {h,co:!!g,id:g&&g.id,so:g&&g.so,tt:g&&g.trang_thai,ncc:g&&g.ncc_id===p.ncc_id,te:g&&g.tien_te===p.tien_te,n:[g&&g.dong.length,goc.length],
+        anh:g&&g.dong.filter(x=>x.anh_ct).length===goc.filter(x=>x.anh_ct).length,slNhan:g&&g.dong.some(x=>'sl_nhan' in x||'dx_id' in x),kh:g&&g.khach.length,cp:g&&g.chi_phi.length,chi:g&&(g.chi_ids||[]).length,
+        gocCon:(await poDS()).po.find(x=>x.id===p.id).so===p.so}})()`);
+    ok('Sao chép PO: gói Lưu là PO mới (không id / số), nháp, đủ dòng + ảnh, bỏ SL nhận / chi phí / khách', r7 && r7.co && r7.id == null && !r7.so && r7.tt === 'nhap' && r7.ncc && r7.te && r7.n[0] === r7.n[1] && r7.anh && !r7.slNhan && !r7.kh && !r7.cp && !r7.chi && r7.gocCon && /Tạo đơn/.test(r7.h), r7);
+    if (process.env.CHUP) { const sh = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(process.env.CHUP, Buffer.from(sh.result.data, 'base64')); }
     ok('Không có lỗi JS', true, await ev(`window._qaAlert||[]`));
   } catch (e) { kq.push(['LỖI', 'chạy test', e.message]); }
   finally { try { ws && ws.close(); } catch (e) {} ed.kill(); require('./tat-trinh-duyet')(dir); await xoaTam('tam-qa-po-va'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
