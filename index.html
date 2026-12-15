@@ -1299,8 +1299,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.517';
-const APP_VERSION='15/12/2026 15:12';
+const APP_SO='1.518';
+const APP_VERSION='15/12/2026 15:59';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -11079,7 +11079,7 @@ function skDocTab(A,ten){const low=A.map(r=>r.map(c=>String(c??'').toLowerCase()
   const h=low.findIndex(r=>r.some(c=>/ghi nợ|debit|phát sinh nợ|số tiền rút/.test(c))&&r.some(c=>/ghi có|credit|phát sinh có|số tiền gửi/.test(c)));if(h<0)return null;
   const H=low[h],ix=re=>H.findIndex(c=>re.test(c)),the=low.some(r=>r.some(c=>/tài khoản thẻ|card account|card number/.test(c)));
   // 12/11 sao kê thẻ Visa VCB ("Lịch sử giao dịch tài khoản thẻ"): cột Ghi nợ = trả sao kê (tiền vào thẻ), cột Chi có = tiêu thẻ (tiền ra) → đảo 2 cột
-  let cNo=ix(/ghi nợ|debit|phát sinh nợ|số tiền rút/),cCo=ix(/ghi có|credit|phát sinh có|số tiền gửi/);if(the)[cNo,cCo]=[cCo,cNo];const cDu=ix(/số dư|balance/),cNd=ix(/nội dung|transactions in detail|diễn giải|mô tả|description/),cHl=ix(/hiệu lực|effective/);
+  let cNo=ix(/ghi nợ|debit|phát sinh nợ|số tiền rút/),cCo=ix(/ghi có|credit|phát sinh có|số tiền gửi/);if(the)[cNo,cCo]=[cCo,cNo];const cDu=ix(/số dư|balance/),cNd=ix(/nội dung|transactions in detail|diễn giải|mô tả|description/),cHl=ix(/hiệu lực|effective|ngày hệ thống|posting date/);
   const cNg=H.findIndex((c,i)=>i!==cHl&&/ngày|date/.test(c)),cStt=H.findIndex(c=>/^stt|^no\.?$/.test(c)),cCt0=ix(/số ct|doc no|số chứng từ|số tham chiếu|reference|số gd|số giao dịch/),cCt=cCt0===cNg?-1:cCt0;
   const info={},lay=(r,i)=>{for(let j=i+1;j<r.length;j++)if(String(r[j]??'').trim())return r[j];return ''};
   A.forEach((r,ri)=>r.forEach((c,i)=>{const s=low[ri][i];if(!s||ri===h)return;
@@ -11189,13 +11189,13 @@ function skGocKhop(A,kq){const low=A.map(r=>r.map(c=>String(c??'').toLowerCase()
   const h=low.findIndex(r=>r.some(c=>/ghi nợ|debit|phát sinh nợ|số tiền rút/.test(c))&&r.some(c=>/ghi có|credit|phát sinh có|số tiền gửi/.test(c)));if(h<0)return null;
   const H=low[h],ix=re=>H.findIndex(c=>re.test(c)),the=low.some(r=>r.some(c=>/tài khoản thẻ|card account|card number/.test(c)));
   let cNo=ix(/ghi nợ|debit|phát sinh nợ|số tiền rút/),cCo=ix(/ghi có|credit|phát sinh có|số tiền gửi/);if(the)[cNo,cCo]=[cCo,cNo];
-  const cHl=ix(/hiệu lực|effective/),cNg=H.findIndex((c,i)=>i!==cHl&&/ngày|date/.test(c));
+  const cHl=ix(/hiệu lực|effective|ngày hệ thống|posting date/),cNg=H.findIndex((c,i)=>i!==cHl&&/ngày|date/.test(c));
   const kho={};kq.rows.forEach(r=>{[1,1000].forEach(k=>{const key=r.ngay+'|'+(r.no*k)+'|'+(r.co*k);(kho[key]=kho[key]||[]).push(r)})});
   const map={},dung=new Set();let n=0,khop=0;
   for(let ri=h+1;ri<A.length;ri++){const r=A[ri],ng=skNgay(r[cNg]);if(!ng)continue;const no=Math.abs(skSo(r[cNo])),co=Math.abs(skSo(r[cCo]));if(!no&&!co)continue;n++;
     const ds=(kho[ng+'|'+no+'|'+co]||[]).filter(x=>!dung.has(x.id));if(ds.length){map[ri]=ds[0];dung.add(ds[0].id);khop++}}
   let cuoi=0;A[h].forEach((c,i)=>{if(String(c??'').trim())cuoi=i});
-  return n&&khop/kq.rows.length>=0.9?{h,map,cuoi,khop,n}:null}
+  return n&&khop/kq.rows.length>=0.9?{h,map,cuoi,khop,n,cNg}:null}
 async function skExcel(kq){if(!kq)return;toast('Đang tạo file Excel...');
   try{const E=await napExcelJS(),X=await napXLSX();
     const tb=await fetch('mau-sao-ke.xlsx',{cache:'no-cache'});if(!tb.ok)throw new Error('không tải được khuôn mẫu sao kê');
@@ -11205,23 +11205,29 @@ async function skExcel(kq){if(!kq)return;toast('Đang tạo file Excel...');
       if(f&&/\.(xlsx|xls|xlsm|csv)$/i.test(f.ten_file||f.ten||'')){const {ds}=await ctFn({viec:'xem',ids:[f.id]});const buf=await (await fetch(ds[0].url)).arrayBuffer(),wbg=X.read(buf,{type:'array'});
         for(const n of wbg.SheetNames){const sh=wbg.Sheets[n],A=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:'',blankrows:true}),k=skGocKhop(A,kq);
           // sheet_to_json đếm từ ô đầu của vùng dữ liệu (!ref có thể bắt đầu từ B2...) → cộng lại để ra đúng hàng / cột Excel
-          if(k&&(!goc||k.khop>goc.khop)){const rg=X.utils.decode_range(sh['!ref']||'A1');goc={...k,tab:n,buf,wbg,r0:rg.s.r,c0:rg.s.c}}}}}catch(e){goc=null}
+          if(k&&(!goc||k.khop>goc.khop)){const rg=X.utils.decode_range(sh['!ref']||'A1');goc={...k,A,tab:n,buf,wbg,r0:rg.s.r,c0:rg.s.c}}}}}catch(e){goc=null}
     const kieu=skKieu(kq),M=SK_MAU[kieu],tp=mau.getWorksheet(kieu),cl=o=>JSON.parse(JSON.stringify(o||{}));
     const coRa=!kq.the&&kq.rows.some(r=>r.co||r.ra.so);
-    let wb,ws,hR,cV,dong;   // hàng tên cột, cột đầu HĐ ĐẦU VÀO, danh sách [hàng Excel, dòng đối chiếu]
-    if(goc){wb=new E.Workbook();
-      try{await wb.xlsx.load(goc.buf)}catch(e){wb=new E.Workbook();await wb.xlsx.load(X.write(goc.wbg,{type:'array',bookType:'xlsx'}))}   // .xls / file ExcelJS không đọc được → đọc lại qua SheetJS (giữ ô, mất định dạng)
+    let wb,ws,hR,cV,dong,phu=null;   // hàng tên cột, cột đầu HĐ ĐẦU VÀO, danh sách [hàng Excel, dòng đối chiếu], phần đầu / cuối lấy từ file .xls
+    // file .xls đời cũ: ExcelJS KHÔNG báo lỗi mà trả về 0 sheet (15/12 kế toán: "chưa xuất đc sao kê" T11) → phải kiểm số sheet.
+    //  · bố cục trùng khuôn (VCB / thẻ tải từ DigiBiz) → dựng theo khuôn cho đủ định dạng, chữ phần đầu / cuối lấy đúng từ file ngân hàng
+    //  · bố cục khác → đọc lại qua SheetJS (giữ ô, mất định dạng)
+    if(goc){wb=new E.Workbook();try{await wb.xlsx.load(goc.buf)}catch(e){wb=new E.Workbook()}
+      if(!wb.worksheets.length){const A=goc.A,laD=i=>!!(A[i]&&skNgay(A[i][goc.cNg]));let d1=M.d-1;while(laD(d1+1))d1++;   // khối dòng giao dịch liền nhau trong file (kể cả dòng 0đ app không lưu, vd hoàn tiền thẻ 0đ)
+        if(!goc.r0&&!goc.c0&&goc.h+1===M.h&&laD(M.d-1)&&!laD(M.d-2)&&goc.khop===kq.rows.length&&Object.keys(goc.map).every(i=>+i>=M.d-1&&+i<=d1)){phu={A,d1,map:goc.map};goc=null}
+        else{wb=new E.Workbook();await wb.xlsx.load(X.write(goc.wbg,{type:'array',bookType:'xlsx'}));if(!wb.worksheets.length)goc=null}}}
+    if(goc){
       ws=wb.getWorksheet(goc.tab)||wb.worksheets.find(w=>w.name.trim()===goc.tab.trim())||wb.worksheets[0];
       wb.worksheets.filter(w=>w!==ws).forEach(w=>wb.removeWorksheet(w.id));
       hR=goc.h+goc.r0+1;cV=goc.cuoi+goc.c0+2;dong=Object.entries(goc.map).map(([ri,r])=>[+ri+goc.r0+1,r])}
     else{wb=new E.Workbook();ws=wb.addWorksheet(xuTenSheet(wb,(kq.tk||kieu).replace(/\s*-\s*\d+$/,'')),{views:cl(tp.views)});
-      const n=Math.max(1,kq.rows.length),dich=r=>r<=M.d?r:r+n-1,nc=tp.columnCount;
+      const n=phu?phu.d1-M.d+2:Math.max(1,kq.rows.length),dich=r=>r<=M.d?r:r+n-1,nc=tp.columnCount;
       for(let c=1;c<=nc;c++){const t=tp.getColumn(c);ws.getColumn(c).width=t.width;if(t.hidden)ws.getColumn(c).hidden=true}
       tp.eachRow({includeEmpty:true},(tr,r)=>{const wr=ws.getRow(dich(r));if(tr.height)wr.height=tr.height;
         tr.eachCell({includeEmpty:true},(c,ci)=>{if(!coRa&&ci>=M.hd+3&&ci<=M.hd+5)return;const o=wr.getCell(ci);o.style=cl(c.style);if(r!==M.d&&c.value!=null)o.value=c.value})});
       (tp.model.merges||[]).forEach(mg=>{const g=tp.getCell(mg.split(':')[0]),h=tp.getCell(mg.split(':')[1]);if(!coRa&&g.col>=M.hd+3&&g.col<=M.hd+5)return;
         ws.mergeCells(dich(+g.row),+g.col,dich(+h.row),+h.col)});
-      hR=M.h;cV=M.hd;dong=kq.rows.map((r,i)=>[M.d+i,r]);
+      hR=M.h;cV=M.hd;dong=phu?Object.entries(phu.map).map(([ri,r])=>[+ri+1,r]):kq.rows.map((r,i)=>[M.d+i,r]);
       // ô theo kỳ ở phần đầu / phần cuối (đúng ô như mẫu)
       const dat=(a,v,fm)=>{const o=ws.getCell(a);o.value=v===''?null:v;if(fm)o.numFmt=fm},hom=new Date(),homU=new Date(Date.UTC(hom.getFullYear(),hom.getMonth(),hom.getDate()));
       const tNo=sumBy(kq.rows,r=>r.no),tCo=sumBy(kq.rows,r=>r.co),dk=kq.dau_ky,ck=kq.cuoi_ky,cty=!kq.chu_tk||/TAN HUNG THINH/i.test(kq.chu_tk);
@@ -11241,7 +11247,12 @@ async function skExcel(kq){if(!kq)return;toast('Đang tạo file Excel...');
       dong.forEach(([rr,r])=>{for(let c=1;c<cV;c++)ws.getCell(rr,c).style=cl(mu.getCell(c).style);if(mu.height)ws.getRow(rr).height=mu.height;COT(r).forEach((v,i)=>{const o=ws.getCell(rr,i+1);o.value=v==null||v===''?null:v;
         if(v instanceof Date&&!/[dy]/.test(o.numFmt||''))o.numFmt='dd/mm/yyyy';else if(typeof v==='number'&&!/0/.test(o.numFmt||''))o.numFmt='#,##0'})});
       if(kieu!=='VCB')dong.forEach(([rr,r])=>{const w=Math.max(...[[kieu==='VIB'?3:6,r.nd]].map(([c,t])=>Math.ceil(String(t||'').length*1.15/(ws.getColumn(c).width||20))));
-        ws.getRow(rr).height=Math.max(mu.height||15,15*w)})}
+        ws.getRow(rr).height=Math.max(mu.height||15,15*w)});
+      if(phu)phu.A.forEach((r,ri)=>{if(ri+1===M.h)return;const gd=ri+1>=M.d&&ri<=phu.d1,co=phu.map[ri];
+        if(gd&&!co)for(let c=1;c<cV;c++)ws.getCell(ri+1,c).style=cl(mu.getCell(c).style);
+        r.slice(0,cV-1).forEach((v,ci)=>{if(v===''||v==null)return;const o=ws.getCell(ri+1,ci+1);if(!gd){o.value=v;return}
+          if(co&&o.value!=null&&!(kieu==='THE'&&ci===2))return;   // dòng đã có trên app: chỉ bù ô trống + số tiền gốc của thẻ
+          const t=String(v).trim(),ng=/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)?skNgU(t):null;o.value=ng||(!co&&ci>2&&/^-?[\d.,]+$/.test(t)?skSo(t):v);if(ng&&!/[dy]/.test(o.numFmt||''))o.numFmt='dd/mm/yyyy'})})}
     // HĐ ĐẦU VÀO · HÓA ĐƠN ĐẦU RA (file gốc: thêm ngay sau cột cuối ngân hàng, định dạng như mẫu) + dòng giao dịch
     const vcb=mau.getWorksheet('VCB');
     if(goc){const nhom=(c,t,i)=>{const o=ws.getCell(hR-1,c);o.value=t;o.style=cl(vcb.getCell(13,8+i).style);ws.getCell(hR-1,c+1).style=cl(vcb.getCell(13,9+i).style);ws.getCell(hR-1,c+2).style=cl(vcb.getCell(13,10+i).style);if(hR>1)ws.mergeCells(hR-1,c,hR-1,c+2)};
@@ -11258,7 +11269,7 @@ async function skExcel(kq){if(!kq)return;toast('Đang tạo file Excel...');
     dong.forEach(([rr,r])=>skAppO(r).forEach((v,i)=>{const o=ws.getCell(rr,cA+i);o.style=cl(vcb.getCell(15,10).style);o.alignment={vertical:'middle',horizontal:'left',wrapText:true};o.value=v||null}));
     const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download='Sao-ke_'+(kq.so_tk||'tk')+'_'+kq.tu+'_'+kq.den+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    toast(goc?'Đã xuất theo đúng file gốc ngân hàng':'Đã xuất theo mẫu sao kê '+kieu)}
+    toast(goc||phu?'Đã xuất theo đúng file gốc ngân hàng':'Đã xuất theo mẫu sao kê '+kieu)}
   catch(e){toast('Không xuất được: '+e.message)}}
 // trang xem online (không đăng nhập): #sao-ke=<mã>
 async function skCongKhai(tok){$('#app').innerHTML='<div class="sk-pub"><div class="m-empty">Đang tải...</div></div>';
