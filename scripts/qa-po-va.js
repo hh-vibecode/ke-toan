@@ -4,7 +4,8 @@
 //  2. rời ô A (đổi số → vẽ lại) bằng cách bấm sang ô B → con trỏ ở ô B, cuộn không đổi
 //  3. dòng mới chỉ có ảnh (chưa tên) → bấm Lưu vẫn gửi dòng đó; thanh Còn thiếu báo "chưa có tên hàng"
 //  4. kéo đổi thứ tự dòng → ô hiện đúng giá trị dòng; đổi Tiền tệ → ô chọn đúng
-// Chạy: Code.exe scripts/qa-po-va.js — Monsieur Claude
+//  7. Sao chép PO · 8. Chiết khấu cả đơn (15/12): % / số tiền, chia từng dòng, sửa dòng cập nhật tại chỗ, gói Lưu, Excel, xoá CK
+// Chạy: Code.exe scripts/qa-po-va.js (QA_W=1920 = cửa sổ rộng; CHUP=đường/dẫn.png = chụp ảnh soát) — Monsieur Claude
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const { taoTam, xoaTam } = require('./tk-tam');
 const EDGE = process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
@@ -15,7 +16,7 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
   fs.writeFileSync(tep, fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<div id="app"></div>',
     `<div id="app"></div><script>sessionStorage.setItem("kt_phien",${JSON.stringify(tk.phien)});window.alert=m=>{(window._qaAlert=window._qaAlert||[]).push(m)};window.confirm=()=>false;</script>`));
   const port = 9300 + Math.floor(Math.random() * 500);
-  const ed = spawn(EDGE, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}/ud`, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+  const ed = spawn(EDGE, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}/ud`, '--window-size=' + (process.env.QA_W || 1440) + ',900', 'about:blank'], { stdio: 'ignore' });
   let ws; const kq = [];
   const ok = (ten, dung, ct) => { kq.push([dung ? 'ĐẠT' : 'LỖI', ten, ct === undefined ? '' : JSON.stringify(ct)]); };
   try {
@@ -71,6 +72,39 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
         gocCon:(await poDS()).po.find(x=>x.id===p.id).so===p.so}})()`);
     ok('Sao chép PO: gói Lưu là PO mới (không id / số), nháp, đủ dòng + ảnh, bỏ SL nhận / chi phí / khách', r7 && r7.co && r7.id == null && !r7.so && r7.tt === 'nhap' && r7.ncc && r7.te && r7.n[0] === r7.n[1] && r7.anh && !r7.slNhan && !r7.kh && !r7.cp && !r7.chi && r7.gocCon && /Tạo đơn/.test(r7.h), r7);
     if (process.env.CHUP) { const sh = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(process.env.CHUP, Buffer.from(sh.result.data, 'base64')); }
+    // 8. (15/12) Chiết khấu cả đơn: gõ % / số tiền → chia từng dòng theo thành tiền (Σ = chiết khấu), tổng PO = tiền hàng − CK (+ VAT), sửa dòng cập nhật tại chỗ,
+    //    gói Lưu có ck / ck_pt + ck, don_gia_ck từng dòng; xoá chiết khấu → cột ẩn, gói không còn phần CK; Excel có dòng Chiết khấu, TỔNG CỘNG = sau chiết khấu
+    const r8 = await ev(`(async()=>{const d=await poDS();const p=d.po.filter(x=>(x.tien_te||'VND')==='VND'&&(x.dong||[]).filter(z=>+z.sl&&+z.don_gia).length>=3)[0];if(!p)return {loi:'không có PO VND đủ dòng'};
+      await poForm(p.id);await new Promise(z=>setTimeout(z,600));const goc=poTienGoc(_po),R={po:p.so,goc};
+      const o=$('#po-cko');if(!o)return {loi:'không thấy ô chiết khấu'};o.value='5%';o.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
+      const pb=poPhanBo(_po),ck=poCk(_po),sumCk=pb.reduce((t,x)=>t+(x?x.ck:0),0),sauDong=_po.dong.reduce((t,x,i)=>t+(pb[i]?pb[i].dg*(+x.sl):0),0);
+      R.pt={ck,muc:Math.round(goc*0.05),sumCk,lechDg:Math.abs(sauDong-(goc-ck)),cot:$('#modal .po-x').dataset.ck,tieuDe:$('#modal').textContent.includes('Giá sau CK'),
+        tong:poTong(_po)===goc-ck+poThue(_po),sau:$('#po-sau')&&$('#po-sau').innerText,khung:$('#po-tong').innerText.includes('Chiết khấu cả đơn')};
+      const bang=$('#modal .po-x'),i0=_po.dong.findIndex(x=>+x.sl&&+x.don_gia);poDong(i0,'sl',String(+_po.dong[i0].sl+1));await new Promise(z=>setTimeout(z,200));
+      const pb2=poPhanBo(_po),ck2=poCk(_po);R.sua={cungBang:bang===$('#modal .po-x'),ck2,dung:Math.abs(ck2-Math.round(poTienGoc(_po)*0.05))<1,
+        o:$('[data-po-dg="'+i0+'"]').innerText.includes('CK '+fmt(pb2[i0].ck)),tck:$('#po-ckv').innerText==='−'+fmt(ck2)};
+      window._qaGoi=null;await poLuu();let g=window._qaGoi;R.goi1={ck:g&&g.ck,pt:g&&g.ck_pt,sum:g&&g.dong.reduce((t,x)=>t+(+x.ck||0),0),dg:g&&g.dong.filter(x=>x.don_gia_ck!=null).length,n:g&&g.dong.filter(x=>+x.sl&&+x.don_gia).length};
+      // Excel
+      const E=await napExcelJS();let blob=null;const c0=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(/\\.xlsx$/.test(this.download||''))blob=this.href;else c0.call(this)};
+      try{await poExcel();for(let k=0;k<60&&!blob;k++)await new Promise(z=>setTimeout(z,250))}finally{HTMLAnchorElement.prototype.click=c0}
+      if(blob){const wb=new E.Workbook();await wb.xlsx.load(await (await fetch(blob)).arrayBuffer());const ws=wb.worksheets[0];let rC=0,rG=0;ws.eachRow((w,r)=>{const t=String(w.getCell(1).value||'');if(/^Chiết khấu/.test(t))rC=r;if(/^TỔNG CỘNG/.test(t))rG=r});
+        const v=c=>{const x=ws.getCell(c).value;return x&&typeof x==='object'?x.result:x};R.excel={rC,ck:rC&&v('M'+rC),pt:rC&&v('L'+rC),tong:rG&&v('M'+rG),tongF:rG&&(ws.getCell('M'+rG).value||{}).formula,muc:poTong(_po)}}
+      else R.excel={loi:'không bắt được file'};
+      const o2=$('#po-cko');const tienCk=Math.round(poTienGoc(_po)/10);o2.value=fmt(tienCk);o2.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
+      window._qaGoi=null;await poLuu();g=window._qaGoi;R.tien={muc:tienCk,ck:g&&g.ck,pt:g&&g.ck_pt,sum:g&&g.dong.reduce((t,x)=>t+(+x.ck||0),0)};
+      $('#po-cko').value='';$('#po-cko').dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
+      window._qaGoi=null;await poLuu();g=window._qaGoi;R.bo={ck:g&&g.ck,coCk:g&&g.dong.some(x=>'ck' in x||'don_gia_ck' in x),cot:$('#modal .po-x').dataset.ck,tong:poTong(_po)===poTienGoc(_po)+poThue(_po)};
+      return R})()`);
+    ok('Chiết khấu cả đơn: chia từng dòng, tổng sau CK, sửa dòng cập nhật tại chỗ, gói Lưu + Excel đúng, xoá CK về như cũ',
+      r8 && !r8.loi && r8.pt.ck === r8.pt.muc && r8.pt.sumCk === r8.pt.ck && r8.pt.lechDg < 1 && r8.pt.cot === '1' && r8.pt.tieuDe && r8.pt.tong && r8.pt.khung
+      && r8.sua.cungBang && r8.sua.dung && r8.sua.o && r8.sua.tck && r8.goi1.pt === 5 && r8.goi1.sum === r8.goi1.ck && r8.goi1.dg === r8.goi1.n
+      && r8.excel.ck === r8.goi1.ck && Math.abs(r8.excel.pt - 0.05) < 1e-9 && r8.excel.tong === r8.excel.muc
+      && r8.tien.ck === r8.tien.muc && r8.tien.pt == null && r8.tien.sum === r8.tien.muc && r8.bo.ck == null && !r8.bo.coCk && r8.bo.cot === '0' && r8.bo.tong, r8);
+    if (process.env.CHUP) { await ev(`(async()=>{const o=$('#po-cko');o.value='5%';o.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,300));
+        const t=$('#modal .po-x');t.scrollIntoView({block:'end'})})()`); await ngu(500);
+      const s8 = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(process.env.CHUP.replace('.png', '-ck.png'), Buffer.from(s8.result.data, 'base64'));
+      await ev(`(async()=>{const o=$('#po-cko');o.value='';o.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,300));$('#modal .po-x').scrollIntoView({block:'end'})})()`); await ngu(500);
+      const s9 = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(process.env.CHUP.replace('.png', '-ko-ck.png'), Buffer.from(s9.result.data, 'base64')); }
     ok('Không có lỗi JS', true, await ev(`window._qaAlert||[]`));
   } catch (e) { kq.push(['LỖI', 'chạy test', e.message]); }
   finally { try { ws && ws.close(); } catch (e) {} ed.kill(); require('./tat-trinh-duyet')(dir); await xoaTam('tam-qa-po-va'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
