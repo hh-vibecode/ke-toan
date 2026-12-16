@@ -1299,8 +1299,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.518';
-const APP_VERSION='15/12/2026 15:59';
+const APP_SO='1.519';
+const APP_VERSION='16/12/2026 14:04';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -9760,7 +9760,7 @@ const LOGIC2=[
  ['thue','Kho sổ thuế','Kỳ theo quý. Tồn dự kiến = tồn đầu + nhập theo HĐ vào − xuất theo HĐ ra + điều chỉnh.','Lệch = tồn file 3TShop − dự kiến.','14/10'],
  ['thue','Kho sổ thuế','4 bước: nạp file → so lệch → điều chỉnh (có lý do) → khoá quý.','Khoá xong không nạp lại / sửa điều chỉnh; mở khoá: Supreme / Admin.','14/10'],
  ['thue','Kho sổ thuế 2 HKD — tab trong Tồn kho và lập hoá đơn (04/12)','Hoá đơn & Thuế → Tồn kho và lập hoá đơn → tab HKD Chánh Tâm / HKD Hiền Thủy: 1 bảng tồn, chỉ kiểm soát tồn (bỏ lập hoá đơn cho 2 hộ). Tồn hiện tại = tồn 30/09/2026 (file XNT quý 3 anh gửi lại 04/12) + nhập (HĐ mua vào sau 30/09) − bán ra (báo cáo Tổng hợp hàng hoá bán ra của phần mềm HĐ máy tính tiền, nạp theo kỳ: Xuất file → Xuất file tổng hợp hàng hoá). Dòng CK (chiết khấu) bỏ; dòng không có mã hàng không trừ, liệt kê riêng.','Mỗi ngày chỉ được nằm trong 1 kỳ đã nạp (chặn chồng kỳ để không trừ 2 lần); nạp lại đúng kỳ = thay. File phải đúng hộ đang chọn. Mốc tồn đầu ở kt_cai_dat hkd_ton_moc. Tab Công ty THT giữ lập hoá đơn (MISA) như cũ; trang Kho sổ thuế chỉ còn công ty.','04/12'],
- ['thue','Kho sổ thuế — bảng nhập xuất tồn (04/12)','Kỳ mới nhất: 1 bảng NXT theo mã. Khoảng "sau ngày chốt → nay": Tồn đầu = tồn cuối file; Nhập = khách trả / HĐ điều chỉnh giảm (biến thể trả vào biến thể đầu); Xuất = HĐ xuất sau chốt; Tồn cuối = tồn hiện tại. Khoảng "đầu kỳ file → nay": cộng thêm nhập / xuất trong file. Dòng HĐ + Gán mã: nút "Hoá đơn sau …" (popup). Ô tìm lọc ngay trên máy, bỏ qua tab / nhóm.','Khớp mã theo thứ tự: gán tay theo tên (1 lần, mọi HĐ cùng tên) → đúng mã → mã gốc chia biến thể .1 → .2 (hết .1 mới sang .2) → mã model trong tên file (đúng 1 mã). Lập HĐ từ kho dùng cùng hàm kt_thue_tru_ma.','03/12'],
+ ['thue','Kho sổ thuế — bảng nhập xuất tồn (04/12)','Kỳ mới nhất: 1 bảng NXT theo mã. Khoảng "sau ngày chốt → nay": Tồn đầu = tồn cuối file; Nhập = khách trả / HĐ điều chỉnh giảm (biến thể trả vào biến thể đầu); Xuất = HĐ xuất sau chốt; Tồn cuối = tồn hiện tại. Khoảng "đầu kỳ file → nay": cộng thêm nhập / xuất trong file. Dòng HĐ + Gán mã: nút "Hoá đơn sau …" (popup). Ô tìm lọc ngay trên máy, bỏ qua tab / nhóm.','Mã của dòng HĐ = cột mã MISA; tên in trên HĐ không chứa gốc mã MISA (MISA ghi nhầm mã, vd HĐ 00000338 "Tượng thờ TDBD-0526-06" mang mã BTD0526-02) thì bỏ mã MISA, lấy mã cuối tên (16/12). Khớp mã theo thứ tự: gán tay theo tên (1 lần, mọi HĐ cùng tên) → đúng mã → mã gốc chia biến thể .1 → .2 (hết .1 mới sang .2) → mã model trong tên file (đúng 1 mã). Lập HĐ từ kho dùng cùng hàm kt_thue_tru_ma.','03/12 · 16/12'],
  ['thue','Ngày hoá đơn','Ngày HĐ ngoài 01/01/2025 → hôm nay coi là gõ sai, liệt kê ở Đối soát lỗi.','','09/10'],
  // ── BÁO CÁO & CHỐT KỲ
  ['bao_cao','P&L','Doanh thu = hoá đơn Kiot Hoàn thành + Đang xử lý (đang giao) — như Kiot. Doanh thu thuần = doanh thu − trả hàng.','Khớp màn Tổng quan Kiot (đã đối chiếu T9). Trước 16/10 app bỏ hoá đơn Đang xử lý.','16/10'],
