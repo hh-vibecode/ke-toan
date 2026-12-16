@@ -38,6 +38,7 @@ const KY = [
   ['kt_dc_vc', 'kt_dc_vc', t => ({ p_tu: t + '-01', p_den: cuoi(t) })],
   ['kt_bc_hoa_hong_quy', 'kt_bc_hoa_hong_quy', t => ({ p_tu: t + '-01', p_den: cuoi(t) })],
   ['kt_bc_hoa_hong_dl', 'sql:kt_bc_hoa_hong_dl', t => ({ p_tu: t + '-01', p_den: cuoi(t) })],
+  ['kt_vat_599', 'kt_vat_599', t => ({ p_tu: t + '-01', p_den: cuoi(t) })],   // 16/12 dòng Trừ VAT P&L (HĐ bị thay thế)
 ];
 // Hàm không theo kỳ (số tại thời điểm chụp)
 const MOT = [
@@ -47,10 +48,15 @@ const MOT = [
   ['kt_ds_tam_ung', 'kt_ds_tam_ung', {}],
   ['kt_so_vat:2026', 'kt_so_vat', { p_nam: 2026 }],
   ['kt_doi_soat', 'kt_doi_soat', {}],
+  ['kt_thue_tru_ma:CTY', 'sqlt:kt_thue_tru_ma', { p_hkd: 'CTY' }],   // 16/12 trừ tồn kho sổ thuế công ty (hàm trả bảng → sqlt:)
 ];
 
 async function goi(phien, fn, a) {
   const t0 = Date.now();
+  if (fn.startsWith('sqlt:')) {   // hàm nội bộ trả BẢNG (vd kt_thue_tru_ma) — gom thành mảng jsonb, xếp theo cột đầu
+    const ten = fn.slice(5), ds = Object.entries(a).map(([k, v]) => `${k} => '${v}'`).join(', ');
+    const r = await sql(`select coalesce(jsonb_agg(to_jsonb(t) order by 1), '[]') as kq from ${ten}(${ds}) t`); return { ms: Date.now() - t0, kq: r[0].kq };
+  }
   if (fn.startsWith('sql:')) {   // hàm nội bộ không nhận phiên (vd kt_bc_hoa_hong_dl) — gọi qua SQL quản trị
     const ten = fn.slice(4), ds = Object.entries(a).map(([k, v]) => `${k} => '${v}'`).join(', ');
     const r = await sql(`select ${ten}(${ds}) as kq`); return { ms: Date.now() - t0, kq: r[0].kq };

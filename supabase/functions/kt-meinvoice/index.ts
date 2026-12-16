@@ -93,7 +93,10 @@ async function taiXmlRa(A: any, batDau: number) {
       if (!xml || f.ErrorCode) { await sb('rpc/kt_thue_hd_luu_dong', { p_ma: x.ma, p_ds: [], p_loi: String(f?.ErrorCode || 'MISA không trả XML') }); m.loi++; continue; }
       if (!xml.trimStart().startsWith('<')) xml = new TextDecoder().decode(new Uint8Array(await (await fetch('data:text/xml;base64,' + xml)).arrayBuffer()));
       const dong = docXml(xml);
-      const rr = await sb('rpc/kt_thue_hd_luu_dong', { p_ma: x.ma, p_ds: dong, p_loi: dong.length ? null : 'XML không có dòng hàng' });
+      // 16/12/2026: <TTHDLQuan><TCHDon> 1 = HĐ thay thế · 2 = HĐ điều chỉnh (MISA /invoice/paging không trả trạng thái) → kt_thue_hd_bi_thay()
+      // bỏ HĐ gốc đã bị thay thế khỏi trừ tồn kho sổ thuế + VAT đầu ra. — Monsieur Claude
+      const tc = +tagX(tagX(xml, 'TTHDLQuan'), 'TCHDon') || null;
+      const rr = await sb('rpc/kt_thue_hd_luu_dong', { p_ma: x.ma, p_ds: dong, p_loi: dong.length ? null : 'XML không có dòng hàng', p_tc: tc });
       if (rr.ok && dong.length) { m.luu++; m.dong += dong.length; } else m.loi++;
     }
   }
