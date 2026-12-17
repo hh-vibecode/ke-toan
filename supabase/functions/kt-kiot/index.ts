@@ -224,6 +224,22 @@ const rpcJ = async (fn: string, body: unknown) => { const r = await sb('rpc/' + 
 const thangSau = (m: string) => { const d = new Date(m + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 7); };
 const cong = (o: any, cn: string, k: string, v: number) => { o[cn] = o[cn] || {}; o[cn][k] = (o[cn][k] || 0) + v; };
 
+// 17/12/2026 (VIEC 501): phiếu sổ quỹ SỬA NGÀY / TÀI KHOẢN trên Kiot sau khi qua cửa sổ kéo (TT011684: 08/09 → 06/09) không ai bắt, vì trước đây
+// chỉ so trạng thái + số tiền. Nay so thêm ngày, TK, phương thức, chi nhánh, nhóm. Trả [cột, app, Kiot] của từng chỗ khác. Monsieur Claude
+// r = [id, trạng thái, tiền, là thu, chi nhánh, ngày, TK, phương thức, nhóm, mã]
+const khacSQ = (x: any, r: any[]) => { const k = doiSQ(x);
+  return ([['trang_thai', r[1], k.trang_thai], ['tien', Number(r[2]), k.so_tien], ['thu', !!r[3], k.la_thu], ['chi_nhanh', r[4], k.chi_nhanh], ['ngay', r[5], String(x.transDate).slice(0, 10)],
+    ['tk', r[6], k.tai_khoan], ['phuong_thuc', r[7], k.phuong_thuc], ['nhom', r[8], k.nhom]] as any[]).filter(([, a, b]) => (a ?? '') !== (b ?? '')); };
+// Chỉ soát sổ quỹ, KHÔNG ghi: {"soat_sq":{"thang":["2026-09"]}}
+async function soatSoQuy(m: string) {
+  const tu = m + '-01', den = thangSau(m) + '-01';
+  const K = (await kiotHet('cashflow', { startDate: tu, endDate: den, includeAccount: 'true', includeBranch: 'true', includeUser: 'true' })).filter(x => { const d = String(x.transDate).slice(0, 10); return d >= tu && d < den; });
+  const A: any[] = (await rpcJ('kt_kiot_dc_db2', { p_tu: tu, p_den: den })).sq || [], mA = new Map(A.map(r => [Number(r[0]), r])), mK = new Set(K.map(x => Number(x.id)));
+  return { thang: m, kiot: K.length, app: A.length, thieu: K.filter(x => !mA.has(Number(x.id))).map(x => [x.code, String(x.transDate).slice(0, 10), x.amount]),
+    thua: A.filter(r => !mK.has(Number(r[0]))).map(r => [r[r.length - 1], r[5], r[2]]),
+    khac: K.filter(x => mA.has(Number(x.id))).map(x => ({ ma: x.code, tien: x.amount, khac: khacSQ(x, mA.get(Number(x.id))) })).filter(z => z.khac.length) };
+}
+
 // Tháng m ('YYYY-MM'): hoá đơn + trả hàng Kiot (kéo lại toàn bộ) so với bảng app. Chỉ số cùng cách tính báo cáo app:
 //   hoá đơn Hoàn thành (trạng thái 1): tiền hàng (Σ dòng) − giảm giá hoá đơn = doanh thu; trả hàng trạng thái 1; doanh thu thuần = doanh thu − trả.
 async function doiChieuThang(m: string, nguoi: string) {
@@ -252,12 +268,15 @@ async function doiChieuThang(m: string, nguoi: string) {
   const sqK = (await kiotHet('cashflow', { startDate: tu, endDate: den, includeAccount: 'true', includeBranch: 'true', includeUser: 'true' })).filter(x => trong(x.transDate));
   const nhK = (await kiotHet('purchaseorders', { fromPurchaseDate: tu, toPurchaseDate: den })).filter(x => trong(x.purchaseDate));
   const dhK = (await kiotHet('orders', { fromPurchaseDate: tu, toPurchaseDate: den })).filter(x => trong(x.purchaseDate));
-  const db2 = await rpcJ('kt_kiot_dc_db2', { p_tu: tu, p_den: den });   // sq: [id, trạng thái, tiền, là thu, chi nhánh, mã] · nh / dh: [id, trạng thái, tổng, chi nhánh, mã]
+  const db2 = await rpcJ('kt_kiot_dc_db2', { p_tu: tu, p_den: den });   // sq: [id, trạng thái, tiền, là thu, chi nhánh, ngày, TK, phương thức, nhóm, mã] · nh / dh: [id, trạng thái, tổng, chi nhánh, mã]
   const s = soMa(sqK, db2.sq || [], x => Math.abs(Math.round(x.amount))), n = soMa(nhK, db2.nh || [], x => Math.round(x.total)), dd = soMa(dhK, db2.dh || [], x => Math.round(x.total));
   // 09/11 anh: đơn đặt bị xoá chỉ quan tâm khi khách đã cọc / trả — đơn không tiền (báo giá) ghi riêng thua_bo, không tính lệch, không báo
   let dhBo: any[] = [];
   if (dd.thua.length) { const coTien: string[] = await rpcJ('kt_kiot_dh_co_tien', { p_ma: dd.thua.map((r: any) => r[r.length - 1]) }) || [];
     dhBo = dd.thua.filter((r: any) => !coTien.includes(r[r.length - 1])); dd.thua = dd.thua.filter((r: any) => coTien.includes(r[r.length - 1])); }
+  // 17/12: sổ quỹ so đủ ngày / TK / phương thức / chi nhánh / nhóm, ghi rõ chỗ đổi vào nhật ký so khớp
+  const sqA = new Map((db2.sq || []).map((r: any) => [Number(r[0]), r])), sqDoi: any[] = [];
+  s.lech = sqK.filter(x => { const r: any = sqA.get(Number(x.id)), k = r ? khacSQ(x, r) : []; if (k.length) sqDoi.push({ ma: x.code, khac: k }); return k.length > 0; });
   const sqTien = (ds: any[], thu: boolean) => ds.filter(x => String(x.status) === '0' && (x.amount > 0) === thu).reduce((t, x) => t + Math.abs(Math.round(x.amount)), 0);
   const sqTienA = (ds: any[], thu: boolean) => ds.filter((r: any) => String(r[1]) === '0' && !!r[3] === thu).reduce((t: number, r: any) => t + Number(r[2]), 0);
   const tong = (ds: any[], f: (x: any) => number) => ds.reduce((t, x) => t + f(x), 0);
@@ -269,7 +288,7 @@ async function doiChieuThang(m: string, nguoi: string) {
   const lech2 = s.thieu.length + s.thua.length + s.lech.length + n.thieu.length + n.thua.length + n.lech.length + dd.thieu.length + dd.thua.length + dd.lech.length;
   const sua2 = suaS.length + suaN.length + suaD.length;
   const them2 = {
-    sq: { ...nhom({ ...s, k: sqK.length }, db2.sq || [], sqTien(sqK, true), sqTienA(db2.sq || [], true)), chi_kiot: sqTien(sqK, false), chi_app: sqTienA(db2.sq || [], false) },
+    sq: { ...nhom({ ...s, k: sqK.length }, db2.sq || [], sqTien(sqK, true), sqTienA(db2.sq || [], true)), chi_kiot: sqTien(sqK, false), chi_app: sqTienA(db2.sq || [], false), ...(sqDoi.length ? { doi: sqDoi.slice(0, 50) } : {}) },
     nh: nhom({ ...n, k: nhK.length }, db2.nh || [], tong(nhK.filter(x => x.status === 3), x => Math.round(x.total)), tong((db2.nh || []).filter((r: any) => Number(r[1]) === 3), (r: any) => Number(r[2]))),
     dh: { ...nhom({ ...dd, k: dhK.length }, db2.dh || [], tong(dhK, x => Math.round(x.total)), tong(db2.dh || [], (r: any) => Number(r[2]))), ...(dhBo.length ? { thua_bo: ma(dhBo) } : {}) } };
   const so_lech = h.thieu.length + h.thua.length + h.lech.length + t.thieu.length + t.thua.length + t.lech.length + lech2;
@@ -395,6 +414,7 @@ Deno.serve(async req => {
       await sb('rpc/kt_canh_bao_kiot', {});   // có vấn đề → chuông app (supabase-schema-kt-kiot-canh-bao.sql)
       return tra(kq);
     }
+    if (body.soat_sq) return tra({ soat_sq: await Promise.all((body.soat_sq.thang || []).map((m: string) => soatSoQuy(String(m)))) });
     if (body.thu_hd) {   // 02/11 anh: đối chiếu hoa hồng với sổ quỹ — Kiot không đổi "ngày sửa" hoá đơn khi phiếu thu đến sau, nên kéo lại theo tháng (lui = số tháng lùi từ tháng này)
       // 21/11/2026: lượt đêm 3–4 tháng / lần quá 150 giây (Kiot ban đêm chậm) → 504, không ghi nhật ký, bảng đứng từ 18/11 → Đối soát báo nhầm
       // "phiếu thu gắn thiếu" (TT012095 → HD060508). Nay: lịch 2 tháng / lượt; quá 95 giây thì không mở tháng mới (ghi lỗi tháng bỏ lại → chuông);
