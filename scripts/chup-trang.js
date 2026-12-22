@@ -30,5 +30,6 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
     if (JS2) { console.log('JS2:', String(JSON.stringify(await ev(JS2))).slice(0, 500)); await ngu(3000); await chup(OUT.replace(/\.png$/, '-2.png')); }
     console.log('lỗi:', JSON.stringify(await ev('window.__qa')));
   } catch (e) { console.log('LỖI', e.message); }
-  finally { try { ws && ws.close(); } catch (e) {} try { ed.kill(); } catch (e) {} await tatTrinhDuyet(dir); await xoaTam('tam-chup'); }
+  finally { try { ws && ws.close(); } catch (e) {} try { ed.kill(); } catch (e) {} await tatTrinhDuyet(dir); await ngu(800); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 400 }); } catch (e) { console.log('CHƯA XOÁ được hồ sơ tạm', dir); }   // 22/12: dọn hồ sơ ngay khi xong
+    await xoaTam('tam-chup'); }
 })();
