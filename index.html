@@ -1301,8 +1301,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.530';
-const APP_VERSION='22/12/2026 09:44';
+const APP_SO='1.531';
+const APP_VERSION='22/12/2026 14:42';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -2987,7 +2987,7 @@ async function xuLyLoi(id,xong){const g=xong?prompt('Ghi chú xử lý (có th�
 // 10/11 anh: "DNTT lương / BHXH chia theo cơ sở, ~50% chi từ khoản vay, 50% từ két tiền mặt — làm sao không phải tách hơn 10 phiếu nhỏ".
 // 1 DNTT chia nhiều cơ sở (đã có); "Chi từ nhiều nguồn": nhập số tiền từng tài khoản → kt_chia_nguon_chi tự tách mỗi tài khoản 1 phiếu chi
 // (sổ quỹ từng TK cần), chia cơ sở theo tỷ lệ, chứng từ ở phiếu gốc. — Monsieur Claude
-function chiaNguon(id){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;const h=Math.floor(+x.so_tien/2);
+function chiaNguon(id){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;const h=Math.floor(+x.so_tien/2);
   const dong=(tk,v)=>`<div class="cn-r" style="display:grid;grid-template-columns:minmax(0,1fr) 170px 34px;gap:8px;margin-bottom:8px"><select class="m-in" name="cn_tk">${opts(tkOn(),tk,'— tài khoản —')}</select>${moneyIn('cn_tien',v,'oninput="fmtMoney(this);cnTinh('+x.so_tien+')"')}<button class="m-btn sm bad" title="Bỏ dòng" onclick="this.parentNode.remove();cnTinh(${x.so_tien})">✕</button></div>`;
   window._cnDong=dong;
   modal(`<h2>Chi từ nhiều nguồn · PC${String(id).padStart(6,'0')} · ${fmt(x.so_tien)} <span class="badge" style="vertical-align:middle">mỗi tài khoản 1 phiếu · chia cơ sở theo tỷ lệ</span></h2>
@@ -2997,12 +2997,12 @@ function chiaNguon(id){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;const
   setTimeout(()=>{$$('#cn-ds [name=cn_tien]').forEach(e=>fmtMoney(e));cnTinh(x.so_tien)},0)}
 function cnTinh(t){const s=sumBy($$('#cn-ds [name=cn_tien]'),e=>so(e.value)||0),e=$('#cn-con');if(e)e.innerHTML=t-s?`<span class="neg-t">Còn lệch ${fmt(t-s)}</span>`:'<span class="pos-t">Tổng khớp số tiền phiếu</span>'}
 function cnDeu(t){const ds=$$('#cn-ds [name=cn_tien]'),n=ds.length;if(!n)return;const m=Math.floor(t/n);ds.forEach((e,i)=>{e.value=i===0?t-m*(n-1):m;fmtMoney(e)});cnTinh(t)}
-async function luuChiaNguon(id){const x=S.cache.chi.find(c=>c.id===id),ds=$$('#cn-ds .cn-r').map(r=>({tk:+r.querySelector('[name=cn_tk]').value||0,so_tien:so(r.querySelector('[name=cn_tien]').value)||0}));
+async function luuChiaNguon(id){const x=(S.cache.chi||[]).find(c=>c.id===id),ds=$$('#cn-ds .cn-r').map(r=>({tk:+r.querySelector('[name=cn_tk]').value||0,so_tien:so(r.querySelector('[name=cn_tien]').value)||0}));
   if(ds.length<2)return alert('Cần ít nhất 2 nguồn tiền');if(ds.some(d=>!d.tk||!(d.so_tien>0)))return alert('Mỗi dòng chọn tài khoản và số tiền > 0');
   if(sumBy(ds,d=>d.so_tien)!==+x.so_tien)return alert('Tổng các nguồn phải bằng '+fmt(x.so_tien));
   if(!confirm('Chia phiếu thành '+ds.length+' phiếu theo '+ds.length+' tài khoản?'))return;
   try{const r=await rpc('kt_chia_nguon_chi',{p_id:id,p_ds:ds});closeModal();toast('Đã chia thành '+(1+r.moi.length)+' phiếu: PC'+[id,...r.moi].map(v=>String(v).padStart(6,'0')).join(', PC'));S.cache={};await render();xemChi(id)}catch(e){alert(e.message)}}
-function tachPhieu(id){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+function tachPhieu(id){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   modal(`<h2>Tách phiếu PC${String(id).padStart(6,'0')} · ${fmt(x.so_tien)}</h2><div class="form" id="ftach">
     <label><span>Số tiền tách sang phiếu mới${BB}</span>${moneyIn('tien','','oninput="fmtMoney(this);tachTinh('+x.so_tien+')"')}</label>
     <label><span>Phiếu gốc còn</span><b id="tach-con" style="padding:8px 0;display:block">${fmt(x.so_tien)}</b></label>
@@ -3010,7 +3010,7 @@ function tachPhieu(id){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
     <label class="full"><span>Loại chi phiếu mới</span><select name="loai">${opts(loaiCC(),loaiV(x),'— giữ như phiếu gốc —')}</select></label></div>
     <div class="acts"><button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" onclick="luuTach(${id})">Tách phiếu</button></div>`)}
 function tachTinh(t){const v=so(($('#ftach [name=tien]')||{}).value)||0,e=$('#tach-con');if(e){e.textContent=fmt(t-v);e.className=v>0&&v<t?'':'neg-t'}}
-async function luuTach(id){const x=S.cache.chi.find(c=>c.id===id),o=formData($('#ftach')),t=so(o.tien)||0;
+async function luuTach(id){const x=(S.cache.chi||[]).find(c=>c.id===id),o=formData($('#ftach')),t=so(o.tien)||0;
   if(!(t>0&&t<+x.so_tien))return alert('Số tiền tách phải lớn hơn 0 và nhỏ hơn '+fmt(x.so_tien));if(!(o.nd||'').trim())return alert('Ghi nội dung phiếu mới');
   if(!confirm(`Tách ${fmt(t)} sang phiếu mới — phiếu gốc còn ${fmt(x.so_tien-t)}?`))return;
   try{const v=await rpc('kt_tach_chi',{p_id:id,p_so_tien:t,p_noi_dung:o.nd.trim(),p_loai_id:o.loai?+o.loai:null});closeModal();toast('Đã tách sang PC'+String(v).padStart(6,'0'));S.cache={};await render();xemChi(v)}catch(e){alert(e.message)}}
@@ -3019,7 +3019,7 @@ async function luuTach(id){const x=S.cache.chi.find(c=>c.id===id),o=formData($('
 // nhóm "% doanh số tháng" mang dấu ds → lịch kt-pb-ds tự chia lại mỗi đêm theo doanh số mới (như nút Theo % doanh số có sẵn). — Monsieur Claude
 const CL_NHOM=[['Backoffice',75,'ds'],['Ban giám đốc',74,'ds'],['Kho',69,'ds'],['Trực tiếp Hiền Thủy',65,'2'],['Trực tiếp Chánh Tâm',65,'3'],['Trực tiếp Sales Sỉ',65,'4']];
 const CL_CHIA=[['ds','% doanh số'],['2','Hiền Thủy'],['3','Chánh Tâm'],['4','Sales Sỉ'],['1','Tổng công ty']];
-function chiaLuong(id){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+function chiaLuong(id){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   const nd=ndChi(x),m=String(nd).match(/\bt(?:háng)?\s*(\d{1,2})\s*[\/\-.]\s*(20\d\d)/i),d=x.ngay_de_nghi||homNay();
   let th=m&&+m[1]>=1&&+m[1]<=12?m[2]+'-'+String(m[1]).padStart(2,'0'):'';
   if(!th){const t=new Date(d.slice(0,7)+'-01T00:00:00');if(+d.slice(8)<=25)t.setMonth(t.getMonth()-1);th=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
@@ -3053,7 +3053,7 @@ function clTinh(){const t=window._clTong||0,s=sumBy($$('#cl-ds [name=cl_t]'),e=>
   da.textContent=fmt(s);$('#cl-con').textContent=fmt(Math.abs(c));$('#cl-cl').textContent=c<0?'Vượt quá':c?'Còn lại':'Đã khớp';
   $$('#cl-ds [name=cl_t]').forEach(e=>e.placeholder=c>0?'còn '+fmt(c):'0');   // ô trống gợi ý sẵn số còn lại — Enter là điền
   $('#cl-cb').className=c?'neg':'ok';const b=$('#cl-ok');b.disabled=!!c;b.title=c?'Tổng các nhóm chưa bằng số tiền phiếu':''}
-async function luuChiaLuong(id){const x=S.cache.chi.find(c=>c.id===id),th=$('#cl-th').value,k=$('#cl-k').value;
+async function luuChiaLuong(id){const x=(S.cache.chi||[]).find(c=>c.id===id),th=$('#cl-th').value,k=$('#cl-k').value;
   const ds=$$('#cl-ds .cl-r').map(r=>({nhom:r.querySelector('[name=cl_n]').value.trim(),loai_id:+r.querySelector('[name=cl_l]').value||0,chia:r.querySelector('[name=cl_c]').value,so_tien:clSo(r.querySelector('[name=cl_t]').value)})).filter(d=>d.so_tien);
   if(!th)return alert('Chọn tháng hạch toán');if(!ds.length)return alert('Điền số tiền ít nhất 1 nhóm');
   const loi=ds.find(d=>!d.nhom||!d.loai_id||d.so_tien<0);if(loi)return alert(`Nhóm "${loi.nhom||'(chưa tên)'}": ghi tên, chọn loại chi, số tiền > 0`);
@@ -3311,7 +3311,7 @@ async function luuTuTru(){const f=$('#f'),v=n=>(f.querySelector('[name='+n+']').
   if(!confirm(`Ghi nhận ${fmt(t)} đ đã bị trừ từ ${(tk(o.tai_khoan_id)||{}).ten||''} ngày ${fmtD(o.ngay)} — phiếu thành Đã thanh toán ngay?`))return;
   const nid=await save('kt_chi_tu_tru',{p_dong:o},'Đã ghi nhận khoản tự trừ');if(nid)ctGuiMoi('chi',nid);await render()}
 // đánh dấu phiếu có sẵn (vd đồng bộ từ sheet đề nghị, phiếu cũ "Thiếu ảnh giao dịch"); phiếu chưa chi → hỏi TK bị trừ / loại chi / ngày rồi ghi luôn Đã thanh toán
-function danhDauTuTru(id,bo){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+function danhDauTuTru(id,bo){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   if(bo){if(confirm('Bỏ đánh dấu tài khoản tự trừ? Phiếu giữ trạng thái hiện tại.'))return guiTuTru(id,{},true);return}
   if(x.trang_thai==='da_tt'){if(confirm('Đánh dấu phiếu là tài khoản tự trừ (phí ngân hàng / phí vận chuyển)? Phiếu không còn bị nhắc thiếu ảnh giao dịch.'))guiTuTru(id,{});return}
   const tks=tkOn().filter(t=>t.loai!=='tien_mat'),hom=homNay();
@@ -3335,7 +3335,7 @@ const viecCuaToi=x=>laThuQuyThuan()?x.trang_thai==='cho_tt'&&!x.lap_lenh_luc&&tk
   :((chiDuyet()||chiGD())&&['cho_duyet','cho_gd'].includes(x.trang_thai))||(x.trang_thai==='cho_tt'&&(x.lap_lenh_luc?chiDuyet()||chiGD():chiTien(x)));
 // 20/10 (kế toán): thủ quỹ chỉ LẬP lệnh trên TK ngân hàng — người duyệt lệnh bấm "Đã duyệt lệnh" mới tính đã chi (ngày tiền đi thật)
 const laNH=x=>(tk(x.tai_khoan_id)||{}).loai==='ngan_hang',tqLapLenh=x=>x.trang_thai==='cho_tt'&&laNH(x)&&tkTQ(x)&&chiTQ()&&!chiDuyet()&&!chiGD();
-async function lapLenh(id,huy){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+async function lapLenh(id,huy){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   try{if(!huy){const ftt=$('#ftt');if(ftt){const o={...x};['tao_luc','sua_luc','duyet_luc','ngay_tt','trang_thai'].forEach(k=>delete o[k]);Object.assign(o,formData(ftt));delete o.ngay_tt;await rpc('kt_luu_chi',{p_dong:o})}}
     await rpc('kt_lap_lenh',{p_id:id,p_huy:!!huy});toast(huy?'Đã huỷ đánh dấu lập lệnh':'Đã báo kế toán duyệt lệnh');dongChiCT();S.cache={};await render()}catch(e){alert(e.message)}}
 // 20/10 (kế toán): thủ quỹ xác nhận đã nhận tiền vào két (thu / điều chuyển từ 20/10)
@@ -3359,7 +3359,7 @@ function nutNhanh(x){const dy=chiDuyet(),gd=chiGD(),t=x.trang_thai,b=(tt,nhan,cl
 // 16/10 kế toán: phiếu chưa có chứng từ đi kèm thì chưa duyệt
 const coCT=x=>+x.so_ct>0||(x.chung_tu||[]).some(u=>/^https?:/.test(u))||/Tách từ PC\d{6}/.test(x.ghi_chu||'');   // 24/10: phiếu tách dùng chứng từ phiếu gốc   // file trên app hoặc link Drive cũ (anh 16/10: không kéo được ảnh thì gắn link)
 async function duyetNhanh(id,tt,im){
-  const x=S.cache.chi.find(c=>c.id===id);if(!x)return false;
+  const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return false;
   // 10/11/2026 anh: "bỏ quy tắc này đi, cho duyệt bình thường" — không chặn duyệt khi phiếu chưa có chứng từ (vẫn hiện ở dải Cần chú ý → Thiếu chứng từ). — Monsieur Claude
   if(tt==='cho_tt'&&['cho_duyet','cho_gd'].includes(x.trang_thai)&&!x.tai_khoan_id){if(im)throw new Error('chưa chọn tài khoản đi tiền');xemChi(x.id);toast('Chọn tài khoản đi tiền rồi bấm Xác nhận');return false}
   if(!im&&(tt==='tu_choi'||tt==='cho_duyet')&&!confirm(`${tt==='tu_choi'?'Từ chối':'Trả lại kế toán'} phiếu ${'PC'+String(x.id).padStart(6,'0')} · ${fmt(x.so_tien)} đ?`))return false;
@@ -3369,7 +3369,7 @@ async function duyetNhanh(id,tt,im){
 // chọn nhiều phiếu → duyệt 1 lần
 function chonChi(id,on){const s=S.f.chi_sel=S.f.chi_sel||[];const i=s.indexOf(id);if(on&&i<0)s.push(id);if(!on&&i>=0)s.splice(i,1);veThanhChon()}
 function chonHetChi(on){const ids=$$('#chi-bang tr[data-id]').map(r=>+r.dataset.id);S.f.chi_sel=on?ids:[];$$('#chi-bang .cb-chon').forEach(c=>c.checked=on);veThanhChon()}
-function veThanhChon(){const el=$('#chi-chon');if(!el)return;const ds=(S.f.chi_sel||[]).map(id=>S.cache.chi.find(c=>c.id===id)).filter(Boolean);
+function veThanhChon(){const el=$('#chi-chon');if(!el)return;const ds=(S.f.chi_sel||[]).map(id=>(S.cache.chi||[]).find(c=>c.id===id)).filter(Boolean);
   if(!ds.length){el.innerHTML='';el.style.display='none';return}
   const kt=[],gd=ds.filter(x=>['cho_duyet','cho_gd'].includes(x.trang_thai)&&(chiDuyet()||chiGD())),tc=ds.filter(x=>(x.trang_thai==='cho_duyet'&&(chiDuyet()||chiGD()))||(x.trang_thai==='cho_gd'&&chiGD()));
   // 21/10 kế toán: tick chọn nhiều phiếu cũng theo luồng mới — duyệt lệnh hàng loạt, tự chi hàng loạt
@@ -3386,7 +3386,7 @@ function veThanhChon(){const el=$('#chi-chon');if(!el)return;const ds=(S.f.chi_s
 // 12/11 anh (kế toán hỏi "2 phiếu vừa tách ra 2 nguồn thanh toán, giờ gộp vào thế nào") → "thêm chức năng gộp phiếu": tick ≥ 2 phiếu cùng người thụ hưởng,
 // cùng bước, chưa chi → "Gộp n phiếu": chọn phiếu giữ lại + tài khoản đi tiền + nội dung → kt_gop_chi (số tiền cộng, HĐ / chứng từ chuyển sang, phiếu kia xoá mềm). — Monsieur Claude
 const gopNd=x=>String(x.noi_dung||'').replace(/ — chi từ .+$/,'');
-function gopPhieu(){const ds=(S.f.chi_sel||[]).map(id=>S.cache.chi.find(c=>c.id===id)).filter(Boolean).sort((a,b)=>a.id-b.id);
+function gopPhieu(){const ds=(S.f.chi_sel||[]).map(id=>(S.cache.chi||[]).find(c=>c.id===id)).filter(Boolean).sort((a,b)=>a.id-b.id);
   if(ds.length<2)return alert('Chọn ít nhất 2 phiếu để gộp');
   const ly=ds.some(x=>!['cho_duyet','cho_gd','cho_tt'].includes(x.trang_thai))?'Chỉ gộp phiếu chưa chi tiền'
     :new Set(ds.map(x=>x.trang_thai)).size>1?'Các phiếu đang ở bước duyệt khác nhau — đưa về cùng bước rồi gộp'
@@ -3399,7 +3399,7 @@ function gopPhieu(){const ds=(S.f.chi_sel||[]).map(id=>S.cache.chi.find(c=>c.id=
       ${ds.map(x=>`<tr><td class="nw">${so(x)}</td><td class="ten">${esc(x.noi_dung||'')}</td><td class="nw">${esc((tk(x.tai_khoan_id)||{}).ten||'–')}</td><td class="num">${fmt(x.so_tien)}</td></tr>`).join('')}
       <tr class="tong"><td colspan="3"><b>Sau khi gộp</b></td><td class="num"><b>${fmt(sumBy(ds,x=>x.so_tien))}</b></td></tr></table></div>
     <div class="form" id="fgop" style="grid-template-columns:1fr 1fr">
-      <label>Giữ lại phiếu<select name="giu" onchange="const x=S.cache.chi.find(c=>c.id===+this.value);$('#fgop [name=tk]').value=x.tai_khoan_id||'';$('#fgop [name=nd]').value=gopNd(x)">${ds.map(x=>`<option value="${x.id}" ${x.id===giu.id?'selected':''}>${so(x)}</option>`).join('')}</select></label>
+      <label>Giữ lại phiếu<select name="giu" onchange="const x=(S.cache.chi||[]).find(c=>c.id===+this.value);$('#fgop [name=tk]').value=x.tai_khoan_id||'';$('#fgop [name=nd]').value=gopNd(x)">${ds.map(x=>`<option value="${x.id}" ${x.id===giu.id?'selected':''}>${so(x)}</option>`).join('')}</select></label>
       <label>Tài khoản đi tiền<select name="tk"><option value="">— chưa chọn —</option>${opts(tkOn(),giu.tai_khoan_id)}</select></label>
       <label style="grid-column:1/-1">Nội dung<input name="nd" value="${esc(gopNd(giu))}"></label></div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">Hoá đơn, chứng từ chuyển sang phiếu giữ lại; phiếu còn lại bị xoá (còn trong nhật ký).</div>
@@ -3408,13 +3408,13 @@ async function luuGop(){const o=formData($('#fgop')),ids=(S.f.chi_sel||[]).slice
   try{const r=await rpc('kt_gop_chi',{p_ids:ids,p_giu:+o.giu,p_tk:o.tk?+o.tk:null,p_noi_dung:o.nd});closeModal();S.f.chi_sel=[];
     toast('Đã gộp vào PC'+String(r.giu).padStart(6,'0')+' · '+fmt(r.so_tien));S.cache={};await render()}catch(e){alert(e.message)}}
 async function duyetLoat(tt){
-  const ds=(S.f.chi_sel||[]).map(id=>S.cache.chi.find(c=>c.id===id)).filter(x=>x&&(tt==='cho_gd'?x.trang_thai==='cho_duyet':tt==='cho_tt'?['cho_duyet','cho_gd'].includes(x.trang_thai)&&(chiDuyet()||chiGD()):['cho_duyet','cho_gd'].includes(x.trang_thai)));
+  const ds=(S.f.chi_sel||[]).map(id=>(S.cache.chi||[]).find(c=>c.id===id)).filter(x=>x&&(tt==='cho_gd'?x.trang_thai==='cho_duyet':tt==='cho_tt'?['cho_duyet','cho_gd'].includes(x.trang_thai)&&(chiDuyet()||chiGD()):['cho_duyet','cho_gd'].includes(x.trang_thai)));
   const ten={cho_gd:'Kế toán xác nhận lượt 1',cho_tt:'Xác nhận',tu_choi:'Từ chối'}[tt];
   if(!ds.length||!confirm(`${ten} cho ${ds.length} phiếu, tổng ${fmt(sumBy(ds,x=>x.so_tien))} đ?`))return;
   let ok=0;const loi=[];
   for(const x of ds){try{await duyetNhanh(x.id,tt,true);ok++}catch(e){loi.push(('PC'+String(x.id).padStart(6,'0'))+': '+e.message)}}
   S.f.chi_sel=[];toast(`${ten}: ${ok}/${ds.length} phiếu`);if(loi.length)alert('Chưa xử lý được:\n'+loi.join('\n'));render()}
-const chiSel=f=>(S.f.chi_sel||[]).map(id=>S.cache.chi.find(c=>c.id===id)).filter(x=>x&&f(x));
+const chiSel=f=>(S.f.chi_sel||[]).map(id=>(S.cache.chi||[]).find(c=>c.id===id)).filter(x=>x&&f(x));
 const sachO=x=>{const o={...x};['tao_luc','sua_luc','duyet_luc','kiem_luc'].forEach(k=>delete o[k]);return o};
 async function chayLoat(ds,lam,ten){let ok=0;const loi=[];for(const x of ds){try{await lam(x);ok++}catch(e){loi.push('PC'+String(x.id).padStart(6,'0')+': '+e.message)}}
   S.f.chi_sel=[];toast(`${ten}: ${ok}/${ds.length} phiếu`);if(loi.length)alert('Chưa xử lý được:\n'+loi.join('\n'));S.cache={};render()}
@@ -3545,12 +3545,12 @@ const loaiCC=()=>{const ds=[],them=(cha,cap)=>S.dm.loai.filter(l=>l.hoat_dong&&l
   loai('chi').forEach(c=>{ds.push(c);them(c,1)});return ds};
 const loaiV=x=>x.loai_con_id&&x.loai_con_id!==x.loai_id?x.loai_con_id:x.loai_id,loaiGoc=id=>{let l=lo(id);while(l&&l.cha_id)l=lo(l.cha_id);return l?l.id:id};
 const selLoaiCC=x=>`<span class="ld-cc"><select class="m-in ld-sel ${x.loai_id?'':'trong'}" title="Loại chi · mục con" onclick="event.stopPropagation()" onchange="doiLoaiCC(${x.id},this)">${opts(loaiCC(),loaiV(x),'Chưa phân loại')}</select>${x.loai_id&&!x.loai_con_id&&conCuaLoai(x.loai_id).length?pill('KXĐ','vio'):''}</span>`;
-async function doiLoaiCC(id,el){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;const v=+el.value;if(!v)return;
+async function doiLoaiCC(id,el){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;const v=+el.value;if(!v)return;
   if(loaiGoc(v)===x.loai_id&&v!==x.loai_id&&gdSuaCon())return datLoaiCon(id,v,1);   // cùng nhóm cha → chỉ đặt mục con
   if(chiDuyet())return doiLoaiChi(id,el);   // đổi nhóm cha: kt_luu_chi (trigger tách cha + con)
   alert('Đổi nhóm cha cần quyền kế toán');if(el.tagName)el.value=loaiV(x)||''}
 const selLoaiChi=x=>`<select class="m-in ld-sel ${x.loai_id?'':'trong'}" title="${nhomKiotChi(x)?'Nhóm trên Kiot: '+esc(nhomKiotChi(x)):'Đổi loại chi'}" onclick="event.stopPropagation()" onchange="doiLoaiChi(${x.id},this)">${(()=>{const L=loai('chi');return opts([...L,...S.dm.loai.filter(l=>l.id===x.loai_id&&!L.some(z=>z.id===l.id))],x.loai_id,'Chưa phân loại')})()}</select>`;   // 19/11: loại đang gắn mà không nằm trong danh sách chọn (vd Chi thanh toán tiền hàng, Hoàn hàng… không có mã) vẫn hiện đúng, không thành "Chưa phân loại"
-async function doiLoaiChi(id,el){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+async function doiLoaiChi(id,el){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   const o={...x};delete o.tao_luc;delete o.sua_luc;delete o.duyet_luc;delete o.kiem_luc;o.loai_id=el.value?+el.value:null;
   if(!o.loai_id&&x.trang_thai==='da_tt'&&!x.khong_hach_toan){alert('Phiếu đã thanh toán phải có loại chi');el.value=x.loai_id||'';return}
   if(el.tagName)el.disabled=true;try{await rpc('kt_luu_chi',{p_dong:o});const g=o.loai_id?loaiGoc(o.loai_id):null;x.loai_con_id=g&&g!==o.loai_id?o.loai_id:g===x.loai_id?x.loai_con_id:null;x.loai_id=g;if(el.classList)el.classList.toggle('trong',!o.loai_id);toast('Đã đổi loại chi');render()}
@@ -3605,10 +3605,10 @@ function ndCkO(x,nd,chep){const so='PC'+String(x.id).padStart(6,'0'),b='height:2
     <div class="muted" style="font-size:11px">Sửa / xoá tuỳ ý, kể cả số phiếu · tự bỏ dấu · Enter để lưu</div>`;
   return esc(nd)+(nd.length>25?`<div class="muted" style="font-size:11px">${nd.length} ký tự — app ngân hàng cắt bớt khi quét QR thì bấm Chép để dán đủ</div>`:'')+(chep?` <button class="m-btn out" style="${b}" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(nd))}).then(()=>toast('Đã chép nội dung — dán vào ô nội dung khi chuyển'),()=>toast('Không chép được — gõ tay'))">Chép</button>`:'')
     +(ndCkSua(x)?` <button class="m-btn out" style="${b}" title="Sửa nội dung chuyển khoản" onclick="suaNdCk(${x.id},1)">${IC_SUA} Sửa</button>`:'')}
-async function luuNdCk(id){const x=S.cache.chi.find(c=>c.id===id),i=document.getElementById('ndck-'+id);if(!x||!i)return;
+async function luuNdCk(id){const x=(S.cache.chi||[]).find(c=>c.id===id),i=document.getElementById('ndck-'+id);if(!x||!i)return;
   const v=ndSach(i.value);
   try{x.noi_dung_ck=await rpc('kt_sua_nd_ck',{p_id:id,p_nd:v,p_tron:true});x.nd_ck_tron=!!v;toast(v?'Đã lưu nội dung chuyển khoản — mã QR đã cập nhật':'Đã bỏ nội dung sửa — dùng số phiếu + nội dung chi');suaNdCk(id,0)}catch(e){alert(e.message)}}
-function suaNdCk(id,bat){const x=S.cache.chi.find(c=>c.id===id),w=document.getElementById('qrw-'+id);S.f.nd_sua=bat?id:null;if(!x)return;if(!w)return xemChi(id);
+function suaNdCk(id,bat){const x=(S.cache.chi||[]).find(c=>c.id===id),w=document.getElementById('qrw-'+id);S.f.nd_sua=bat?id:null;if(!x)return;if(!w)return xemChi(id);
   w.outerHTML=qrChi(x);if(bat){const i=document.getElementById('ndck-'+id);if(i){i.focus();i.select()}}}
 
 // Phiếu hoàn quỹ ngoài cửa hàng (15/10): kê phiếu Kiot chi từ Quỹ ngoài trong đợt — chi phí ghi 1 lần ở phiếu này
@@ -6366,7 +6366,7 @@ async function luuChi(id){const o=docChi();o.id=id;if(o.so_tien<0)return alert('
   // 16/10/2026: hoá đơn về đâu · tạm ứng · tháng hạch toán (hàm riêng kt_chi_bo_sung)
   if(nid){const cu=cuBS;if(!id||bs.hd_ve!==(cu.hd_ve||'')||bs.la_tam_ung!==!!cu.la_tam_ung||bs.thang_ht!==(cu.thang_ht||''))
     try{await rpc('kt_chi_bo_sung',{p_id:nid,p_dong:bs})}catch(e){alert('Phiếu đã lưu, nhưng chưa lưu được Hoá đơn về / Tạm ứng / Tháng hạch toán: '+e.message)}}
-  if(!id)ctGuiMoi('chi',nid);await reloadDm();await render();if(!id&&nid&&S.cache.chi&&S.cache.chi.find(c=>c.id===nid))xemChi(nid)}
+  if(!id)ctGuiMoi('chi',nid);await reloadDm();await render();if(!id&&nid&&S.cache.chi&&(S.cache.chi||[]).find(c=>c.id===nid))xemChi(nid)}
 // Ô NGHI SAI LOẠI (anh chốt 09/10: từ ngày áp dụng app, loại chi khác luật chốt → báo, kế toán tự quyết)
 function oLoai(x){const dy=chiDuyet();return `<div class="panel" style="margin-bottom:12px;border-color:var(--bad);font-size:12.5px"><b style="color:var(--bad)">Nghi sai loại chi</b> — đang chọn <b>${esc((lo(x.loai_id)||{}).ten||'')}</b>, theo luật "${esc(x.nghi_loai.luat)}" nên là <b>${esc(x.nghi_loai.loai)}</b>.
   ${dy?`<div style="margin-top:8px;display:flex;gap:6px"><button class="btn sm pri" onclick="xuLyLoai(${x.id},true)">Đổi sang ${esc(x.nghi_loai.loai)}</button><button class="btn sm" onclick="xuLyLoai(${x.id},false)">✓ Giữ loại hiện tại</button></div>`:''}</div>`}
@@ -6390,7 +6390,8 @@ function pcBuoc(x,nhom){const ds=luongChi(x);
 function xemChi(id){
   // 16/10/2026 (anh): phiếu chi mở thành CỬA SỔ LỚN (như app MKT), 1 màn đủ thông tin — trái: đề nghị · người nhận + QR · phân bổ · thanh toán · hoá đơn;
   // phải: luồng duyệt · chứng từ · lịch sử. Nút xử lý cố định ở chân cửa sổ.
-  const x=S.cache.chi.find(c=>c.id===id);if(!x)return;const g=coGhi('chi'),dy=chiDuyet(),gd=chiGD(),sua=chiSua(x),hdG=g||(can('chi_tt')&&x.trang_thai==='da_tt');
+  // 22/12: mở từ trang khác (P&L…) rồi Lưu (chia lương, tách phiếu…) → S.cache={} + render trang đó → bộ nhớ phiếu chi trống → tự nạp lại rồi mở (trước báo "reading 'find'") — Monsieur Claude
+  const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x){if(!S.cache.chi&&!xemChi.nap){xemChi.nap=1;plMoPhieu(id).finally(()=>xemChi.nap=0)}return}const g=coGhi('chi'),dy=chiDuyet(),gd=chiGD(),sua=chiSua(x),hdG=g||(can('chi_tt')&&x.trang_thai==='da_tt');
   const so='PC'+String(x.id).padStart(6,'0'),l=lo(x.loai_id)||{},t=tk(x.tai_khoan_id)||{};
   const kv=rows=>`<div class="m-kv">${rows.map(([a,b])=>`<div>${a}</div><div>${b||'-'}</div>`).join('')}</div>`;
   const o=(a,b,full)=>`<div class="pc-o${full?' full':''}"><span>${a}</span><div>${b||'<span class="muted">—</span>'}</div></div>`;
@@ -6475,9 +6476,9 @@ async function veTUChi(x){const el=$('#pc-tu-'+x.id);if(!el)return;let ds,hc;try
       :c?`<div class="muted" style="font-size:12px;margin-bottom:6px">Nối phiếu này vào phiếu / khoản tạm ứng của người ứng, xác nhận tiền đã về thì khoản ứng mới clear.</div>${g?`<button class="m-btn pri" style="height:28px;font-size:11.5px" onclick="formXNHU(null,${x.id})">Nối vào phiếu tạm ứng & xác nhận tiền về</button>`:''}`:'<div class="muted">Phiếu đã xử lý.</div>'}
   el.innerHTML=`<section class="pc-c"><h4><span>${x.la_tam_ung?'Tạm ứng · hoàn ứng':'Nối vào phiếu tạm ứng'}</span></h4>${h}</section>`}
 // Hoá đơn đỏ: chọn ngay trong cửa sổ phiếu, lưu luôn (16/10)
-async function doiTKChi(id,chon){const v=+(chon||($('#doi-tk')||{}).value);if(!v)return alert('Chọn tài khoản');const x=S.cache.chi.find(c=>c.id===id);if(x&&x.tai_khoan_id===v)return;
+async function doiTKChi(id,chon){const v=+(chon||($('#doi-tk')||{}).value);if(!v)return alert('Chọn tài khoản');const x=(S.cache.chi||[]).find(c=>c.id===id);if(x&&x.tai_khoan_id===v)return;
   try{await rpc('kt_doi_tk_chi',{p_id:id,p_tk:v});if(x)x.tai_khoan_id=v;S.f.chi_doi=1;toast('Đã đổi tài khoản đi tiền — đã báo người chi');xemChi(id)}catch(e){alert(e.message)}}
-async function doiHDChi(id,v,ngay){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+async function doiHDChi(id,v,ngay){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   const o={co_hd_do:v!=='khong',hd_do_nhan:v==='da'};if(v==='da')o.ngay_nhan_hd=ngay||x.ngay_nhan_hd||homNay();
   try{await rpc('kt_dat_hd_do',{p_id:id,p_trang:v,p_ngay:o.ngay_nhan_hd||null});Object.assign(x,{co_hd_do:o.co_hd_do,hd_do_nhan:o.hd_do_nhan,ngay_nhan_hd:o.ngay_nhan_hd||x.ngay_nhan_hd});
     S.f.chi_doi=1;toast(v==='khong'?'Không cần hoá đơn':v==='da'?'Đã nhận hoá đơn':'Cần hoá đơn — chưa nhận');xemChi(id)}catch(e){alert(e.message);xemChi(id)}}
@@ -6509,7 +6510,7 @@ ${dong('Người đề nghị',esc(x.nguoi_de_nghi||''))}${dong('Bộ phận',es
 <p style="margin:14pt 0 0">Tôi đã nhận đủ số tiền nêu trên.</p>
 <table style="border:none;margin-top:18pt"><tr><td style="border:none;width:50%"></td><td style="border:none;text-align:center"><i>${ngay}</i><br><b>NGƯỜI NHẬN TIỀN</b><br><i style="font-size:11pt">(Ký, ghi rõ họ tên)</i><br><br><br><br><br><br>${esc(nhan)}</td></tr></table>
 <\/body><\/html>`}
-function xuatPhieuChi(id){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;
+function xuatPhieuChi(id){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;
   const b=new Blob(['﻿',phieuChiHtml(x)],{type:'application/msword'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download='PC'+String(x.id).padStart(6,'0')+'_xac-nhan-nhan-tien.doc';document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Đã xuất phiếu Word — mở bằng Word để in ký nhận')}
@@ -6647,7 +6648,7 @@ function pbDoc(x){const t=x.so_tien,ds=($('#pbf')||{dataset:{}}).dataset.ds;
     for(let k=0;k<n;k++){const d=new Date(+tu.slice(0,4),+tu.slice(5,7)-1+k,1);thg.push({thang:ymd(d).slice(0,7),so_tien:k===n-1?t-m*(n-1):m})}}
   else if(tu&&x.ngay_tt&&tu!==x.ngay_tt.slice(0,7))thg=[{thang:tu,so_tien:t}];
   return {pb,thg}}
-async function luuPhieu(id,tt){const x=S.cache.chi.find(c=>c.id===id);if(!x)return;const viec=[];
+async function luuPhieu(id,tt){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return;const viec=[];
   // 22/10 kế toán: xác nhận chuyển bước thì phải chọn xong hạch toán — P&L: phân bổ đơn vị + loại chi; không hạch toán: loại chi
   {const h=$('#pc-ht'),pl=$('#pc-loai');if(h&&['cho_gd','cho_tt'].includes(tt)&&x.trang_thai==='cho_duyet'){
     if(h.value!=='ca_nhan'&&pl&&!pl.value)return alert('Chọn loại chi');
@@ -6679,7 +6680,7 @@ async function luuPhieu(id,tt){const x=S.cache.chi.find(c=>c.id===id);if(!x)retu
   const pl=$('#pc-loai'),pcc=$('#pc-con'),lcon=pcc&&pcc.value?+pcc.value:0,loaiDoi=!!pl&&$('#pc-ht').value!=='ca_nhan'&&!!pl.value&&(+pl.value!==+(x.loai_id||0)||(!!lcon&&lcon!==+(x.loai_con_id||0)));
   if(tt||$('#ftt')||loaiDoi)return doiTTChi(id,tt);   // tài khoản / loại chi / ngày TT / người nhận + chuyển bước (lưu, đóng cửa sổ)
   closeModal();S.cache={};toast(viec.length?'Đã lưu: '+viec.join(', '):'Không có thay đổi');await render()}
-async function luuPhanBo(id){const x=S.cache.chi.find(c=>c.id===id),t=x.so_tien;
+async function luuPhanBo(id){const x=(S.cache.chi||[]).find(c=>c.id===id),t=x.so_tien;
   const ds=($('#pbf')||{dataset:{}}).dataset.ds;   // chia theo doanh số → giữ dấu tháng, lịch kt-pb-ds chia lại mỗi đêm
   const pb=DV_CP.map(([i])=>({don_vi_id:i,so_tien:so(($('[name=pb_'+i+']')||{}).value)||0,...(ds?{ds}:{})})).filter(p=>p.so_tien);
   if(Math.abs(sumBy(pb,p=>p.so_tien)-t)>1)return alert('Tổng chia cho đơn vị phải bằng '+fmt(t));
@@ -6693,7 +6694,7 @@ function hienChiCT(id,html){const m=modal(`<div class="pc">${html}</div>`);m.cla
   setTimeout(()=>{if(typeof pbTong==='function')pbTong()},0)}
 function dongChiCT(){S.f.chi_chon=null;S.f.nd_sua=null;closeModal()}
 async function doiTTChi(id,tt){
-  const x=S.cache.chi.find(c=>c.id===id);
+  const x=(S.cache.chi||[]).find(c=>c.id===id);
   const o={...x};delete o.tao_luc;delete o.sua_luc;delete o.duyet_luc;
   const ftt=$('#ftt');if(ftt)Object.assign(o,formData(ftt));
   const fhd=$('#fhd');if(fhd)Object.assign(o,formData(fhd));
@@ -8246,7 +8247,7 @@ async function vayGan(loai,id,c){const cu=new Set((S.cache.vay||[]).map(x=>+x.id
   if(c.moi&&cu.has(+v))toast('Tên trùng khoản vay đang có — đã gắn vào khoản đó, không tạo khoản mới');return v}   // 19/11: kt_gan_vay gộp theo tên
 function vayTomTat(vid){const v=(S.cache.vay||[]).find(z=>z.id===+vid);if(!v)return '';const n=(v.nhan||[]).length;
   return `<div class="muted" style="font-size:12px;margin-top:6px">${n} lần nhận tiền · ${fmt(v.tong_nhan)} · dư nợ ${fmt(duNo(v))} · <span class="m-link" onclick="dongChiCT();S.f.vay_chon=${v.id};go('vay')">Mở khoản vay</span></div>`}
-async function pcGanVay(id){const x=S.cache.chi.find(c=>c.id===id),c=vayChonDoc('pc');if(!x||!c)return;if(c.loi)return alert(c.loi);
+async function pcGanVay(id){const x=(S.cache.chi||[]).find(c=>c.id===id),c=vayChonDoc('pc');if(!x||!c)return;if(c.loi)return alert(c.loi);
   if(!c.moi&&(c.vay||null)===(x.vay_id||null))return;
   try{x.vay_id=await vayGan('chi',id,c);toast(x.vay_id?'Đã gắn khoản vay':'Đã bỏ gắn khoản vay');xemChi(id)}catch(e){alert(e.message)}}
 // 19/11 kế toán: "2 phiếu chi khác nhau cùng 1 khoản vay nhưng nó không hiểu để gộp" → gộp khoản trùng vào khoản giữ lại (kt_vay_gop: phiếu, lần nhận, lần trả chuyển sang, số tiền vay cộng lại)
