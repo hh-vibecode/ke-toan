@@ -5,10 +5,11 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const { taoTam, xoaTam } = require('./tk-tam');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', VAI = process.argv[2] || 'admin';
+const [PH, TONG] = (process.argv[3] || '1/1').split('/').map(Number), TEN = 'tam-qa' + (TONG > 1 ? '-g' + PH : '');   // 22/12: chia phần chạy song song, vd "admin 2/4" (mỗi phần 1 TK tạm riêng)
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const tk = VAI === 'admin' ? await taoTam('tam-qa', 'admin', ['*'], 'THỬ HỆ THỐNG Kế toán')
-    : await taoTam('tam-qa', 'nhan_vien', ['chi_de_nghi', 'tong_quan'], 'THỬ HỆ THỐNG Nhân viên');
+  const tk = VAI === 'admin' ? await taoTam(TEN, 'admin', ['*'], 'THỬ HỆ THỐNG Kế toán')
+    : await taoTam(TEN, 'nhan_vien', ['chi_de_nghi', 'tong_quan'], 'THỬ HỆ THỐNG Nhân viên');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-')), tep = path.join(dir, 'app.html');
   let html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   // bẫy lỗi + tự đồng ý hộp xác nhận (không bấm Lưu nên không ghi gì) + ghi lỗi rpc
@@ -30,7 +31,7 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
     const ev = async (expr) => { const r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : undefined; };
     await cdp('Page.enable'); await cdp('Runtime.enable');
     await cdp('Page.navigate', { url: 'file:///' + tep.replace(/\\/g, '/') + '#tong_quan' }); await ngu(7000);
-    const trang = await ev(`Object.keys(PAGES).filter(k=>coXem(k))`);
+    const trang = (await ev(`Object.keys(PAGES).filter(k=>coXem(k))`)).filter((k, i) => i % TONG === PH - 1);
     const dauLoi = async () => ev(`(()=>{const a=window.__qa.splice(0);return a})()`);
     // tự kiểm bộ bắt lỗi: cố ý gây 1 lỗi JS + 1 lỗi rpc — phải bắt được 2
     await ev(`setTimeout(()=>{throw new Error('qa-tu-kiem')},0);rpc('kt_khong_co_ham').catch(()=>{})`); await ngu(2500);
@@ -53,8 +54,8 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
         const loi = await dauLoi(); if (loi.length) kq.push({ k, kieu: 'tab ' + (i + 1), loi, giay: '-', treo: false, tran: 0 }); }
     }
     // mở thử mọi form nhập (không bấm Lưu)
-    for (const [p, fn] of [['chi','formChi()'],['chi','xemKiotLe()'],['thu','formThu()'],['dieu_chuyen','formDC()'],['tam_ung','formTU()'],['vay','formVay()'],['dong_tien','formKiemKet()'],
-      ['bc_ngan_sach','formNganSach("2026-10")'],['kho_thue','formDCT("",0)'],['tong_quan','moDeXuat()'],['khoa_ky','xemKK(S.cache.kk[1].thang)'],['tam_ung','S.cache.tu[0]&&formTUHoan(S.cache.tu[0].id)'],['vay','S.cache.vay[0]&&formVayNhan(S.cache.vay[0].id)'],['vay','S.cache.vay[0]&&formVayTra(S.cache.vay[0].id)']]) {
+    for (const [p, fn] of [['chi','formChi()'],['thu','formThu()'],['dieu_chuyen','formDC()'],['tam_ung','formTU()'],['vay','formVay()'],['dong_tien','formKiemKet()'],
+      ['bc_ngan_sach','formNganSach("2026-10")'],['kho_thue','formDCT("",0)'],['khoa_ky','xemKK(S.cache.kk[1].thang)'],['tam_ung','S.cache.tu[0]&&formTUHoan(S.cache.tu[0].id)'],['vay','S.cache.vay[0]&&formVayNhan(S.cache.vay[0].id)'],['vay','S.cache.vay[0]&&formVayTra(S.cache.vay[0].id)']]) {
       if (!trang.includes(p)) continue; await ev(`go('${p}')`); await ngu(4000);
       const e = await ev(`(async()=>{try{await ${fn};return ''}catch(x){return x.message}})()`); await ngu(1500);
       const loi = await dauLoi(); const mo = await ev(`!!document.querySelector('#modal, .m-pn-b, #gt-body')`);
@@ -71,10 +72,10 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
   } catch (e) { kq.push({ k: 'MÁY KIỂM THỬ', kieu: 'lỗi', loi: [['qa', e.message]], giay: '-', treo: false, tran: 0 }); }
   finally {
     try { ws && ws.close(); } catch (e) {} ed.kill(); require('./tat-trinh-duyet')(dir);   // 17/11: tắt CẢ CÂY tiến trình Edge (ed.kill chỉ tắt tiến trình gốc → sót tiến trình con, máy cạn bộ nhớ) await ngu(800);
-    await xoaTam('tam-qa'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+    await xoaTam(TEN); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
   }
   const xau = kq.filter(x => x.treo || (x.loi && x.loi.length) || x.tran > 2);
-  console.log(`VAI ${VAI}: ${kq.length} lượt kiểm · ${xau.length} lượt có vấn đề`);
+  console.log(`VAI ${VAI} ${PH}/${TONG}: ${kq.length} lượt kiểm · ${xau.length} lượt có vấn đề`);
   for (const x of xau) console.log(`- [${x.k} · ${x.kieu}] ${x.treo ? 'TREO "Đang tải" > 15s ' : ''}${x.tran > 2 ? 'tràn ngang ' + x.tran + 'px ' : ''}${(x.loi || []).map(l => l[0] + ': ' + l[1]).join(' | ')}`);
   const cham = kq.filter(x => +x.giay > 6).map(x => x.k + ' ' + x.kieu + ' ' + x.giay + 's');
   if (cham.length) console.log('Chậm > 6s:', cham.join(' · '));

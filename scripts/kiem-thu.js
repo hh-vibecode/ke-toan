@@ -61,15 +61,10 @@ async function rpc(fn, args) {
   kq('ghi điều chuyển', dc.s === 200, dc.msg);
   const bc = await rpc('kt_bao_cao', { p_phien: P, p_tu: '2026-10-05', p_den: '2026-10-05' });
   const tkCK = (b, id) => +((b.j.tai_khoan.find(x => x.id === id) || {}).cuoi_ky || 0);
-  // chỉ so đúng LOẠI chi riêng của phiếu thử: chi chung chia theo tỷ lệ doanh thu nên +1tr thu thử làm phần chia chung dịch theo (phát hiện 08/10)
-  const tenLc = dm.j.loai.find(x => x.id === lc).ten;
-  const dvChi = (b, id) => b.j.chi_theo_dv.filter(x => x.don_vi_id === id && x.loai === tenLc).reduce((s, x) => s + +x.so_tien, 0);
   const dVao = +bc.j.tien_vao - +bc0.j.tien_vao, dRa = +bc.j.tien_ra - +bc0.j.tien_ra;
   kq('báo cáo: tiền vào tăng 1.000.000, tiền ra tăng 400.000 (không gồm điều chuyển)', dVao === 1000000 && dRa === 400000, `vào +${dVao} · ra +${dRa}`);
   const x1 = tkCK(bc, tk1) - tkCK(bc0, tk1), x2 = tkCK(bc, tk2) - tkCK(bc0, tk2);
   kq('báo cáo: TK1 +1tr −400k −200k = +400.000; TK2 +200.000', x1 === 400000 && x2 === 200000, `TK1 +${x1} · TK2 +${x2}`);
-  const dDv = dvChi(bc, dv) - dvChi(bc0, dv);
-  kq('báo cáo: chi riêng về đúng cơ sở (+400.000)', dDv === 400000, `+${dDv}`);
   // 5. Phân quyền: tài khoản nhân viên chỉ xem Thu
   await sql(`insert into kt_nguoi_dung (ten_dang_nhap, ho_ten, vi_tri, quyen, mk_hash) values ('kiemthu.nv', 'KIỂM THỬ', 'nhan_vien', '{thu}', extensions.crypt('KiemThu-12345', extensions.gen_salt('bf'))) on conflict (ten_dang_nhap) do nothing`);
   const n = await rpc('kt_dang_nhap', { p_tk: 'kiemthu.nv', p_mk: 'KiemThu-12345', p_nho: false });

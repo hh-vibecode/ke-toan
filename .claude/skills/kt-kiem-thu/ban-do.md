@@ -22,10 +22,10 @@ Ngoài menu: form công khai `#de-nghi` (đề nghị thanh toán / đề xuất
 
 | Khoá | Tên | Tình trạng |
 |---|---|---|
-| `cong_no` | Công nợ (sheet cũ) | ẩn từ 08/10; bảng `kt_cong_no` 121 dòng cũ |
+| `cong_no` | Công nợ (sheet cũ) | ẩn từ 08/10; bảng `kt_cong_no` 121 dòng cũ; mã trang đã bỏ 22/12 |
 | `ban_hang`, `khach_hang`, `ncc`, `hang_hoa` | Kinh doanh (Kiot) | ẩn từ 14/10; hàm `kt_bc_ban_hang`, `kt_bc_hang` vẫn dùng ở Tổng quan |
-| `pl_thuc_thu` | P&L thực thu / thực chi (cũ) | thay bằng P&L mới; hàm `kt_bc_pl` còn sống |
-| `tai_san` | Tài sản & khấu hao | `kt_tai_san` 0 dòng |
+| `pl_thuc_thu` | P&L thực thu / thực chi (cũ) | thay bằng P&L mới; mã trang đã bỏ 22/12, hàm `kt_bc_pl` chỉ script dùng |
+| `tai_san` | Tài sản & khấu hao | `kt_tai_san` 0 dòng; mã trang đã bỏ 22/12 |
 | `dx_bs` | Bổ sung cửa hàng | 0 đề xuất |
 | `no_ncc` | Phải trả NCC | mở qua tab công nợ |
 | `vc_nd`, `po`, `bao_gia`, `lich_tt`, `ho_so_ncc` | chuyển hướng link cũ | giữ (rẻ) |
@@ -55,3 +55,5 @@ Hàm không nơi nào gọi (web / Edge / cron / trigger / hàm khác / view): t
 (cách làm: phiên 08/12 — tải `pg_get_functiondef` ra thư mục tạm, so tên bằng regex `(^|[^a-z0-9_])ten(?![a-z0-9_])`).
 08/12 có 16 hàm: kt_ung_vien_hd_vao, kt_loai_no, kt_luu_loai_no, kt_hd_pdf_bu, kt_nap_dcf, kt_ds_nap_thue, kt_chat_xoa, kt_ds_chung_tu_ky,
 kt_hkd_chi_nhanh, kt_chua_kiot, kt_luu_thu_muc, kt_luu_nhan_su, kt_hh_doi_chieu, kt_kiem_sao_luu, kt_dm_de_xuat, kt_kd_kiot.
+22/12: bỏ 70 khối JS không ai gọi trong index.html (dò bằng cây cú pháp: `scripts/tim-ma-chet.js`). Hàm máy chủ mất nơi gọi theo: kt_sb_an, kt_chi_tu_tru,
+kt_danh_dau_tu_tru, kt_xac_nhan_loai, kt_ghep_chi_kiot, kt_tao_chi_tu_kiot, kt_po_chi_tim, kt_ds_tai_san — còn để trên máy chủ, chưa xoá.
