@@ -170,7 +170,7 @@ td.num b{font-weight:800}
 .modal.drawer{justify-content:flex-end;padding:0}
 .modal.drawer>div{max-width:560px;height:100vh;max-height:100vh;border-radius:16px 0 0 16px;padding:20px 22px}
 .modal.drawer>div:has(.xn-rong){max-width:680px}
-.modal.drawer>div:has(.pl-dt){max-width:900px}
+.modal.drawer>div:has(.pl-dt){max-width:900px}.modal.drawer>div:has(.pl-lai){max-width:1120px}.pl-lai .pl-lt thead th{position:sticky;top:-24px;background:var(--surface);z-index:1}.pl-lai .pl-nhom td{background:var(--bg2);font-weight:700}.pl-lai .pl-lan>td{padding:8px 14px 12px;background:var(--bg2)}.pl-lai .pl-lan .m-btn{margin-top:8px}
 .tabs .btn.on .muted{color:inherit;opacity:.8}
 .ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,62px));gap:6px}   /* 23/10 anh: ảnh + nút thêm nhỏ còn 1/2 */
 .ct-item{position:relative;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg2)}
@@ -444,6 +444,7 @@ table.ct-t tr.click:hover td{background:var(--bg2)}table.ct-t tr.on td{backgroun
 .btn.pri{box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .gate{border-radius:10px}
 .modal>div{border-radius:10px}
+.modal>.nhap-tb,.nhap-tb{width:auto;overflow:visible;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;max-width:94vw;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:6px 8px 6px 14px;font-size:13px}.nhap-tb.dn{position:static;transform:none;margin:0 0 10px;max-width:none}.nhap-tb span{flex:1}
 .modal.drawer>div{border-radius:0;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
 .tabs{gap:0;border-bottom:1.5px solid var(--border);margin-bottom:14px}
 .tabs .btn,.tabs .btn:hover{border:none;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--text2);padding:9px 16px;margin-bottom:-1.5px}
@@ -1301,8 +1302,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.531';
-const APP_VERSION='22/12/2026 14:42';
+const APP_SO='1.532';
+const APP_VERSION='22/12/2026 15:10';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1362,7 +1363,7 @@ const dvCPTen=id=>(DV_CP.find(d=>d[0]===+id)||[])[1]||((dv(id)||{}).ten||'');
 const vb=(t,c)=>`<span class="vb" style="background:var(--${c}-bg);color:var(--${c})">${esc(t)}</span>`;
 const sumBy=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
 const vietTat=t=>{const w=String(t||'').replace(/\(.*?\)/g,'').trim().split(/\s+/);return ((w.length>1?w[w.length-2][0]:'')+(w[w.length-1]||'?')[0]).toUpperCase()};
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function toast(m,ms){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),+ms>100?+ms:2600)}
 function opts(list,cur,trong){return (trong!=null?`<option value="">${esc(trong)}</option>`:'')+list.map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(cur??'')?'selected':''}>${esc(x.ten)}</option>`).join('')}
 function optsObj(o,cur){return Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('')}
 // ô tiền: gõ số → tự thêm dấu chấm hàng nghìn
@@ -1397,7 +1398,7 @@ const chiCT=x=>coGhi('chi')||(can('chi_de_nghi')&&x&&x.tao_boi===S.toi.ho_ten);
 // 08/12/2026: lệnh GHI (lưu, xoá, đổi, ghép, duyệt…) tăng S.ghiVer → đệm danh sách (Phiếu chi / thu) tự hết hạn, lọc / tab giữa 2 lần ghi không gọi lại máy chủ. — Monsieur Claude
 const GHI_RE=/^kt_(luu|xoa|the_ghi|doi|dat|xac|danh|gan|ghep|tach|huy|lap|chia|them|sua|bill|an_|gui|duyet|nap|thu_hoi|khoa|bo_|chot|tu_|xn_|sao_ke_(nap|sua|xoa|luu)|hh_ma_luu|po_|bg_|tt_nn_|vc_|lo_nk|vay_|pl_dinh_ky_(luu|xoa|chot)|dx_|thue_(luu|don_luu|hd_luu|nhom)|hkd_(luu|chot)|ncc_(gan|tu_gan|dong_bo)|gtgt_tk_)/;
 const demKy=k=>S.tu+'|'+S.den+'|'+(S.ghiVer||0)+'|'+k,demCon=(k,khoa)=>S.cache[k]&&S.cache[k+'_k']===khoa&&Date.now()-(S.cache[k+'_t']||0)<12e4;   // đệm 2 phút
-async function rpc(fn,args={},khongPhien){if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1;try{return await rpc0(fn,args,khongPhien)}finally{if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1}}
+async function rpc(fn,args={},khongPhien){if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1;if(NHAP.dien&&NHAP_GHI.test(fn))throw new Error('Đang điền lại dữ liệu');try{const r=await rpc0(fn,args,khongPhien);nhapKq(fn,1);return r}catch(e){nhapKq(fn,0);throw e}finally{if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1}}
 async function rpc0(fn,args={},khongPhien){
   const sach=v=>v===''?null:(v&&typeof v==='object'&&!Array.isArray(v))?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,sach(x)])):v;
   // 27/10: CSDL dùng chung lúc bận → "canceling statement due to statement timeout" (57014, anon giới hạn 3s). Lệnh bị huỷ là đã hoàn tác,
@@ -1497,6 +1498,7 @@ const DX_TEN={bo_sung:'Bổ sung cửa hàng',khach_dat:'Đơn hàng khách đ�
 async function dxForm(){const b=$('#gt-body');if(!b)return;
   if(!DN.dm){b.innerHTML='<div class="empty">Đang tải...</div>';try{DN.dm=await rpc('kt_dm_de_nghi',{},true)}catch(e){b.innerHTML=`<div class="empty neg">${esc(e.message)}</div>`;return}}
   if(!S.toi&&location.hash!=='#de-xuat-mua')history.replaceState(null,'',location.pathname+'#de-xuat-mua');
+  if(!DX.dong.some(x=>Object.keys(x).length)&&!Object.keys(DX.v||{}).length){const c=nhapDoc().dx;if(c){DX.loai=c.loai;DX.v=c.v||{};DX.dong=(c.dong||[]).length?c.dong:[{}];toast('Đã điền lại đơn đang nhập dở',4000)}}
   if(!['khach_dat','trung_bay'].includes(DX.loai))DX.loai='khach_dat';{const g2=document.querySelector('.gt.gt2');if(g2)g2.classList.add('gt-rong')}   // bảng hàng cần chỗ rộng
   let ten='';try{ten=localStorage.getItem('kt_dn_ten')||''}catch(e){}if(S.toi&&S.toi.ho_ten)ten=S.toi.ho_ten;
   const L=DX.loai,kd=L==='khach_dat',nDa=dxDa().length;
@@ -1667,6 +1669,7 @@ async function dnForm(){
     const tit=$('#dn-tit');if(tit)tit.insertAdjacentHTML('afterend','<div class="muted" style="font-size:12.5px">Điền sẵn từ phiếu #'+r.id+' vừa huỷ — sửa lại, chọn lại hồ sơ rồi gửi</div>')}
   const dz=$('#dn-drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
   dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');dnThemFile(e.dataTransfer.files)};
+  nhapMo($('#dn'));
   document.onpaste=e=>{if(!$('#dn'))return;const f=[...(e.clipboardData||{}).files||[]];if(f.length)dnThemFile(f)};
 }
 // 02/11 kế toán (báo lỗi 25) + anh "thêm phương thức thứ 3": khoản đóng trên app (không có ngân hàng / STK thụ hưởng) — lưu vào ô ngân hàng như cách "Tiền mặt" của form công khai
@@ -1812,7 +1815,7 @@ async function login(){
     await boot();
   }catch(e){S.phien=null;renderGate(e.message)}
 }
-function lock(hetHan){if(xnDoc())return thoatXemNhu();const p=S.phien;if(p&&!hetHan)rpc('kt_bao_danh',{p_phien:p,p_ma:dxMa(),p_roi:true},true).catch(()=>{});S.phien=null;S.toi=null;S.cache={};
+function lock(hetHan){if(xnDoc())return thoatXemNhu();if(!hetHan){const o=nhapDoc();Object.keys(o).forEach(k=>{if(!o[k].loi)delete o[k]});nhapCat(o)}const p=S.phien;if(p&&!hetHan)rpc('kt_bao_danh',{p_phien:p,p_ma:dxMa(),p_roi:true},true).catch(()=>{});S.phien=null;S.toi=null;S.cache={};
   try{localStorage.removeItem('kt_phien');sessionStorage.removeItem('kt_phien')}catch(e){}
   if(p&&!hetHan)rpc('kt_dang_xuat',{p_phien:p},true).catch(()=>{});
   renderGate(hetHan?'Phiên đăng nhập hết hạn — đăng nhập lại':'')}
@@ -1823,6 +1826,7 @@ async function boot(){
   if(!S.tu)setKy('thang',true);
   const h=location.hash.slice(1);if(h&&PAGES[h])S.page=h;
   if(!coXem(S.page))S.page=Object.keys(PAGES).find(coXem)||'cd_logic';
+  if(!xnDoc()){const nh=nhapDoc();if(nh.lhd&&nh.lhd.d&&!S.f.lhd)S.f.lhd=nh.lhd.d;const t=Object.values(nh).sort((a,b)=>b.luc-a.luc).map(x=>x.ten);if(t.length)setTimeout(()=>toast('Còn dữ liệu điền dở: '+t.slice(0,2).join(' · ')+(t.length>2?' +'+(t.length-2):'')+' — mở lại cửa sổ đó là có sẵn',6000),1500)}
   shell();veXemNhu();dxBao();
 }
 // XEM NHƯ (16/10/2026): Supreme mở phiên CHỈ XEM của 1 tài khoản (máy chủ chặn mọi lệnh ghi — supabase-schema-kt-xem-nhu.sql)
@@ -2208,18 +2212,92 @@ document.addEventListener('change',e=>{if(e.target)e.target._go=0},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target)e.target._go=0},true);
 function modal(html,drawer,va){const o=$('#modal'),h2=e=>((e&&e.querySelector('h2'))||{}).textContent;
   if(va!==0&&o&&o.firstElementChild&&h2(o)!=null){const t=document.createElement('div');t.innerHTML=html;
-    if(h2(t)===h2(o)){o.className='modal'+(drawer?' drawer':'');domVa(o.firstElementChild,t);setTimeout(ganCT,0);return o}}
+    if(h2(t)===h2(o)){o.className='modal'+(drawer?' drawer':'');domVa(o.firstElementChild,t);setTimeout(ganCT,0);nhapMo(o);return o}}
   const cu=o&&o.firstElementChild?{h:h2(o),top:o.firstElementChild.scrollTop,sl:[...o.querySelectorAll('.scroll')].map(e=>[e.scrollLeft,e.scrollTop]),
     fi:[...o.querySelectorAll(M_FOC)].indexOf(document.activeElement),nav:_mNav&&Date.now()-_mNav.t<600?_mNav:null}:null;
   closeModal(1);const m=document.createElement('div');m.className='modal'+(drawer?' drawer':'');m.id='modal';
-  m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m);setTimeout(ganCT,0);
+  m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal(0,'nen')};document.body.appendChild(m);setTimeout(ganCT,0);nhapMo(m);
   if(cu&&cu.h!=null&&cu.h===h2(m)&&_mDown&&cu.nav&&cu.nav.k==='bam'&&cu.nav.nut){const z=cu.nav.nut;
     document.addEventListener('mouseup',function f(){document.removeEventListener('mouseup',f,true);setTimeout(()=>{if(!m.isConnected)return;const n=[...m.querySelectorAll('[onclick]')].filter(x=>x.getAttribute('onclick')===z.k)[z.i];if(n&&!n.disabled&&n.textContent.trim()===z.t)n.click()},0)},true)}
   if(cu&&cu.h!=null&&cu.h===h2(m)){m.firstElementChild.scrollTop=cu.top;m.querySelectorAll('.scroll').forEach((e,i)=>{const v=cu.sl[i];if(v){e.scrollLeft=v[0];e.scrollTop=v[1]}});
     const F=[...m.querySelectorAll(M_FOC)],n=cu.nav,i=n&&n.k==='bam'?n.i:n&&n.k==='tab'&&cu.fi>=0?cu.fi+(n.lui?-1:1):-1;
     if(i>=0&&F[i])setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!m.contains(a)){F[i].focus({preventScroll:true});if(F[i].select&&F[i].tagName==='INPUT')try{F[i].select()}catch(e){}}},0)}
   return m}
-function closeModal(thay){const m=$('#modal');if(S.can_tai_lai&&!thay){location.reload();return}if(m){const c=m.dataset.chi;if(c)S.f.chi_chon=null;m.remove();if(c&&!thay&&S.f.chi_doi){S.f.chi_doi=0;render()}}}   // thay = mở cửa sổ khác đè lên, không tải lại
+function closeModal(thay,kieu){const m=$('#modal');nhapDong(kieu);if(S.can_tai_lai&&!thay){location.reload();return}if(m){const c=m.dataset.chi;if(c)S.f.chi_chon=null;m.remove();if(c&&!thay&&S.f.chi_doi){S.f.chi_doi=0;render()}}}   // thay = mở cửa sổ khác đè lên, không tải lại
+// ── GIỮ DỮ LIỆU ĐANG ĐIỀN (22/12/2026, anh: "mấy dữ liệu điền rồi mà lỗi, sau khi fix hiện điền y như vậy, tránh mất công nhập lại") ──
+// Mọi cửa sổ có nút lưu + form đề nghị / đề xuất công khai + PO + lập hoá đơn: vừa gõ vừa giữ bản nháp ngay trên máy (localStorage, theo tài khoản, tối đa 3 ngày, 20 cửa sổ).
+// Bỏ nháp khi: lưu xong · tự bấm Đóng. Giữ nháp khi: lưu lỗi · app lỗi · tải lại trang · lỡ bấm ra ngoài cửa sổ. Mở lại ĐÚNG cửa sổ đó (cùng tiêu đề + cùng nút lưu, có mã phiếu) → tự điền lại.
+// Số trên máy chủ đã khác lúc điền dở → KHÔNG tự điền, hiện thanh hỏi (tránh đè số mới). Ô mật khẩu, tệp đính kèm, ô tự lưu ngay khi chọn: không giữ.
+// Danh sách nhiều dòng: khung chứa gắn data-nhap-ds, nút thêm dòng gắn data-nhap-them. — Monsieur Claude
+const NHAP={k:null,m:null,goc:null,gocDs:[],loi:0,ghi:0,ghiLuc:0,dien:0,t:0,poGoc:'',poObj:null},NHAP_HAN=3*864e5;
+const NHAP_GHI=/^kt_(?!.*(_chung_tu|_ct_|binh_luan))((luu|xoa|the_ghi|dat|xac_nhan|danh_dau|gan|ghep|tach|huy|lap|them|sua|gui|nap|gop|tao|tra_loi|chia_nguon|doi_(ngay|tk|mat))_?.*|chia_luong|.*_(luu|xoa|nhap|ghi|chot|lap|xu_ly|sua|nap|tra_ho))$/;
+const nhapKho=()=>'kt_nhap_'+((S.toi&&S.toi.id)||'khach');
+function nhapDoc(){try{const o=JSON.parse(localStorage.getItem(nhapKho())||'{}'),h=Date.now()-NHAP_HAN;for(const k in o)if(!(o[k].luc>h))delete o[k];return o}catch(e){return {}}}
+function nhapCat(o){try{Object.keys(o).sort((a,b)=>o[b].luc-o[a].luc).slice(20).forEach(k=>delete o[k]);if(Object.keys(o).length)localStorage.setItem(nhapKho(),JSON.stringify(o));else localStorage.removeItem(nhapKho())}catch(e){}}
+function nhapBo(k){const o=nhapDoc();if(k in o){delete o[k];nhapCat(o)}}
+function nhapGhi(k,v){const o=nhapDoc();o[k]={luc:Date.now(),loi:NHAP.loi,ghi:NHAP.ghi,...v};nhapCat(o)}
+const nhapGoc=()=>$('#modal')||$('#dn');
+function nhapKhoa(m){if(!m||xnDoc())return null;if(m.id==='dn')return 'dn';if(m.querySelector('#lhd-pop'))return 'lhd';if(m.querySelector('.po-thieu')&&window._po)return 'po|'+(_po.id||'moi');
+  if(m.querySelector('input[type=password],[data-khong-nhap]'))return null;const h=m.querySelector('h2'),n=m.querySelector('.acts .pri[onclick]')||m.querySelector('.pri[onclick]');
+  return h&&n?h.textContent.replace(/\s+/g,' ').trim()+'|'+n.getAttribute('onclick'):null}
+const NHAP_TL={};   // ô mà chọn xong là ghi thẳng máy chủ → không giữ nháp, không bắn lại sự kiện
+function nhapTuLuu(e){const a=(e.getAttribute('onchange')||'')+' '+(e.getAttribute('oninput')||'')+' '+(e.getAttribute('onclick')||'');if(!a.trim())return false;
+  if(a in NHAP_TL)return NHAP_TL[a];let s=a;for(const x of a.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)){const f=window[x[1]];if(typeof f==='function'&&!/\[native code\]/.test(f))s+='\n'+f}
+  return NHAP_TL[a]=/\b(save|ctFn)\(/.test(s)||[...s.matchAll(/rpc\('(\w+)'/g)].some(x=>NHAP_GHI.test(x[1]))}
+function nhapO(g){const d={},r=[];g.querySelectorAll('input,select,textarea').forEach(e=>{const n=e.name||e.id;if(!n||/^(file|password|button|submit|search)$/.test(e.type)||(!e.name&&/tim|loc/i.test(e.id))||nhapTuLuu(e))return;
+  const n2=e.type==='radio'?n+'='+e.value:n;d[n2]=(d[n2]||0)+1;r.push({e,k:n2+'#'+d[n2],ds:g.hasAttribute('data-nhap-ds')?null:e.closest('[data-nhap-ds]')})});return r}
+const nhapGt=e=>e.type==='checkbox'||e.type==='radio'?!!e.checked:e.value;
+const nhapDs=m=>[...m.querySelectorAll('[data-nhap-ds]')].map(c=>({n:c.children.length,v:nhapO(c).map(o=>nhapGt(o.e))}));
+const poChuoi=p=>JSON.stringify(p,(k,v)=>['_f','_file','_u','_h','k'].includes(k)||(typeof v==='string'&&/^(data|blob):/.test(v))?undefined:v);
+function nhapMo(m){try{const k=nhapKhoa(m);if(k&&k===NHAP.k&&m===NHAP.m){if(!NHAP.ghi||NHAP.loi||k.startsWith('po|')||k==='lhd')return;nhapBo(k)}Object.assign(NHAP,{k,m,goc:null,gocDs:[],loi:0,ghi:0});clearTimeout(NHAP.t);NHAP.t=0;if(!k||k==='lhd'||k.startsWith('po|'))return;
+  setTimeout(()=>{try{if(NHAP.m!==m||NHAP.k!==k||!m.isConnected)return;NHAP.goc=Object.fromEntries(nhapO(m).filter(o=>!o.ds).map(o=>[o.k,nhapGt(o.e)]));NHAP.gocDs=nhapDs(m);
+    const c=nhapDoc()[k];if(!c)return;const lech=Object.entries(c.f||{}).some(([x,v])=>x in NHAP.goc&&NHAP.goc[x]!==v[1])||JSON.stringify(c.dsg||[])!==JSON.stringify(NHAP.gocDs);
+    if(lech)nhapThanh(m,c,1);else{nhapDien(m,c,0);nhapThanh(m,c,0)}}catch(e){console.warn('nhap',e)}},60)}catch(e){console.warn('nhap',e)}}
+function nhapDien(m,c,goc){NHAP.dien=1;   // goc=1: trả về giá trị gốc
+  const dat=(e,v,bao)=>{if(typeof v==='boolean')e.checked=v;else e.value=v;if(bao){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}};
+  try{if(c.loai&&m.id==='dn')dnLoai(c.loai);const D=goc?c.dsg:c.ds,them=[...m.querySelectorAll('[data-nhap-them]')];
+    [...m.querySelectorAll('[data-nhap-ds]')].forEach((g,i)=>{const d=(D||[])[i];if(!d)return;for(let j=0;j<200&&g.children.length<d.n&&them[i];j++)them[i].click();while(g.children.length>d.n)g.lastElementChild.remove();
+      nhapO(g).forEach((o,j)=>{if(j<d.v.length)dat(o.e,d.v[j],o.e.tagName==='INPUT')})});
+    const F=Object.entries(c.f||{}).map(([k,v])=>[k,goc?v[1]:v[0]]).filter(x=>x[1]!=null),da=new Set();
+    for(let l=0;l<3;l++)for(const [k,v] of F){if(da.has(k))continue;const o=nhapO(m).find(x=>x.k===k&&!x.ds);if(!o)continue;da.add(k);if(nhapGt(o.e)!==v)dat(o.e,v,o.e.type!=='hidden')}
+    const M=Object.fromEntries(nhapO(m).filter(o=>!o.ds).map(o=>[o.k,o.e]));F.forEach(([k,v])=>{if(M[k]&&nhapGt(M[k])!==v)dat(M[k],v)});   // ô bị ô khác kéo đổi theo → đặt lại đúng như đã gõ
+  }finally{NHAP.dien=0}}
+function nhapThanh(m,c,hoi){const cu=document.querySelector('.nhap-tb');if(cu)cu.remove();const d=document.createElement('div');d.className='nhap-tb';
+  const luc=new Date(c.luc),gio=String(luc.getHours()).padStart(2,'0')+':'+String(luc.getMinutes()).padStart(2,'0')+(luc.toDateString()===new Date().toDateString()?'':' '+luc.getDate()+'/'+(luc.getMonth()+1));
+  d.innerHTML=`<span>${hoi?`Có dữ liệu điền dở lúc ${gio}${c.po&&/^Đơn đặt hàng mới$/.test(c.ten)?'':', nhưng số gốc nay đã khác'}`:`Đã điền lại dữ liệu đang nhập dở lúc ${gio}`}${c.anh?` · ${c.anh} ảnh phải chọn lại`:''}${c.ghi?' · <b>lần trước đã có lệnh lưu vào máy chủ, kiểm tra lại trước khi bấm Lưu</b>':''}</span>${hoi?'<button type="button" class="m-btn sm pri" data-v="dien">Điền vào</button>':''}<button type="button" class="m-btn sm" data-v="bo">Bỏ</button>`;
+  d.onclick=e=>{const v=e.target.dataset.v;if(!v)return;e.stopPropagation();if(v==='bo'){nhapBo(NHAP.k);d.remove();if(!hoi){if(c.po)poVeLai(JSON.parse(c.goc||'null'));else nhapDien(m,c,1)}}
+    else{d.remove();if(c.po)poVeLai(JSON.parse(c.po));else nhapDien(m,c,0);nhapThanh($('#modal')||m,c,0);nhapLuu()}};if(m.id==='dn'){d.classList.add('dn');m.before(d)}else m.appendChild(d)}   // đặt ngoài khung nội dung: cửa sổ vẽ lại tại chỗ không bị lệch
+function poVeLai(p){if(!p)return;const h=_po._h,id=_po.id;window._po={...p,_h:h};if(id)_po.id=id;if(!(_po.dong||[]).length)_po.dong=[{}];(_po.chi_phi||[]).forEach(z=>{if(!z.k)z.k=cpK()});NHAP.poObj=_po;poVe()}
+function nhapPo(){NHAP.poGoc=poChuoi(_po);NHAP.poObj=_po;const c=nhapDoc()['po|'+(_po.id||'moi')];if(!c||xnDoc())return poVe();   // mở PO: có nháp cùng số gốc → điền lại, khác → hỏi
+  const khop=c.goc===NHAP.poGoc;if(khop)poVeLai(JSON.parse(c.po));else poVe();nhapThanh($('#modal'),c,khop?0:1)}
+function nhapLuu(){clearTimeout(NHAP.t);NHAP.t=0;try{const m=NHAP.m,k=NHAP.k;if(!k||!m||!m.isConnected||NHAP.dien||nhapKhoa(m)!==k)return;
+  if(k==='lhd'){const d=S.f.lhd;if(d&&!d.id&&(d.dong||[]).length)nhapGhi(k,{ten:'Lập hoá đơn',d});else if(d&&!d.id)nhapBo(k);return}
+  if(k.startsWith('po|')){const s=poChuoi(_po),g=NHAP.poObj===_po?NHAP.poGoc:'';if(s===g)nhapBo(k);else nhapGhi(k,{ten:_po._h||'Đơn đặt hàng mới',po:s,goc:g,anh:(_po.dong||[]).filter(x=>x._f).length});return}
+  if(!NHAP.goc)return;const f={},ds=nhapDs(m);nhapO(m).forEach(o=>{if(!o.ds){const v=nhapGt(o.e),g=NHAP.goc[o.k];if(v!==g)f[o.k]=[v,g??null]}});
+  if(!Object.keys(f).length&&JSON.stringify(ds)===JSON.stringify(NHAP.gocDs))nhapBo(k);
+  else nhapGhi(k,{ten:k==='dn'?'Phiếu đề nghị':k.split('|')[0],f,ds,dsg:NHAP.gocDs,...(k==='dn'?{loai:DN.loai}:{})})}catch(e){console.warn('nhap',e)}}
+function nhapDxLuu(){try{dxDoc();const v=Object.fromEntries(Object.entries(DX.v||{}).filter(([k,x])=>x!==''&&x!=null&&x!==false)),dong=DX.dong.map(({_f,_u,...r})=>r).filter(r=>Object.values(r).some(x=>x));
+  if(dong.length||v.k_ten||v.ghi_chu||v.k_ma_don)nhapGhi('dx',{ten:'Đề xuất mua hàng',loai:DX.loai,v,dong});else nhapBo('dx')}catch(e){}}
+function nhapSk(e){if(NHAP.dien)return;const t=e.target;if(!t||!t.closest||t.closest('.nhap-tb'))return;
+  if(t.closest('#dx')){clearTimeout(NHAP.tdx);NHAP.tdx=setTimeout(nhapDxLuu,300);return}
+  const g=nhapGoc();if(!g||!g.contains(t)||NHAP.m!==g)return;if(e.type!=='click')NHAP.ghi=0;clearTimeout(NHAP.t);NHAP.t=setTimeout(nhapLuu,250)}
+['input','change','click'].forEach(k=>document.addEventListener(k,nhapSk,true));
+window.addEventListener('pagehide',()=>{if(NHAP.t)nhapLuu()});
+function nhapDong(kieu){const k=NHAP.k,m=NHAP.m;if(!k||m!==$('#modal'))return;if(NHAP.t&&!NHAP.ghi)nhapLuu();clearTimeout(NHAP.t);NHAP.t=0;const c=nhapDoc()[k];
+  if(c){if(NHAP.ghi&&!NHAP.loi)nhapBo(k);else if(k==='lhd'||NHAP.loi||kieu==='nen'){if(kieu==='nen'&&k!=='lhd')toast('Dữ liệu đang điền vẫn được giữ — mở lại là có')}else nhapBo(k)}NHAP.k=NHAP.m=null}
+function nhapKq(fn,ok){if(!NHAP_GHI.test(fn))return;if(ok){NHAP.ghi=1;NHAP.loi=0;NHAP.ghiLuc=Date.now();if(fn==='kt_gui_de_nghi')nhapBo('dn');if(fn==='kt_gui_de_xuat')nhapBo('dx');if(fn==='kt_thue_don_luu')nhapBo('lhd')}else{NHAP.loi=1;NHAP.ghiLuc=0}
+  const o=nhapDoc(),c=NHAP.k&&o[NHAP.k];if(c){c.loi=NHAP.loi;if(ok)c.ghi=1;nhapCat(o)}}
+// Lỗi kỹ thuật của app (vd "Cannot read properties of undefined") → câu dễ hiểu, nói rõ đã lưu hay chưa + dữ liệu đang điền có được giữ không
+const LOI_JS=/Cannot (read|set) propert|is not (a function|defined|iterable|an object)|undefined is not|null is not|Invalid array length|circular structure/i;
+function nhapLoi(){NHAP.loi=1;if(NHAP.k&&NHAP.m&&NHAP.m.isConnected)nhapLuu();return !!(NHAP.k&&nhapDoc()[NHAP.k])}
+{const bao=window.alert.bind(window);window.alert=t=>{const s=String(t??'');if(!LOI_JS.test(s))return bao(s);const vuaGhi=Date.now()-NHAP.ghiLuc<20000,giu=nhapLoi();
+  bao((vuaGhi?'Lệnh lưu ĐÃ vào máy chủ, app chỉ lỗi ở bước sau đó. Tải lại trang rồi mở phiếu kiểm tra, đừng bấm lưu lần nữa.':'App gặp lỗi khi xử lý.'+(giu?' Dữ liệu đang điền đã được giữ: tải lại trang, mở lại đúng cửa sổ này là có sẵn.':' Tải lại trang rồi thử lại.'))+'\n\nBáo Hệ thống kèm dòng này: '+s)}}
+// S.cache.x=await … : JS chọn S.cache TRƯỚC khi chờ → lệnh lưu xoá bộ nhớ giữa chừng thì dữ liệu ghi vào bộ nhớ cũ, dòng sau đọc bộ nhớ mới ra undefined. cGan('x').v=await … ghi vào bộ nhớ LÚC XONG. — Monsieur Claude
+const cGan=k=>({set v(x){S.cache[k]=x}});
+class LoiCho extends Error{}
+const dsC=k=>{const d=S.cache[k];if(d)return d;throw new LoiCho('Danh sách đang tải lại — đợi 1 giây rồi bấm lại')};   // tra 1 dòng trong danh sách đã nạp; đang tải lại thì báo, không văng lỗi
+const loiChung=x=>{if(x instanceof LoiCho)toast(x.message);else if(x&&LOI_JS.test(String(x.message||x)))nhapLoi()};
+window.addEventListener('error',e=>loiChung(e.error));window.addEventListener('unhandledrejection',e=>loiChung(e.reason));
 async function save(fn,args,msg){try{const r=await rpc(fn,args);toast(msg||'Đã lưu');closeModal();S.cache={};return r}catch(e){alert(e.message);throw e}}
 
 // ── TỔNG QUAN ──────────────────────────────────────────────────────────────
@@ -2770,7 +2848,7 @@ async function pageThu(){
   // PHIẾU THU — giao diện mẫu (kế toán 14/10/2026: "giao diện hơi kì", trạng thái chỉ Đã thu / Chưa thu): thẻ số · tab · lọc · bảng + khung chi tiết khi bấm
   const el=$('#page'),kR=demKy('thu'),cuR=demCon('thu_R',kR);if(!cuR)el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const [tu0,den0]=kyTruoc(S.tu,S.den);
-  const [ds,ds0,dsT,hdt]=(S._timNhanh||cuR)&&S.cache.thu_R?await timR('thu'):(S.cache.thu_R_k=kR,S.cache.thu_R_t=Date.now(),S.cache.thu_R=await Promise.all([rpc('kt_ds',{p_bang:'thu',p_tu:S.tu,p_den:S.den}),rpc('kt_ds',{p_bang:'thu',p_tu:tu0,p_den:den0}),
+  const [ds,ds0,dsT,hdt]=(S._timNhanh||cuR)&&S.cache.thu_R?await timR('thu'):(S.cache.thu_R_k=kR,S.cache.thu_R_t=Date.now(),cGan('thu_R').v=await Promise.all([rpc('kt_ds',{p_bang:'thu',p_tu:S.tu,p_den:S.den}),rpc('kt_ds',{p_bang:'thu',p_tu:tu0,p_den:den0}),
     S.f.thu_q?rpc('kt_ds',{p_bang:'thu',p_tu:'2000-01-01',p_den:'2099-12-31'}):null,rpc('kt_hd_thu_ds',{}).catch(()=>S.cache.hdt||null)]));S.cache.thu=dsT||ds;   // đang tìm: lấy mọi kỳ
   if(hdt)S.cache.hdt=hdt;   // HĐ bán ra gắn phiếu thu (05/11: tải cùng lúc — cột Hoá đơn trên danh sách)
   const f=S.f,q=(f.thu_q||'').toLowerCase();f.thu_tt=f.thu_tt||'tat_ca';
@@ -2836,7 +2914,7 @@ function htDoc(o){const v=o.hach_toan;delete o.hach_toan;o.khong_hach_toan=v==='
 async function datHachToan(bang,id,co){try{await rpc('kt_dat_hach_toan',{p_bang:bang,p_id:id,p_hach_toan:co});toast(co?'Đã bật hạch toán':'Đã chuyển thành khoản cá nhân — không hạch toán');S.cache={};await render();
   if(bang==='chi')xemChi(id);else if(bang==='thu')formThu(id);else formDC(id)}catch(e){alert(e.message);if(bang==='chi')xemChi(id)}}
 function formThu(id){
-  const x=id?S.cache.thu.find(t=>t.id===id):{ngay:homNay(),trang_thai:'da_duyet'};
+  const x=id?dsC('thu').find(t=>t.id===id):{ngay:homNay(),trang_thai:'da_duyet'};
   const ro=!coGhi('thu')||x.nguon==='kiot';
   const html=`<div class="m-pn-h"><h2>${id?esc((String(x.noi_dung||'').match(/Kiot (\S+)$/)||[])[1]||'PT'+String(id).padStart(6,'0')):'Tạo phiếu thu'}</h2>${pill('Phiếu thu','ok')}${x.nguon==='kiot'?' '+pill('Từ Kiot — chỉ xem','info'):''}${x.khong_hach_toan?' '+pill('Không hạch toán',''):''}
       <span class="r"><button class="x" onclick="dongThuCT()">✕</button></span></div><div class="m-pn-b">
@@ -2991,8 +3069,8 @@ function chiaNguon(id){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return
   const dong=(tk,v)=>`<div class="cn-r" style="display:grid;grid-template-columns:minmax(0,1fr) 170px 34px;gap:8px;margin-bottom:8px"><select class="m-in" name="cn_tk">${opts(tkOn(),tk,'— tài khoản —')}</select>${moneyIn('cn_tien',v,'oninput="fmtMoney(this);cnTinh('+x.so_tien+')"')}<button class="m-btn sm bad" title="Bỏ dòng" onclick="this.parentNode.remove();cnTinh(${x.so_tien})">✕</button></div>`;
   window._cnDong=dong;
   modal(`<h2>Chi từ nhiều nguồn · PC${String(id).padStart(6,'0')} · ${fmt(x.so_tien)} <span class="badge" style="vertical-align:middle">mỗi tài khoản 1 phiếu · chia cơ sở theo tỷ lệ</span></h2>
-    <div id="cn-ds">${dong(x.tai_khoan_id,x.so_tien-h)}${dong('',h)}</div>
-    <div style="display:flex;gap:8px;align-items:center"><button class="m-btn sm" onclick="$('#cn-ds').insertAdjacentHTML('beforeend',_cnDong('',''));cnTinh(${x.so_tien})">+ Thêm nguồn</button><button class="m-btn sm" onclick="cnDeu(${x.so_tien})">Chia đều</button><span id="cn-con" style="margin-left:auto;font-size:13px"></span></div>
+    <div id="cn-ds" data-nhap-ds>${dong(x.tai_khoan_id,x.so_tien-h)}${dong('',h)}</div>
+    <div style="display:flex;gap:8px;align-items:center"><button class="m-btn sm" data-nhap-them onclick="$('#cn-ds').insertAdjacentHTML('beforeend',_cnDong('',''));cnTinh(${x.so_tien})">+ Thêm nguồn</button><button class="m-btn sm" onclick="cnDeu(${x.so_tien})">Chia đều</button><span id="cn-con" style="margin-left:auto;font-size:13px"></span></div>
     <div class="acts"><button class="m-btn" onclick="closeModal()">Đóng</button><button class="m-btn pri" onclick="luuChiaNguon(${id})">Chia phiếu</button></div>`);
   setTimeout(()=>{$$('#cn-ds [name=cn_tien]').forEach(e=>fmtMoney(e));cnTinh(x.so_tien)},0)}
 function cnTinh(t){const s=sumBy($$('#cn-ds [name=cn_tien]'),e=>so(e.value)||0),e=$('#cn-con');if(e)e.innerHTML=t-s?`<span class="neg-t">Còn lệch ${fmt(t-s)}</span>`:'<span class="pos-t">Tổng khớp số tiền phiếu</span>'}
@@ -3033,8 +3111,8 @@ function chiaLuong(id){const x=(S.cache.chi||[]).find(c=>c.id===id);if(!x)return
       <div class="cl-tl"><span>Doanh số tháng</span><div id="cl-tl" class="muted">…</div></div></div>
     <div class="cl-sum"><div><span>Số tiền phiếu</span><b>${fmt(x.so_tien)}</b></div><div><span>Đã chia</span><b id="cl-da">0</b></div><div id="cl-cb"><span id="cl-cl">Còn lại</span><b id="cl-con">${fmt(x.so_tien)}</b></div></div>
     <div class="cl-h"><span>Nhóm</span><span>Loại chi</span><span>Chia cho</span><span style="text-align:right">Số tiền</span><span></span><span></span></div>
-    <div id="cl-ds">${cc?cc.nhom.map(z=>dong(z.nhom,z.loai_id,z.chia,z.so_tien)).join(''):CL_NHOM.map(([n,l,c])=>dong(n,coL(l),c,'')).join('')}</div>
-    <div class="cl-f"><button class="m-btn sm" onclick="$('#cl-ds').insertAdjacentHTML('beforeend',_clDong('','','ds',''))">+ Thêm nhóm</button></div>
+    <div id="cl-ds" data-nhap-ds>${cc?cc.nhom.map(z=>dong(z.nhom,z.loai_id,z.chia,z.so_tien)).join(''):CL_NHOM.map(([n,l,c])=>dong(n,coL(l),c,'')).join('')}</div>
+    <div class="cl-f"><button class="m-btn sm" data-nhap-them onclick="$('#cl-ds').insertAdjacentHTML('beforeend',_clDong('','','ds',''))">+ Thêm nhóm</button></div>
     <div class="muted cl-gc">Ô số tiền gõ được 5.000.000+3.200.000 · Enter ở ô trống = điền số còn lại · nhóm trống bỏ qua · phiếu vẫn là 1, lưu xong chi phí ghi nhận theo từng nhóm</div>
     <div class="acts"><button class="m-btn" onclick="closeModal();xemChi(${id})">Đóng</button>${cc?`<button class="m-btn bad" style="margin-right:auto;order:-1" onclick="boChiaLuong(${id})">Bỏ chia</button>`:''}<button class="m-btn pri" id="cl-ok" onclick="luuChiaLuong(${id})">Lưu</button></div>`);
   window._clTong=+x.so_tien;$('#modal').classList.add('cl-m');clTinh();clTyLe();const f=$('#cl-ds [name=cl_t]');if(f)f.focus()}
@@ -3269,7 +3347,7 @@ function hdTim(el,chieu,id,tien){clearTimeout(hdTimT);const kq=el.nextElementSib
     kq.innerHTML=ds.length?ds.slice(0,6).map(h=>hdThe({...h,ly_do:h.so_phieu?'đã gắn '+h.so_phieu+' phiếu · '+fmt(h.da_noi):''},h.ncc,hdNut('✓ Gắn',chieu==='ra'?`ghepHDThu(${id},'${esc(h.hd_ma)}')`:`ghepHD(${id},'${esc(h.hd_ma)}')`))).join(''):'<div class="muted" style="font-size:12px;margin-top:6px">Không thấy hoá đơn khớp — HĐ mới phát hành thì lượt kéo kế tiếp (00:25 / 12:25) mới có</div>'}catch(e){kq.innerHTML=`<div class="neg-t" style="font-size:12px">${esc(e.message)}</div>`}},350)}
 async function ghepHDThu(thu,hd,bo){
   if(bo&&!confirm('Bỏ gắn hoá đơn này khỏi phiếu thu?'))return;
-  try{await rpc('kt_ghep_hd_thu_tay',{p_thu:thu,p_hd:hd,p_bo:!!bo});toast(bo?'Đã bỏ gắn':'Đã gắn hoá đơn');S.cache.hd_ds=null;S.cache.hdt=await rpc('kt_hd_thu_ds',{});closeModal();xemThu(thu)}catch(e){toast(e.message,true)}
+  try{await rpc('kt_ghep_hd_thu_tay',{p_thu:thu,p_hd:hd,p_bo:!!bo});toast(bo?'Đã bỏ gắn':'Đã gắn hoá đơn');S.cache.hd_ds=null;cGan('hdt').v=await rpc('kt_hd_thu_ds',{});closeModal();xemThu(thu)}catch(e){toast(e.message,true)}
 }
 async function ghepHD(chi,hd,bo){
   if(bo&&!confirm('Bỏ ghép hoá đơn này? Phiếu chi sẽ quay về "Chưa nhận HĐ" nếu không còn hoá đơn nào.'))return;
@@ -3445,7 +3523,7 @@ async function pageChi(){
   const el=$('#page'),kR=demKy('chi'),cuR=demCon('chi_R',kR);if(!cuR)el.innerHTML='<div class="m-empty">Đang tải...</div>';
   const [tu0,den0]=kyTruoc(S.tu,S.den);
   const lui=(d,n)=>ymd(new Date(new Date(d+'T00:00:00').getTime()+n*864e5));   // 16/10: tháng theo ngày sử dụng → tải rộng hơn kỳ rồi lọc
-  const [ds,ds0,hv,dsT,vay]=(S._timNhanh||cuR)&&S.cache.chi_R?await timR('chi'):(S.cache.chi_R_k=kR,S.cache.chi_R_t=Date.now(),S.cache.chi_R=await Promise.all([rpc('kt_ds',{p_bang:'chi',p_tu:lui(S.tu,-150),p_den:lui(S.den,90)}),rpc('kt_ds',{p_bang:'chi',p_tu:lui(tu0,-150),p_den:lui(den0,90)}),
+  const [ds,ds0,hv,dsT,vay]=(S._timNhanh||cuR)&&S.cache.chi_R?await timR('chi'):(S.cache.chi_R_k=kR,S.cache.chi_R_t=Date.now(),cGan('chi_R').v=await Promise.all([rpc('kt_ds',{p_bang:'chi',p_tu:lui(S.tu,-150),p_den:lui(S.den,90)}),rpc('kt_ds',{p_bang:'chi',p_tu:lui(tu0,-150),p_den:lui(den0,90)}),
     chiDuyet()||can('hoa_don_thue')?rpc('kt_hd_vao_goi_y',{}).catch(()=>({goi_y:[],da_ghep:[]})):{goi_y:[],da_ghep:[]},
     S.f.chi_q?rpc('kt_ds',{p_bang:'chi',p_tu:'2000-01-01',p_den:'2099-12-31'}):null,can('vay')?rpc('kt_ds_vay',{}).catch(()=>[]):[]]));S.cache.chi=dsT||ds;S.cache.hdv=hv;if(can('vay'))S.cache.vay=vay;   // đang tìm: lấy mọi kỳ
   const f=S.f;f.chi_tt=f.chi_tt||(ds.some(viecCuaToi)?'cua_toi':'tat_ca');const q=(f.chi_q||'').toLowerCase();   // như Lark: mở ra thấy ngay phiếu chờ mình
@@ -3910,7 +3988,7 @@ async function pageNccDS(kieu){const K=NCC_KIEU[kieu],el=$('#page'),f=S.f,k='ncc
 }
 // Chờ phân NCC: popup — phiếu chi đã chi trong kỳ đang chọn, chưa vào NCC nào (kèm NCC gợi ý), gán hàng loạt theo gợi ý
 async function hsChoMo(){const kk=S.tu+'|'+S.den;
-  if(S.cache.hs_cho_k!==kk||!S.cache.hs_cho){try{S.cache.hs_cho=await rpc('kt_ncc_cho',{p_tu:S.tu||null,p_den:S.den||null})}catch(e){return alert(e.message)}S.cache.hs_cho_k=kk;S.f.hs_sel=[]}
+  if(S.cache.hs_cho_k!==kk||!S.cache.hs_cho){try{cGan('hs_cho').v=await rpc('kt_ncc_cho',{p_tu:S.tu||null,p_den:S.den||null})}catch(e){return alert(e.message)}S.cache.hs_cho_k=kk;S.f.hs_sel=[]}
   const f=S.f,ds=S.cache.hs_cho,co=ds.filter(x=>(x.goi_y||[]).length),loc=(f.hs_cho_loc||(co.length?'goi_y':'tat_ca'))==='tat_ca'?'tat_ca':'goi_y',l=loc==='goi_y'?co:ds,g=nccGhi();
   const moi=15,tr=Math.min(Math.max(f.hsc_tr||1,1),Math.max(1,Math.ceil(l.length/moi)));f.hsc_tr=tr;const trang=l.slice((tr-1)*moi,tr*moi),sel=f.hs_sel||[];S.cache.hs_trang=trang.filter(x=>(x.goi_y||[]).length).map(x=>x.id);
   const so=Math.max(1,Math.ceil(l.length/moi));
@@ -4311,7 +4389,7 @@ const IC_LNK={tien:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h1
   xong:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.2 13.4 6.5-6.5-1.4-1.4-5.1 5.1-2.3-2.3-1.4 1.4z"/></svg>'};
 // 09/12: hồ sơ nhập khẩu theo ô kỳ — ngày về kho (chưa về: ngày dự kiến → ngày khởi hành → ngày tạo hồ sơ); ô Mọi thời gian = hết
 const lnkNgay=x=>x.ngay_ve||x.ngay_du_kien||x.ngay_kh||(x.tao_luc?ymd(new Date(x.tao_luc)):'');
-async function lnkDS(moi){if(!moi&&S.cache.lnk_ds&&Date.now()-(S.cache.lnk_luc||0)<120000)return S.cache.lnk_ds;S.cache.lnk_ds=await rpc('kt_ds_lo_nk');S.cache.lnk_luc=Date.now();return S.cache.lnk_ds}
+async function lnkDS(moi){if(!moi&&S.cache.lnk_ds&&Date.now()-(S.cache.lnk_luc||0)<120000)return S.cache.lnk_ds;cGan('lnk_ds').v=await rpc('kt_ds_lo_nk');S.cache.lnk_luc=Date.now();return S.cache.lnk_ds}
 // ════ KHUNG NCC TRONG NƯỚC / NƯỚC NGOÀI / ĐỊNH GIÁ BÁN — 12/11/2026 ═══════════════════════════════════════════════════════════════
 // Anh: "dựng trước khung, tự tạo dữ liệu giả lập hoặc dựa trên có sẵn, nào cần gì t update thêm sau, note rõ các phần dữ liệu cần bổ sung" + gửi mẫu PO
 // song ngữ (Nội địa & Nhập khẩu). Kế toán: "cần luôn để làm lại giá". Không đổi luồng cũ: trang mới, bảng mới (kt_po, kt_gia_*), không ghi gì vào Kiot.
@@ -4406,12 +4484,12 @@ async function poVcGan(lo){const p=window._po;if(!p||!p.id)return;if(!p.ncc_id)r
 const poVcThemDon=(lo,p)=>rpc('kt_luu_lo_nk_don',{p_dong:{lo_id:lo,po_id:p.id,ncc_id:p.ncc_id,ma_po:p.so,ngay:p.ngay,trang_thai:'san_xuat',tien_te:p.tien_te,ty_gia:+p.ty_gia||'',
   hang:(p.dong||[]).filter(d=>d.ten||d.ma_tht).map(d=>({ma:d.ma_tht||'',ten:d.ten||d.ma_tht||'',sl:+d.sl||0,gia:+d.don_gia||0})),gia_tri:''}});
 async function poVcLai(){S.cache.lnk_ds=null;await Promise.all([poDS(true),lnkDS(true)]);if(window._po&&$('#modal'))poVe()}
-async function poVcSua(lo){try{S.cache.lnk=await rpc('kt_lo_nk_ct',{p_id:lo})}catch(e){return alert(e.message)}window._lnkPO=1;await lnkForm(lo)}
+async function poVcSua(lo){try{cGan('lnk').v=await rpc('kt_lo_nk_ct',{p_id:lo})}catch(e){return alert(e.message)}window._lnkPO=1;await lnkForm(lo)}
 // ── form PO (1 cửa sổ rộng): đầu đơn · dòng hàng · tổng · khách đặt riêng ──
 async function poForm(id,san){const d=await poDS(),nc=await nccDS();S.cache.po_ncc=nc.ncc;try{await lnkDS()}catch(e){}
   const p=id?d.po.find(x=>x.id===id):{loai:san&&san.loai||'noi_dia',ncc_id:san&&san.ncc_id||null,ncc_ten:san&&san.ncc_ten||'',tien_te:san&&san.tien_te||(san&&san.loai==='nhap_khau'?'CNY':'VND'),ty_gia:san&&san.ty_gia||null,
     trang_thai:'nhap',ngay:homNay(),noi_giao:PO_NOI[0],vat:0,dong:san&&san.dong||[{}],khach:san&&san.khach||[],dx_id:san&&san.dx_id||null};
-  CT_MOI.po=[];window._po=JSON.parse(JSON.stringify(p));_po._h=_po.so;if(!(_po.dong||[]).length)_po.dong=[{}];(_po.chi_phi||[]).forEach(z=>{if(!z.k)z.k=cpK()});poVe()}   // _h: tiêu đề giữ số cũ khi đang sửa Số PO
+  CT_MOI.po=[];window._po=JSON.parse(JSON.stringify(p));_po._h=_po.so;if(!(_po.dong||[]).length)_po.dong=[{}];(_po.chi_phi||[]).forEach(z=>{if(!z.k)z.k=cpK()});nhapPo()}   // _h: tiêu đề giữ số cũ khi đang sửa Số PO
 // 17/11 kế toán: "thông tin trên PO không sửa được, chỉ sửa được list hàng" — mỗi ô Thông tin đơn sửa xong là vẽ lại cả cửa sổ: ô ngày gõ tới đâu vẽ lại tới đó
 // (mất con trỏ giữa chừng → ngày sai / không gõ tiếp được), Tab / bấm ô kế tiếp bị mất. Ô không đổi bố cục (Số PI, ngày, nơi giao, trạng thái, ghi chú) giờ chỉ ghi giá trị
 // + cập nhật thanh Còn thiếu, không vẽ lại. — Monsieur Claude
@@ -5010,7 +5088,7 @@ async function vcXoa(id){if(!confirm('Xoá chuyến vận chuyển này?'))retur
 // của NCC lên để hệ thống quy chuẩn; NCC không có bảng hàng thì tự khai + tải ảnh SP; lưu tập trung theo NCC, không sinh nhiều báo giá lẻ, chia nhóm hàng nếu danh
 // sách dài; không cần ngày hết hạn, chỉ lưu ngày báo để chủ động hỏi lại" → kt_bao_gia = danh mục SP của NCC (1 SP 1 dòng; báo giá mới cùng mã → cập nhật giá,
 // giá cũ vào lịch sử); ảnh = chứng từ bang 'bao_gia'; báo giá quá 180 ngày tô cam "cần hỏi lại" (kế toán 16/11 chốt 180). — Monsieur Claude
-async function bgDS(moi){if(!moi&&S.cache.bg_d&&Date.now()-(S.cache.bg_luc||0)<60e3)return S.cache.bg_d;S.cache.bg_d=await rpc('kt_bg_ds');S.cache.bg_luc=Date.now();return S.cache.bg_d}
+async function bgDS(moi){if(!moi&&S.cache.bg_d&&Date.now()-(S.cache.bg_luc||0)<60e3)return S.cache.bg_d;cGan('bg_d').v=await rpc('kt_bg_ds');S.cache.bg_luc=Date.now();return S.cache.bg_d}
 const BG_CU=180,bgCu=x=>!!x.ngay&&x.ngay<ymd(new Date(Date.now()-BG_CU*864e5)),bgKN=()=>S.f.po_kieu==='noi'?'noi':'ngoai';
 const bgGia=(x,k='gia')=>x[k]!=null?(x.tien_te==='VND'?fmt(x[k]):fmtTe(x[k]))+' '+esc(x.tien_te||''):'—';
 // 02/12/2026 anh: "tất cả báo giá mà thấy sản phẩm là đèn, tự động mở thêm 1 cột đơn giá: đã lắp đặt + chưa lắp đặt"
@@ -5281,7 +5359,7 @@ const DG_TT={thieu:['Thiếu giá vốn / giá bán','warn'],nghi_sai:['Nghi sai
 const DG_NGUON={nhap:'phiếu nhập',ton:'bình quân tồn Kiot',kiot:'giá vốn Kiot · chưa có phiếu nhập'};
 // 12/11 (AI kế toán soát lỗi): giá vốn ≥ giá bán = nghi sai số liệu (vd SP001495 giá vốn Kiot 6 triệu, giá bán 1,1 triệu) → không đề xuất, không duyệt;
 // hàng có phiếu nhập gần nhất từ NCC nước ngoài = giá vốn tạm (chưa gồm chi phí nhập khẩu) → gắn nhãn; cơ sở giá vốn chọn được ở Quy tắc giá. — Monsieur Claude
-async function dgDS(moi){if(!moi&&S.cache.gia_d&&Date.now()-(S.cache.gia_luc||0)<600e3)return S.cache.gia_d;S.cache.gia_d=await rpc('kt_gia_ds');S.cache.gia_luc=Date.now();S.cache.gia_tinh=null;return S.cache.gia_d}
+async function dgDS(moi){if(!moi&&S.cache.gia_d&&Date.now()-(S.cache.gia_luc||0)<600e3)return S.cache.gia_d;cGan('gia_d').v=await rpc('kt_gia_ds');S.cache.gia_luc=Date.now();S.cache.gia_tinh=null;return S.cache.gia_d}
 function dgTinh(d){if(S.cache.gia_tinh)return S.cache.gia_tinh;const cd=d.cai_dat||{},vat=cd.vat==='gom'?(+cd.vat_ts||8)/100:0,pk={...DG_PK_MAU,...(cd.pk||{})};
   const QT=Object.fromEntries(d.quy_tac.map(q=>[q.nhom,q])),SP=Object.fromEntries(d.sp.map(s=>[s.ma,s])),len=(v,b)=>Math.ceil(v/b-1e-9)*b;
   const L=d.hang.map(([ma,ten,nhom,gb,ton,gvt,gvk,gn,pnNgay,pnNcc,pn,nk])=>{const s=SP[ma]||{},q=QT[nhom]||{bien:35,bien_min:20,ck:0,buoc:10000,la_mau:true};
@@ -5400,7 +5478,7 @@ async function poDX(el,kieu){const f=S.f;if(!S.cache.dx_d)el.innerHTML='<div cla
 // → người mua hàng chọn NCC từng dòng (app gợi ý NCC của phiếu nhập Kiot gần nhất có mã đó, kèm giá nhập) → gom theo NCC, mỗi NCC bấm "Tạo PO" (dòng PO giữ dx_id + dx_i);
 // dòng đã đặt hiện số PO + tình trạng; đủ mọi dòng → đề xuất "Đã đặt PO". — Monsieur Claude
 const nmN=t=>boDau(String(t||'')).toLowerCase().replace(/\s+/g,' ').trim();
-async function dxMo(id){if(!S.cache.dx_d)S.cache.dx_d=await rpc('kt_dx_ds');const x=S.cache.dx_d.find(z=>z.id===id);if(!x)return alert('Không tìm thấy đề xuất (có thể đã quá 120 ngày)');const g=nccGhi();
+async function dxMo(id){if(!S.cache.dx_d)cGan('dx_d').v=await rpc('kt_dx_ds');const x=dsC('dx_d').find(z=>z.id===id);if(!x)return alert('Không tìm thấy đề xuất (có thể đã quá 120 ngày)');const g=nccGhi();
   const NC=S.cache.po_ncc=(await nccDS()).ncc,d=x.dong||[],kd=x.loai==='khach_dat',pd=x.po_dong||[],con=r=>{const t=dxTon(r),tong=t.reduce((a,v)=>a+(v||0),0);return {t,tong}};
   const N=window._dxN=window._dxN&&window._dxN.id===id?window._dxN:{id,c:{}};
   d.forEach((r,i)=>{if(N.c[i]!=null)return;const gy=r.ncc_gy,n=gy&&(NC.find(q=>gy.ma&&q.ma===gy.ma)||NC.find(q=>nmN(q.ten)===nmN(gy.ten)));N.c[i]=n?n.ten:gy?gy.ten:(x.ncc||'')});
@@ -5857,7 +5935,7 @@ async function pageTtNN(){const el=$('#page'),f=S.f,g=nccGhi();if(!S.cache.po_d)
       <td class="ten">${(()=>{const pb=(t.phan_bo||[]).map(z=>`${z.ncc_ten||''}${z.po_id&&P[z.po_id]?' · '+P[z.po_id].so:''} ${fmtTe(z.so_tien_nt)}${ttTe(t)!==t.tien_te?' '+ttTe(t):''}`);return pb.length?`<span title="${esc(pb.join(' ; '))}">${esc(pb[0])}${pb.length>1?` <span class="badge">+${pb.length-1}</span>`:''}</span>`:'<span class="muted">—</span>'})()}</td>
       <td class="num ${con(t)>0?'warn-t':''}">${con(t)>0?fmtTe(con(t))+(ttTe(t)!==t.tien_te?' '+esc(ttTe(t)):''):'<span class="muted">0</span>'}</td><td class="nw">${ttNgan(ttTru(t))}</td></tr>`).join('')
       ||`<tr><td colspan="9" class="m-empty">${T.length?'Không có lần thanh toán '+(tat?'phù hợp':'trong kỳ — tick "Mọi thời gian"'):'Chưa có lần thanh toán nào'+(g?' — bấm + Thêm lần thanh toán':'')}</td></tr>`}</table></div></div>`}
-async function ttForm(id,san){const d=await poDS(),nc=await nccDS(),g=nccGhi();if(can('vay')&&!S.cache.vay)S.cache.vay=await rpc('kt_ds_vay').catch(()=>[]);S.cache.tt_ncc=nc.ncc.filter(NCC_KIEU.ngoai.loc);S.cache.tt_tg=nc.ncc.filter(x=>x.loai==='trung_gian');
+async function ttForm(id,san){const d=await poDS(),nc=await nccDS(),g=nccGhi();if(can('vay')&&!S.cache.vay)cGan('vay').v=await rpc('kt_ds_vay').catch(()=>[]);S.cache.tt_ncc=nc.ncc.filter(NCC_KIEU.ngoai.loc);S.cache.tt_tg=nc.ncc.filter(x=>x.loai==='trung_gian');
   window._ttPO=!!(window._po&&_po.id&&$('#modal')&&(san&&san.po_id||(id&&((d.tt_nn||[]).find(x=>x.id===id)||{phan_bo:[]}).phan_bo.some(z=>+z.po_id===+_po.id))));   // mở từ cửa sổ PO → lưu xong vẽ lại PO
   const t=id?(d.tt_nn||[]).find(x=>x.id===id):{ngay:homNay(),tien_te:'CNY',tg_ncc_id:san&&san.tg_ncc_id||null,ben_nhan:san&&san.tg_ncc_id?((nc.ncc.find(n=>+n.id===+san.tg_ncc_id)||{}).ten||''):'',phan_bo:san&&san.ncc_id?[{ncc_id:san.ncc_id,ncc_ten:(nc.ncc.find(n=>+n.id===+san.ncc_id)||{}).ten||'',po_id:san.po_id||null}]:[{}]};if(!t)return;
   window._tt=JSON.parse(JSON.stringify(t));if(!(_tt.phan_bo||[]).length)_tt.phan_bo=[{}];const ro=g?'':'disabled';
@@ -6143,7 +6221,7 @@ async function nccVeCT(){const c=S.cache.ncc_ct;if(!c)return;const els=$$('#moda
     S.cache['ct_'+bang+id]=l.map(x=>({...x,url:u[x.id]}));el.innerHTML=ctLuoi(bang,id,l,u,sua,'',hop)})}
 // 30/10: chạy nền xong mà popup NCC đã đóng / đã mở popup khác thì KHÔNG vẽ lại (trước: tự bật lại popup NCC đè lên)
 async function nccTim(q){const id=S.cache.ncc_ct.ncc.id,mo=()=>{const m=$('#modal');return m&&m.dataset.ncc===String(id)};S.cache.ncc_tim_q=q||'';S.cache.ncc_tim=null;S.cache.ncc_sel=[];S.cache.ncc_tim_dang=1;if(mo())nccVe();
-  try{S.cache.ncc_tim=await rpc('kt_ncc_tim',{p_ncc:id,p_q:q||null})}catch(e){S.cache.ncc_tim=[];toast(e.message)}S.cache.ncc_tim_dang=0;if(mo()&&S.cache.ncc_ct.ncc.id===id)nccVe()}
+  try{cGan('ncc_tim').v=await rpc('kt_ncc_tim',{p_ncc:id,p_q:q||null})}catch(e){S.cache.ncc_tim=[];toast(e.message)}S.cache.ncc_tim_dang=0;if(mo()&&S.cache.ncc_ct.ncc.id===id)nccVe()}
 function nccChonTim(i,on){const s=S.cache.ncc_sel=(S.cache.ncc_sel||[]).filter(x=>x!==i);if(on)s.push(i);const b=$('#ncc-gan-n');if(b){b.disabled=!s.length;b.textContent=`✓ Gán vào NCC (${s.length})`}}
 async function nccGanChon(){const c=S.cache.ncc_ct,ds=S.cache.ncc_tim||[],sel=(S.cache.ncc_sel||[]).map(i=>ds[i]).filter(Boolean);if(!sel.length)return;
   const dang=sel.filter(p=>p.ncc_ten);if(dang.length&&!confirm(dang.length+' phiếu đang ở NCC khác — chuyển sang NCC này?'))return;
@@ -6227,7 +6305,7 @@ async function xoaHS(ncc,id){if(!confirm('Xoá hồ sơ '+maHS(id)+'? Các phi�
 // ── Ô NHÀ CUNG CẤP & HỒ SƠ ở BƯỚC 2 cửa sổ phiếu (anh 29/10: cùng cột "Đi tiền từ tài khoản", bỏ bước 4)
 const hs4Co=x=>!x.la_tam_ung&&x.loai_dn!=='hoan_ung'&&!x.ca_nhan&&!['tu_choi','tu_choi_tt'].includes(x.trang_thai)&&(coXem('ncc_noi')||chiDuyet());
 const hs4Html=(bang,id)=>`<section class="pc-c"><h4><span>Nhà cung cấp</span></h4><div class="hs4" id="hs4-${bang}-${id}"><div class="muted" style="font-size:12.5px">Đang tải...</div></div></section>`;
-async function nccChonDS(){if(!S.cache.ncc_chon)S.cache.ncc_chon=await rpc('kt_ncc_chon');return S.cache.ncc_chon}
+async function nccChonDS(){if(!S.cache.ncc_chon)cGan('ncc_chon').v=await rpc('kt_ncc_chon');return S.cache.ncc_chon}
 async function veHS4(bang,id){const el=$(`#hs4-${bang}-${id}`);if(!el)return;
   let p,ds;try{[p,ds]=await Promise.all([rpc('kt_phieu_ho_so',{p_bang:bang,p_id:id}),nccChonDS()])}catch(e){el.innerHTML=`<div class="muted" style="font-size:12.5px">${esc(e.message)}</div>`;return}
   const g=can('ncc',true)||(bang==='chi'?chiDuyet():coGhi('thu')),x=bang==='chi'?(S.cache.chi||[]).find(c=>c.id===id)||{}:{};
@@ -6747,10 +6825,10 @@ async function pageDC(){
   if(chon){if(!KHUNG_PHAI)S.f.dc_chon=null;formDC(chon)}
 }
 // xác nhận nhanh trên dòng: gửi lại đúng phiếu đang có + da_xac_nhan (không đọc form khung chi tiết)
-async function xacNhanDC(id){const x=S.cache.dc.find(d=>d.id===id);if(!x)return;const o={...x,da_xac_nhan:true};['tao_luc','sua_luc','xac_nhan_luc'].forEach(k=>delete o[k]);
+async function xacNhanDC(id){const x=dsC('dc').find(d=>d.id===id);if(!x)return;const o={...x,da_xac_nhan:true};['tao_luc','sua_luc','xac_nhan_luc'].forEach(k=>delete o[k]);
   await save('kt_luu_dieu_chuyen',{p_dong:o},'Đã xác nhận điều chuyển');render()}
 function formDC(id){
-  const x=id?S.cache.dc.find(d=>d.id===id):{ngay:homNay(),kiot:'khong',noi_dung:'Điều chuyển giữa các tài khoản'};const g=coGhi('dieu_chuyen');
+  const x=id?dsC('dc').find(d=>d.id===id):{ngay:homNay(),kiot:'khong',noi_dung:'Điều chuyển giữa các tài khoản'};const g=coGhi('dieu_chuyen');
   const html=`<div class="m-pn-h"><h2>${id?'DC'+String(id).padStart(6,'0'):'Tạo điều chuyển'}</h2>${pill('Điều chuyển','info')}${x.khong_hach_toan?' '+pill('Không hạch toán',''):''}${id?' '+(x.da_xac_nhan?pill('Đã xác nhận','ok'):pill('Chưa xác nhận','warn')):''}
       <span class="r"><button class="x" onclick="dongDCCT()">✕</button></span></div><div class="m-pn-b">
     <div class="form" id="f">
@@ -6796,7 +6874,7 @@ async function pageCongNo(){
       <td class="num"><b>${fmt(x.con_no)}</b></td><td class="nw">${coGhi()?`<button class="btn sm" onclick="formThuHoi(${x.id})">Thu hồi</button> <button class="btn sm" onclick="formNo(${x.id})">${IC_SUA}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Không có công nợ</td></tr>'}</table></div>`;
 }
 function formNo(id){
-  const x=id?S.cache.no.find(n=>n.id===id):{ngay:homNay(),phan_loai:'no',tra_hang:0};
+  const x=id?dsC('no').find(n=>n.id===id):{ngay:homNay(),phan_loai:'no',tra_hang:0};
   modal(`<h2>${id?'Sửa công nợ':'Thêm công nợ'}</h2><div class="form" id="f">
     <label>Ngày giao dịch cuối<input type="date" name="ngay" value="${x.ngay}"></label>
     <label>Cơ sở<select name="don_vi_id">${opts(coSo(),x.don_vi_id,'— chọn —')}</select></label>
@@ -6809,7 +6887,7 @@ function formNo(id){
 }
 async function luuNo(id){const o=formData($('#f'));o.id=id;o.so_tien=so(o.so_tien)||0;o.tra_hang=so(o.tra_hang)||0;
   if(!o.khach.trim()||!o.don_vi_id)return alert('Cần khách hàng + cơ sở');await save('kt_luu_cong_no',{p_dong:o});await reloadDm();render()}
-function formThuHoi(id){const x=S.cache.no.find(n=>n.id===id);
+function formThuHoi(id){const x=dsC('no').find(n=>n.id===id);
   modal(`<h2>Thu hồi nợ — ${esc(x.khach)}</h2><div class="muted" style="margin-bottom:10px">Còn nợ ${fmt(x.con_no)}. Thu hồi chỉ để theo dõi nợ — tiền thực vào ghi ở trang Thu (hoặc tự từ Kiot).</div>
   <div class="form" id="f"><label>Ngày<input type="date" name="ngay" value="${homNay()}"></label><label>Số tiền${moneyIn('so_tien',x.con_no)}</label>
   <label class="full">Ghi chú<input name="ghi_chu"></label></div>
@@ -6889,17 +6967,17 @@ function formLT(id){const x=(S.cache.lt||[]).find(t=>t.id===id)||{chu_ky:1,nhac_
 async function luuLT(id){const o=formData($('#f'));o.id=id;o.so_tien=so(o.so_tien);o.chu_ky=+o.chu_ky;o.nhac_truoc=+o.nhac_truoc;
   if(!o.khoan||!o.han_tu)return alert('Cần tên khoản + hạn kỳ tới');await save('kt_lich_tt_luu',{p:o},'Đã lưu');render()}
 async function xoaLT(id){if(!confirm('Xoá khoản định kỳ này? Sẽ không nhắc nữa.'))return;await save('kt_lich_tt_xoa',{p_id:id},'Đã xoá');render()}
-function ltDaTra(id){const x=S.cache.lt.find(t=>t.id===id);
+function ltDaTra(id){const x=dsC('lt').find(t=>t.id===id);
   modal(`<h2>Đã thanh toán · ${esc(x.khoan)}${x.co_so?' · '+esc(x.co_so):''}</h2><div class="form" id="f">
     <label><span>Số tiền đã trả</span>${moneyIn('so_tien',x.so_tien||'')}</label><label><span>Số phiếu chi (nếu có)</span><input name="pc" placeholder="PC001234"></label></div>
     <div class="muted" style="font-size:12px">Kỳ ${fmtD(x.han_tu)}${x.han_den!==x.han_tu?' – '+fmtD(x.han_den):''} → chuyển sang kỳ sau (+${x.chu_ky} tháng)</div>
     <div class="acts"><button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" onclick="luuDaTraLT(${id})">✓ Đã thanh toán</button></div>`)}
 async function luuDaTraLT(id){const o=formData($('#f'));await save('kt_lich_tt_da_tra',{p_id:id,p_so_tien:so(o.so_tien),p_chi:+String(o.pc||'').replace(/\D/g,'')||null},'Đã ghi — chuyển sang kỳ sau');render()}
 // mở phiếu đề nghị điền sẵn người nhận / STK / ngân hàng / số tiền / nội dung
-function ltPhieu(id){const x=S.cache.lt.find(t=>t.id===id);formChi(null);
+function ltPhieu(id){const x=dsC('lt').find(t=>t.id===id);formChi(null);
   setTimeout(()=>{const f=document.querySelector('#modal');if(!f)return;const dat=(n,v)=>{const e=f.querySelector('[name='+n+']');if(e&&v!=null&&v!==''){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}};
     dat('noi_dung',x.khoan+(x.co_so?' '+x.co_so:'')+' kỳ '+fmtD(x.han_tu).slice(3));dat('thu_huong_ten',x.thu_huong_ten||x.nguoi_nhan||'');dat('thu_huong_stk',x.thu_huong_stk||'');dat('thu_huong_nh',x.thu_huong_nh||'');if(x.so_tien)dat('so_tien',fmt(x.so_tien))},400)}
-function formST(id){const x=id?S.cache.st.find(s=>s.id===id):{};
+function formST(id){const x=id?dsC('st').find(s=>s.id===id):{};
   modal(`<h2>${id?'Sửa khoản':'Thêm khoản sắp phải trả'}</h2><div class="form" id="f">
     <label class="full">Nội dung<input name="noi_dung" value="${esc(x.noi_dung||'')}"></label>
     <label>Số tiền${moneyIn('so_tien',x.so_tien)}</label><label>Hạn trả<input type="date" name="han" value="${x.han||''}"></label>
@@ -7115,12 +7193,12 @@ function tqCPXem(){const C=S.cache.tq_cp;if(!C)return;const {P,ky,csSel}=C,sm=o=
   const ten=g=>g==='lai_vay'?'Lãi vay & phí tài chính (chia theo doanh thu cơ sở)':(()=>{const l=(S.dm.loai.find(z=>z.id==g)||L.find(z=>z.id==g)||{});return (l.ma?l.ma+'. ':'')+(l.ten||'Loại #'+g)})();
   const ds=Object.entries(G).filter(([,v])=>Math.round(v)).sort((a,b)=>{const ma=g=>g==='lai_vay'?99:+((S.dm.loai.find(z=>z.id==g)||{}).ma||98);return ma(a[0])-ma(b[0])}),tong=sumBy(ds,x=>x[1]),dk=sumBy(Object.values(dkG),v=>v);
   const cay=id=>[+id,...L.filter(l=>l.cha_id==id).flatMap(c=>cay(c.id))];
-  S.cache.pl_ky=ky;S.cache.pl2=P.b;S.cache.pl_dk=P.dkt;S.cache.pl_t18=P.T18;S.cache.pl_dt=P.sumO(P.dtCS,P.csDS);S.cache.pl_cpd=P.CPD;
+  S.cache.pl_ky=ky;S.cache.pl2=P.b;S.cache.pl_dk=P.dkt;S.cache.pl_t18=P.T18;S.cache.pl_cpCS=P.cpCS;S.cache.pl_dt=P.sumO(P.dtCS,P.csDS);S.cache.pl_cpd=P.CPD;
   modal(`<h2>Chi phí hoạt động <span class="badge" style="vertical-align:middle">${esc(ky.ten)}${csSel?' · '+esc(csSel.map(csTen3).join(', ')):''}</span></h2>
     <div class="bc-k" style="grid-template-columns:repeat(3,1fr)"><div><span>Tổng chi phí (như P&L)</span><b>${fmt(tong)}</b></div><div><span>Trong đó khoản định kỳ</span><b>${fmt(dk)}</b></div><div><span>Phiếu chi + lãi vay</span><b>${fmt(tong-dk)}</b></div></div>
     <div class="m-st">Theo nhóm chi phí <span class="badge">bấm 1 nhóm xem phiếu chi + khoản định kỳ</span></div>
     <div class="m-card"><table class="m-t"><tr><th>Nhóm</th><th class="num">Số tiền</th><th class="num">Gồm định kỳ</th><th class="num">Tỷ trọng</th></tr>
-      ${ds.map(([g,v])=>`<tr ${!coXem('pl')?'':g!=='lai_vay'?`class="click" onclick="closeModal();plCT('${cay(g).join(',')}',${JSON.stringify(ten(g)).replace(/"/g,'&quot;')},null${csSel&&csSel.length===1?",'"+csSel[0]+"'":''})"`:`class="click" onclick="closeModal();go('vay')"`}><td>${esc(ten(g))}</td><td class="num">${fmt(v)}</td><td class="num">${dkG[g]?fmt(dkG[g]):'<span class="muted">–</span>'}</td><td class="num">${pct(v,tong)}</td></tr>`).join('')}
+      ${ds.map(([g,v])=>`<tr ${!coXem('pl')?'':g!=='lai_vay'?`class="click" onclick="closeModal();plCT('${cay(g).join(',')}',${JSON.stringify(ten(g)).replace(/"/g,'&quot;')},null${csSel&&csSel.length===1?",'"+csSel[0]+"'":''})"`:`class="click" onclick="closeModal();plLai(${csSel&&csSel.length===1?"'"+csSel[0]+"'":'null'})"`}><td>${esc(ten(g))}</td><td class="num">${fmt(v)}</td><td class="num">${dkG[g]?fmt(dkG[g]):'<span class="muted">–</span>'}</td><td class="num">${pct(v,tong)}</td></tr>`).join('')}
       <tr class="tong"><td><b>Tổng</b></td><td class="num"><b>${fmt(tong)}</b></td><td class="num"><b>${fmt(dk)}</b></td><td></td></tr></table></div>
     <div class="muted" style="font-size:12.5px;margin-top:8px">Chi phí hạch toán theo tháng sử dụng / phân bổ (không theo ngày chi tiền) + khoản định kỳ P&L (lương ước tính, thuê nhà…; tháng đang chạy tính theo số ngày đã qua) + lãi vay. Thuế tách riêng sau lợi nhuận trước thuế.</div>
     <div class="acts"><button class="btn" onclick="closeModal();go('pl')">Mở P&L</button><button class="btn" onclick="closeModal()">Đóng</button></div>`);const b=$('#modal>div');if(b){b.style.width='min(820px,96vw)';b.style.maxWidth='820px'}}
@@ -7179,7 +7257,7 @@ async function pageBCPL(){
   // 09/11 kế toán (mục 6): "luỹ kế năm auto ra năm luôn, khỏi chọn bộ lọc năm; tách theo từng tháng cho dễ, đừng để số luỹ kế khó theo dõi; bấm số ra chi tiết"
   if(tab==='lk'){const y=(S.den||homNay()).slice(0,4);ky={k:'nam',tu:y+'-01-01',den:y+'-12-31',ms:dsThang(y+'-01',y+'-12'),ten:'Năm '+y}}
   if(tab==='dk')return plDinhKy(el,ky);
-  const sel=bcCS(),{b,dkt,ok,loai,dtCS,gvCS,cpN,cpCS,thueCS,DTG,TRA,DKM,T18,DN,okC,CPD,csDS,sumO,am,cg,ms}=await plTinh(ky,sel);ky.ms=ms;S.cache.pl_ky=ky;S.cache.pl_t18=T18;const TH_ID=plThueIds();S.cache.pl2=b;S.cache.pl_dk=dkt;S.cache.pl_cpd=CPD;
+  const sel=bcCS(),{b,dkt,ok,loai,dtCS,gvCS,cpN,cpCS,thueCS,DTG,TRA,DKM,T18,DN,okC,CPD,csDS,sumO,am,cg,ms}=await plTinh(ky,sel);ky.ms=ms;S.cache.pl_ky=ky;S.cache.pl_t18=T18;S.cache.pl_cpCS=cpCS;const TH_ID=plThueIds();S.cache.pl2=b;S.cache.pl_dk=dkt;S.cache.pl_cpd=CPD;
   // 21/10 kế toán: chi phí theo cây danh mục như sheet P&L — 9 nhóm cha (bấm ▸ mở mục con), mục con 5.1 có cấp con
   const LO=b.loai.filter(l=>l.nhom_bc==='Chi vận hành & quản lí'&&!TH_ID.has(l.id)),conCua=id=>LO.filter(l=>l.cha_id===id).sort((x,y)=>(x.thu_tu-y.thu_tu)||(x.id-y.id));
   const cay=id=>[id,...conCua(id).flatMap(c=>cay(c.id))];
@@ -7205,7 +7283,7 @@ async function pageBCPL(){
     ...csDS.map(cs=>({so:'',ten:'· '+csTen3(cs),v:am(gvCS[cs]||{}),kieu:'con',an:!(ct||bcMoOn('gv')),...dtCk('gv',cs)})),
     {so:'',ten:'LỢI NHUẬN GỘP',v:LG,kieu:'tong',...dtCk('lg')},
     ...GOC.flatMap(l=>dongCP(l,0,true)),
-    ...(co(cpN.lai_vay)?[{so:'',ten:'Lãi vay & phí tài chính (chia theo doanh thu cơ sở)',v:am(cpN.lai_vay||{}),kieu:'nhom2'}]:[]),
+    ...(co(cpN.lai_vay)?[{so:'',ten:'Lãi vay & phí tài chính (chia theo doanh thu cơ sở)',v:am(cpN.lai_vay||{}),kieu:'nhom2',...(coXem('pl')?{click:'plLai(null)',ckT:'từng khoản vay'}:{})}]:[]),
     {so:'',ten:'TỔNG CHI PHÍ',v:CP,kieu:'tong'},
     {so:'',ten:'LỢI NHUẬN TRƯỚC THUẾ',v:LTT,kieu:'tong'},
     ...(co(DN.thue)?[{so:'10',ten:'Thuế (GTGT, TNCN, TNDN, đất…)',v:THUE,kieu:'nhom2',click:TH_ID.size?`plCT('${[...TH_ID].join(',')}','Thuế')`:null}]:[]),
@@ -7216,7 +7294,7 @@ async function pageBCPL(){
       {so:'2.',ten:'Giá vốn hàng bán',kieu:'nhom',v:Object.fromEntries(cols.map(c=>[c,-tg(gvCS[c]||{})])),clickCs:"plDT('gv',"}];
     r2.push({so:'3.',ten:'Lợi nhuận gộp',kieu:'tong',v:Object.fromEntries(cols.map(c=>[c,r2[0].v[c]+r2[1].v[c]])),clickCs:"plDT('lg',"});
     const cpc=[...GOC.map(l=>({so:l.ma||'',ten:l.ten,v:Object.fromEntries(cols.map(c=>[c,-sumBy(cay(l.id),id=>tg(cpCS[c+'|'+id]||{}))])),clickCs:`plCT('${cay(l.id).join(',')}',${JSON.stringify(l.ten).replace(/"/g,'&quot;')},null,`})),
-      ...(b.lai_vay.length?[{so:'',ten:'Lãi vay & phí tài chính',v:Object.fromEntries(cols.map(c=>[c,-tg(cpCS[c+'|lai_vay']||{})]))}]:[])];
+      ...(b.lai_vay.length?[{so:'',ten:'Lãi vay & phí tài chính',v:Object.fromEntries(cols.map(c=>[c,-tg(cpCS[c+'|lai_vay']||{})])),clickCs:'plLai('}]:[])];
     const cpT={so:'4.',ten:'Chi phí',kieu:'nhom',v:Object.fromEntries(cols.map(c=>[c,sumBy(cpc,r=>r.v[c])]))};
     const thT={so:'10',ten:'Thuế (GTGT, TNCN, TNDN, đất…)',kieu:'nhom2',v:Object.fromEntries(cols.map(c=>[c,-tg(thueCS[c]||{})])),clickCs:TH_ID.size?`plCT('${[...TH_ID].join(',')}','Thuế',null,`:null};
     r2.push(cpT,...cpc,...(cols.some(c=>Math.round(thT.v[c]))?[thT]:[]),{so:'5.',ten:'Lợi nhuận ròng',kieu:'net',v:Object.fromEntries(cols.map(c=>[c,r2[2].v[c]+cpT.v[c]+thT.v[c]]))});
@@ -7285,6 +7363,54 @@ const PL_KENH=[['buon','Bán buôn'],['off','Bán lẻ offline'],['on','Bán l�
 const PL_DT_TEN={dt:'Doanh thu ròng',gv:'Giá vốn hàng bán',lg:'Lợi nhuận gộp',buon:'Doanh thu bán buôn',off:'Doanh thu bán lẻ offline',on:'Doanh thu bán lẻ online',ttv:'Doanh thu nến bơ Tự Tại Viên',
   khac:'Thu nhập khác',tra:'Trả hàng',giam:'Giảm trừ hoá đơn / chiết khấu',diem:'Giá trị thanh toán bằng điểm',vat:'Trừ VAT hoá đơn công ty (meInvoice)'};
 const csNgan=c=>c==='khac'?'Khác':c==='TT'?'Thị trường':((CS3.find(x=>x[0]===c)||[])[1]||c);
+// ── P&L → LÃI VAY & PHÍ TÀI CHÍNH: chi tiết (22/12/2026, kế toán: "bổ sung xem chi tiết để xem hệ thống tính chi phí lãi vay chuẩn không") ──
+// Số P&L = lãi ĐÃ TRẢ ghi ở Vay & lãi vay (theo ngày trả) + phiếu chi loại Lãi vay & phí tài chính. Cửa sổ đặt cạnh "lãi tính lại" = dư nợ cuối từng ngày × lãi suất ÷ 365, cộng từ lần trả lãi trước
+// đến lần trả lãi này (đúng cách ngân hàng tính: khế ước VCB T11 khớp từng đồng). Chỉ để đối chiếu, KHÔNG đổi số P&L. — Monsieur Claude
+const LAI_TT={thieu:['Chưa ghi lãi','bad',0],nham:['Nghi lãi ghi vào gốc','bad',0],lech:['Lệch','warn',1],nols:['Chưa có lãi suất','warn',2],cho:['Chưa tới kỳ trả','',3],gop:['Ghi gộp khoản khác','',4],gan:['Gần đúng','ok',5],dung:['Đúng','ok',6]};
+const ngC=(d,n)=>ymd(new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)+n))),ngKc=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+// lãi của 1 khoản theo từng tháng: [{m, tu, den, ngay, du, tinh, ghi, tt, nghi}]
+// gop[m] = ngày ngân hàng thu lãi được ghi gộp ở 1 khoản không khai lãi suất (vd "VCB — vay ngắn hạn, nhiều khế ước") → mốc kỳ của các khế ước cùng ngân hàng
+function laiKhoan(v,ms,nay,gop={}){const E=[...v.nhan.map(x=>[x[0],+x[1]]),...v.tra.map(x=>[x[1],-x[2]])].filter(x=>x[1]).sort((a,b)=>a[0]<b[0]?-1:1),ls=+v.ls||0,R=[];
+  const du=d=>{let s=0;for(const e of E){if(e[0]>d)break;s+=e[1]}return Math.max(s,0)};
+  const cong=(a,b)=>{let s=0,d=a,i=0;while(d<b){const sau=E.find(e=>e[0]>d),n=sau&&sau[0]<b?sau[0]:b;s+=du(d)*ngKc(d,n);d=n;if(++i>999)break}return s*ls/36500};
+  if(!E.length&&!v.tra.length)return R;let t0=(v.nhan[0]||[])[0]||v.tra[0][1],m=t0.slice(0,7);const cuoi=ms[ms.length-1];
+  for(let i=0;m<=cuoi&&i<400;i++){const lan=v.tra.filter(x=>x[1].slice(0,7)===m),coLai=lan.filter(x=>+x[3]),dauSau=ngC(ngC(m+'-01',32).slice(0,7)+'-01',0),dang=dauSau>nay,ghi=sumBy(coLai,x=>+x[3]);let r=null;
+    if(coLai.length){const t1=coLai[coLai.length-1][1],tinh=cong(t0,t1),c=ghi-tinh;r={tu:t0,den:t1,tinh,tt:!ls?'nols':Math.abs(c)<=Math.max(tinh*.01,2000)?'dung':Math.abs(c)<=Math.max(tinh*.08,20000)?'gan':'lech'};t0=t1>t0?t1:t0}
+    else if(ls&&gop[m]&&gop[m]>t0&&cong(t0,gop[m])>=1){r={tu:t0,den:gop[m],tinh:cong(t0,gop[m]),tt:'gop'};t0=gop[m]}
+    else{const t1=dang?nay:dauSau,tinh=cong(t0,t1),n=ngKc(t0,t1);if(tinh>=1||(!ls&&du(t0)>0&&n>=28)){
+      // trả gốc bằng đúng tiền lãi của kỳ (1 lần, 2 lần liền nhau, hoặc phần dư ngoài gốc đều) → nghi lãi ghi nhầm vào cột gốc
+      const G=lan.filter(x=>+x[2]),ung=[...G.map((x,j)=>[[x],+x[2],cong(t0,x[1])]),...G.slice(1).map((x,j)=>ngKc(G[j][1],x[1])<=3?[[G[j],x],+x[2]+ +G[j][2],cong(t0,x[1])]:null).filter(Boolean),
+        ...G.map(x=>{const tr=v.tra.filter(y=>+y[2]&&y[1]<x[1]).slice(-1)[0];return tr&&+x[2]>+tr[2]*1.5?[[x],+x[2]-tr[2],du(ngC(x[1],-1))*ls*30.4/36500]:null}).filter(Boolean)];
+      const thua=sumBy(v.tra.filter(x=>x[1]<t1),x=>+x[2])-sumBy(v.nhan.filter(x=>x[0]<t1),x=>+x[1]);if(thua>0&&G.length)ung.push([[G[G.length-1]],thua,tinh]);   // trả gốc nhiều hơn số đã vay = phần dư là lãi
+      const ng=ung.length?ung.filter(u=>u[2]>1e5&&(u[1]===thua||du(m+'-28')>0)&&Math.abs(u[1]-u[2])<=u[2]*.1).sort((a,b)=>Math.abs(a[1]/a[2]-1)-Math.abs(b[1]/b[2]-1))[0]:null;
+      const thieu=!dang&&n>=28,ngD=ng&&ng[1]!==thua?ng[0][ng[0].length-1][1]:t1;r={tu:t0,den:ngD,tinh:cong(t0,ngD),tt:ng?'nham':!ls?'nols':thieu?'thieu':'cho',nghi:ng&&{ngay:ng[0].map(x=>x[1]),tien:ng[1]}};if(!dang&&(thieu||ng))t0=ngD}}
+    if(r&&ms.includes(m))R.push({v,m,ghi,du:du(ngC(r.den,-1)),lan,ngay:ngKc(r.tu,r.den),...r});m=dauSau.slice(0,7)}
+  return R}
+async function plLai(cs,thang){const ky0=S.cache.pl_ky||bcKy(),T=S.cache.pl_t18||{thang:[]},ten=(thang?thgVN(thang):ky0.ten)+(cs?' · '+csTen3(cs):''),ms=ky0.ms.filter(m=>(!thang||m===thang)&&!T.thang.includes(m)&&m>=PL_APP_TU);
+  modal(`<div class="pl-dt pl-lai"><h2>Lãi vay & phí tài chính · ${esc(ten)}</h2><div class="m-empty">${ms.length?'Đang tải...':'T1–T8 lấy theo file P&L, không có chi tiết từng khoản vay'}</div>${ms.length?'':'<div class="acts"><button class="btn" onclick="closeModal()">Đóng</button></div>'}</div>`,true);if(!ms.length)return;
+  const cuoi=ngC(ngC(ms[ms.length-1]+'-01',32).slice(0,7)+'-01',-1),nay=homNay();let d;
+  try{d=await rpc('kt_pl_lai_ct',{p_tu:ms[0]+'-01',p_den:cuoi})}catch(e){const b=$('#modal .pl-lai');if(b)b.innerHTML=`<h2>Lãi vay & phí tài chính</h2><div class="m-empty neg">${esc(e.message)}</div>`;return}
+  const G={};d.vay.filter(v=>!v.ls).forEach(v=>v.tra.forEach(x=>{if(+x[3]>5e6){const o=G[v.ben]=G[v.ben]||{},m=x[1].slice(0,7);if(!(o[m]>x[1]))o[m]=x[1]}}));const L=d.vay.flatMap(v=>laiKhoan(v,ms,nay,G[v.ben]));
+  L.sort((a,b)=>a.m===b.m?(a.v.npl-b.v.npl)||LAI_TT[a.tt][2]-LAI_TT[b.tt][2]||b.tinh-a.tinh:a.m<b.m?1:-1);
+  S.cache.pllai={ten,ms,cs:cs||null,L,phi:d.phi.filter(x=>ms.includes(x.thang)),xem:0,mo:null};plLaiVe()}
+function plLaiVe(){const P=S.cache.pllai;if(!P||!$('#modal .pl-lai'))return;const {L,ms}=P,trong=L.filter(r=>!r.v.npl),phi=P.phi.filter(x=>!x.bo),bo=P.phi.filter(x=>x.bo),lai=sumBy(trong,r=>r.ghi),tp=sumBy(phi,x=>+x.tien),tinh=sumBy(trong.filter(r=>r.v.ls),r=>r.tinh),laiLs=sumBy(trong.filter(r=>r.v.ls||r.ghi),r=>r.ghi);
+  const xemLai=r=>LAI_TT[r.tt][2]<3,can=L.filter(xemLai),D=P.xem?can:L,C=S.cache.pl_cpCS||{},chia=[...CS3.map(c=>c[0]),'chung'].map(c=>[c,sumBy(ms,m=>(C[c+'|lai_vay']||{})[m]||0)]).filter(x=>Math.round(x[1])),tc=sumBy(chia,x=>x[1]);
+  const o=(t,v,k)=>`<div><span>${t}</span><b class="${k||''}">${v}</b></div>`,dau=v=>{v=Math.round(v)||0;return v>0?'+'+fmt(v):fmt(v)},nk=d2=>d2.slice(8,10)+'/'+d2.slice(5,7);
+  const dong=r=>{const k=r.v.id+'|'+r.m,mo=P.mo===k,c=r.ghi-r.tinh,t=LAI_TT[r.tt];return `<tr class="click${mo?' pl-on':''}" onclick="S.cache.pllai.mo=${mo?'null':`'${k}'`};plLaiVe()"><td>${esc(r.v.ten)}</td><td class="num nw">${r.v.ls?String(+r.v.ls).replace('.',',')+'%':'–'}</td><td class="nw">${nk(r.tu)} → ${nk(r.den)} <span class="muted">${r.ngay} ngày</span></td><td class="num">${fmt(Math.round(r.du))}</td><td class="num">${r.v.ls?fmt(Math.round(r.tinh)):'–'}</td><td class="num"><b>${fmt(r.ghi)}</b></td><td class="num ${['thieu','nham','lech'].includes(r.tt)?'neg-t':''}">${r.v.ls?dau(c):'–'}</td><td class="nw">${pill(t[0],t[1])}</td></tr>`
+    +(mo?`<tr class="pl-lan"><td colspan="8">${r.nghi?`<div class="neg-t">Ngày ${r.nghi.ngay.map(nk).join(' + ')} đang ghi ${fmt(Math.round(r.nghi.tien))} vào cột gốc, gần đúng bằng tiền lãi kỳ này</div>`:''}<table class="m-t"><tr><th>Ngày trả</th><th class="num">Gốc</th><th class="num">Lãi</th><th>Ghi chú</th><th>Người ghi</th></tr>${r.lan.map(x=>`<tr><td class="nw">${fmtD(x[1])}</td><td class="num">${fmt(x[2])}</td><td class="num">${fmt(x[3])}</td><td>${esc(x[4]||'')}</td><td class="nw">${esc(x[5]||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="m-empty">Tháng này chưa ghi lần trả nào</td></tr>'}</table>${coXem('vay')?`<button class="m-btn sm out" onclick="event.stopPropagation();plLaiMo(${r.v.id})">Mở khoản vay</button>`:''}</td></tr>`:'')};
+  const nhom=(t,ds)=>ds.length?`<tr class="pl-nhom"><td colspan="4">${t}</td><td class="num">${fmt(Math.round(sumBy(ds.filter(r=>r.v.ls),r=>r.tinh)))}</td><td class="num">${fmt(sumBy(ds,r=>r.ghi))}</td><td class="num">${dau(sumBy(ds.filter(r=>r.v.ls||r.ghi),r=>r.ghi-(r.v.ls?r.tinh:0)))}</td><td></td></tr>${ds.map(dong).join('')}`:'';
+  $('#modal .pl-lai').innerHTML=`<h2>Lãi vay & phí tài chính · ${esc(P.ten)}</h2>
+    <div class="bc-k" style="grid-template-columns:repeat(3,1fr)">${o('Đang tính vào P&L (toàn công ty)',fmt(lai+tp))}${o('Lãi khoản vay đã ghi',fmt(lai))}${o('Phí qua phiếu chi',fmt(tp))}</div>
+    <div class="bc-k" style="grid-template-columns:repeat(3,1fr);margin-top:10px">${o('Lãi tính lại (dư nợ × lãi suất)',fmt(Math.round(tinh)))}${o('Đã ghi so với tính lại',dau(laiLs-tinh),Math.abs(laiLs-tinh)>tinh*.02?'neg-t':'')}${o('Dòng cần xem lại',can.length+' / '+L.length,can.length?'neg-t':'')}</div>
+    ${chia.length?`<div class="m-st">Chia cho cơ sở <span class="badge">theo doanh thu từng tháng</span></div><table class="m-t"><tr><th>Cơ sở</th><th class="num">Số tiền</th><th class="num">Tỷ trọng</th></tr>${chia.map(([c,v])=>`<tr class="${P.cs===c?'pl-on':''}"><td>${esc(c==='chung'?'Tổng công ty':csTen3(c))}</td><td class="num">${fmt(Math.round(v))}</td><td class="num">${pct(v,tc)}</td></tr>`).join('')}<tr class="tong"><td><b>Tổng cộng</b></td><td class="num"><b>${fmt(Math.round(tc))}</b></td><td></td></tr></table>`:''}
+    <div class="m-st">Theo khoản vay <span class="badge">bấm dòng xem từng lần trả</span><span class="r"><button class="m-btn sm ${P.xem?'pri':'out'}" onclick="S.cache.pllai.xem=${P.xem?0:1};plLaiVe()">Cần xem lại (${can.length})</button> <button class="m-btn sm" onclick="plLaiXuat()">Xuất Excel</button></span></div>
+    <table class="m-t pl-lt"><thead><tr><th>Khoản vay</th><th class="num">Lãi suất</th><th>Kỳ tính lãi</th><th class="num">Dư nợ</th><th class="num">Lãi tính lại</th><th class="num">Đang ghi</th><th class="num">Chênh</th><th>Kết quả</th></tr></thead><tbody>
+      ${ms.slice().reverse().map(m=>nhom(thgVN(m)+' · tính vào P&L',D.filter(r=>r.m===m&&!r.v.npl))+nhom(thgVN(m)+' · vay cá nhân, không vào P&L',D.filter(r=>r.m===m&&r.v.npl))).join('')||'<tr><td colspan="8" class="m-empty">Không có</td></tr>'}</tbody></table>
+    <div class="m-st">Phí tài chính qua phiếu chi (${phi.length})</div><table class="m-t"><tr><th>Ngày · số phiếu</th><th>Diễn giải</th><th class="num">Số tiền</th></tr>${phi.map(x=>`<tr class="click" onclick="plMoPhieu(${x.id})"><td class="nw">${fmtD(x.ngay)} <span class="muted">${esc(x.so)}</span></td><td>${esc(x.nd)}</td><td class="num">${fmt(x.tien)}</td></tr>`).join('')||'<tr><td colspan="3" class="m-empty">Không có</td></tr>'}${phi.length?`<tr class="tong"><td colspan="2"><b>Tổng cộng</b></td><td class="num"><b>${fmt(tp)}</b></td></tr>`:''}</table>
+    ${bo.length?`<div class="m-st">Phiếu chi đã có ở lịch sử vay, không cộng lần 2 (${bo.length})</div><table class="m-t">${bo.map(x=>`<tr class="click" onclick="plMoPhieu(${x.id})"><td class="nw">${fmtD(x.ngay)} <span class="muted">${esc(x.so)}</span></td><td>${esc(x.nd)}</td><td class="num">${fmt(x.tien)}</td></tr>`).join('')}</table>`:''}
+    <div class="acts"><button class="btn" onclick="closeModal()">Đóng</button></div>`}
+async function plLaiMo(id){try{if(!(S.cache.vay||[]).some(v=>v.id===id))cGan('vay').v=await rpc('kt_ds_vay');closeModal();xemVay(id)}catch(e){alert(e.message)}}
+function plLaiXuat(){const P=S.cache.pllai;xuatCSV('lai-vay-'+P.ms.join('_'),[['Tháng',r=>r.m],['Khoản vay',r=>r.v.ten],['Ngân hàng',r=>r.v.ben],['Tính vào P&L',r=>r.v.npl?'Không (cá nhân)':'Có'],['Lãi suất %',r=>r.v.ls||''],['Từ ngày',r=>r.tu],['Đến ngày',r=>r.den],['Số ngày',r=>r.ngay],['Dư nợ',r=>Math.round(r.du)],['Lãi tính lại',r=>r.v.ls?Math.round(r.tinh):''],['Đang ghi',r=>r.ghi],['Chênh',r=>r.v.ls?Math.round(r.ghi-r.tinh):''],['Kết quả',r=>LAI_TT[r.tt][0]],['Gốc trả trong tháng',r=>sumBy(r.lan,x=>+x[2])]],P.L)}
 async function plDT(kieu,cs,thang){
   const ky0=S.cache.pl_ky||bcKy(),T18=S.cache.pl_t18||{thang:[],dt:[],dtd:[]},sel=bcCS();cs=cs||null;
   const tu=thang?thang+'-01':ky0.tu,den=thang?ymd(new Date(Date.UTC(+thang.slice(0,4),+thang.slice(5,7),0))):ky0.den;
@@ -7450,7 +7576,7 @@ async function chotDinhKy(id,thang,bo){if(!bo&&!confirm(`Chốt ${thgVN(thang)}:
 // mở phiếu chi ngay trên trang P&L (không chuyển trang): nạp phiếu quanh tháng đó vào bộ nhớ rồi mở popup như trang Phiếu chi
 async function plMoPhieu(id){
   try{if(!(S.cache.chi||[]).some(x=>x.id===id)){const ds=await rpc('kt_ds',{p_bang:'chi',p_tu:'2026-01-01',p_den:'2099-12-31'});S.cache.chi=ds}
-    if(!S.cache.hdv)S.cache.hdv=await rpc('kt_hd_vao_goi_y',{}).catch(()=>({goi_y:[],da_ghep:[]}));
+    if(!S.cache.hdv)cGan('hdv').v=await rpc('kt_hd_vao_goi_y',{}).catch(()=>({goi_y:[],da_ghep:[]}));
     closeModal();xemChi(id)}catch(e){toast(e.message,true)}
 }
 // ── 2. DÒNG TIỀN & NGÂN QUỸ (lưu chuyển tiền theo tháng — tiền thực thu / thực chi)
@@ -7894,7 +8020,7 @@ function hhDcSo(K,d,ms,Q){
     ...(d.hd||[]).filter(h=>ms.includes(h.thang)&&h.la_hoan).map(h=>({ngay:h.ngay,ma:h.ma,goc:null,khach:h.khach,nv:h.nv,gt:null,hoan:-(+h.thu),bu:null,tru:+h.thu,tra:0}))].sort((a,b)=>a.ngay<b.ngay?-1:a.ngay>b.ngay?1:0);
   return {CN,D,DS,lyDo,TR,conT,T}}
 async function hhDcHtml(K,d,ky){const kk=ky.tu+'|'+ky.den;
-  if(!S.cache.hh_quy||S.cache.hh_quy_k!==kk){S.cache.hh_quy=await rpc('kt_bc_hoa_hong_quy',{p_tu:ky.tu,p_den:ky.den});S.cache.hh_quy_k=kk}
+  if(!S.cache.hh_quy||S.cache.hh_quy_k!==kk){cGan('hh_quy').v=await rpc('kt_bc_hoa_hong_quy',{p_tu:ky.tu,p_den:ky.den});S.cache.hh_quy_k=kk}
   const Q=S.cache.hh_quy,{D,DS,lyDo,TR,conT,T}=hhDcSo(K,d,ky.ms,Q);
   const so=v=>{v=Math.round(v);return v?`<span class="${v<0?'neg-t':''}">${fmt(v)}</span>`:'<span class="muted">–</span>'};
   const kq=x=>Math.abs(x.con)>=1?pill('Còn lệch '+fmt(x.con),'bad'):Math.round(x.lech)?pill('Khớp sau giải thích','ok'):pill('Khớp','ok');
@@ -7934,7 +8060,7 @@ async function hhMaQL(){const K=S.cache.hh_kq,CH=K.CH,ds=await rpc('kt_hh_ma_ds'
   const b=$('#modal>div');if(b){b.style.width='min(980px,96vw)';b.style.maxWidth='980px'}}
 async function hhMaTao(i,doi){const n=S.cache.hh_ma_ten[i];if(doi&&!confirm('Đổi mã của '+n+'? Mã cũ sẽ không dùng được nữa.'))return;
   try{await rpc('kt_hh_ma_luu',{p_ten:n,p_xoa:false});toast(doi?'Đã đổi mã':'Đã tạo mã');hhMaQL()}catch(e){alert(e.message)}}
-async function hhMaTaoHet(){const ds=await rpc('kt_hh_ma_ds'),co=new Set(ds.map(x=>x.ten)),can=S.cache.hh_ma_ten.filter(n=>!co.has(n));if(!confirm('Tạo mã cho '+can.length+' người?'))return;
+async function hhMaTaoHet(){const ds=await rpc('kt_hh_ma_ds'),co=new Set(ds.map(x=>x.ten)),can=dsC('hh_ma_ten').filter(n=>!co.has(n));if(!confirm('Tạo mã cho '+can.length+' người?'))return;
   try{for(const n of can)await rpc('kt_hh_ma_luu',{p_ten:n,p_xoa:false});toast('Đã tạo '+can.length+' mã');hhMaQL()}catch(e){alert(e.message)}}
 async function hhMaXoa(i){const n=S.cache.hh_ma_ten[i];if(!confirm('Xoá mã của '+n+'? Người này sẽ không tra cứu được nữa.'))return;
   try{await rpc('kt_hh_ma_luu',{p_ten:n,p_xoa:true});toast('Đã xoá mã');hhMaQL()}catch(e){alert(e.message)}}
@@ -8218,7 +8344,7 @@ async function pageVay(){
       <aside class="m-pn" id="vay-ct"></aside></div>`;
   if(chon){if(!KHUNG_PHAI)S.f.vay_chon=null;xemVay(chon)}
 }
-function formVay(id){const x=id?S.cache.vay.find(v=>v.id===id):{ngay_vay:homNay(),hinh_thuc:'goc_cuoi_ky',chung_tu:[]};
+function formVay(id){const x=id?dsC('vay').find(v=>v.id===id):{ngay_vay:homNay(),hinh_thuc:'goc_cuoi_ky',chung_tu:[]};
   modal(`<h2>${id?'Sửa khoản vay':'Thêm khoản vay'}</h2><div class="form" id="f">
     <label class="full"><span>Tên khoản vay${BB}</span><input name="ten" value="${esc(x.ten||'')}" placeholder="vd: VCB hạn mức 2026, BIDV TK vay 4060…"></label>
     <label>Bên cho vay<input name="ben_cho_vay" list="dl-nh" value="${esc(x.ben_cho_vay||'')}"></label><label>Hạn mức / số tiền theo hợp đồng${moneyIn('so_tien',x.so_tien)}</label>
@@ -8243,7 +8369,7 @@ function vayChonHtml(pre,cur,ro){const L=(S.cache.vay||[]).filter(v=>!v.da_tat_t
     <div id="${pre}-vay-moi" class="vay-moi" style="display:none"><input class="m-in" id="${pre}-vay-ten" placeholder="Tên khoản vay mới"><input class="m-in" id="${pre}-vay-nh" placeholder="Ngân hàng cho vay"></div>`}
 function vayChonDoc(pre){const s=$('#'+pre+'-vay');if(!s)return null;if(s.value!=='moi')return {vay:s.value?+s.value:null};
   const ten=($('#'+pre+'-vay-ten').value||'').trim();if(!ten)return {loi:'Nhập tên khoản vay mới'};return {vay:null,moi:{ten,ben_cho_vay:($('#'+pre+'-vay-nh').value||'').trim()}}}
-async function vayGan(loai,id,c){const cu=new Set((S.cache.vay||[]).map(x=>+x.id)),v=await rpc('kt_gan_vay',{p_loai:loai,p_id:id,p_vay:c.vay,p_moi:c.moi||null});S.cache.vay=await rpc('kt_ds_vay').catch(()=>S.cache.vay);
+async function vayGan(loai,id,c){const cu=new Set((S.cache.vay||[]).map(x=>+x.id)),v=await rpc('kt_gan_vay',{p_loai:loai,p_id:id,p_vay:c.vay,p_moi:c.moi||null});cGan('vay').v=await rpc('kt_ds_vay').catch(()=>S.cache.vay);
   if(c.moi&&cu.has(+v))toast('Tên trùng khoản vay đang có — đã gắn vào khoản đó, không tạo khoản mới');return v}   // 19/11: kt_gan_vay gộp theo tên
 function vayTomTat(vid){const v=(S.cache.vay||[]).find(z=>z.id===+vid);if(!v)return '';const n=(v.nhan||[]).length;
   return `<div class="muted" style="font-size:12px;margin-top:6px">${n} lần nhận tiền · ${fmt(v.tong_nhan)} · dư nợ ${fmt(duNo(v))} · <span class="m-link" onclick="dongChiCT();S.f.vay_chon=${v.id};go('vay')">Mở khoản vay</span></div>`}
@@ -8251,14 +8377,14 @@ async function pcGanVay(id){const x=(S.cache.chi||[]).find(c=>c.id===id),c=vayCh
   if(!c.moi&&(c.vay||null)===(x.vay_id||null))return;
   try{x.vay_id=await vayGan('chi',id,c);toast(x.vay_id?'Đã gắn khoản vay':'Đã bỏ gắn khoản vay');xemChi(id)}catch(e){alert(e.message)}}
 // 19/11 kế toán: "2 phiếu chi khác nhau cùng 1 khoản vay nhưng nó không hiểu để gộp" → gộp khoản trùng vào khoản giữ lại (kt_vay_gop: phiếu, lần nhận, lần trả chuyển sang, số tiền vay cộng lại)
-function vayGopForm(id){const v=S.cache.vay.find(x=>x.id===id);if(!v)return;const ds=S.cache.vay.filter(x=>x.id!==id&&!x.da_tat_toan).sort((a,b)=>(a.ten===v.ten?0:1)-(b.ten===v.ten?0:1)||String(a.ten).localeCompare(b.ten,'vi'));
+function vayGopForm(id){const v=dsC('vay').find(x=>x.id===id);if(!v)return;const ds=dsC('vay').filter(x=>x.id!==id&&!x.da_tat_toan).sort((a,b)=>(a.ten===v.ten?0:1)-(b.ten===v.ten?0:1)||String(a.ten).localeCompare(b.ten,'vi'));
   modal2(`<div class="ncc-tab2"><b style="font-size:15px">Gộp khoản vay ${esc(v.ten)}</b><button class="x" style="margin-left:auto" onclick="dong2()">✕</button></div>
     <div class="form" style="grid-template-columns:1fr"><label>Gộp vào khoản vay<select class="m-in" id="vg-vao"><option value="">— chọn —</option>${ds.map(x=>`<option value="${x.id}">${esc(x.ten)}${x.ben_cho_vay?' · '+esc(x.ben_cho_vay):''} · ${fmt(x.so_tien)}</option>`).join('')}</select></label></div>
     <div class="muted" style="font-size:12.5px;margin-top:8px">Phiếu chi, lần nhận tiền, lần trả của khoản này chuyển sang khoản được chọn; số tiền vay cộng lại; khoản này bị xoá.</div>
     <div class="acts"><button class="btn" onclick="dong2()">Huỷ</button><button class="btn pri" onclick="vayGop(${id})">Gộp</button></div>`,520)}
 async function vayGop(id){const vao=+$('#vg-vao').value;if(!vao)return alert('Chọn khoản vay giữ lại');
   try{const r=await rpc('kt_vay_gop',{p_tu:id,p_vao:vao});toast(`Đã gộp · ${r.chi} phiếu chi · ${r.tt} thanh toán trung gian · ${r.tra} lần trả`);dong2();if(typeof dongVayCT==='function')dongVayCT();S.cache.vay=null;await render()}catch(e){alert(e.message)}}
-function xemVay(id){const v=S.cache.vay.find(x=>x.id===id);if(!v)return;const g=coGhi(),nay=homNay(),tkT=i=>esc((tk(i)||{}).ten||'—');
+function xemVay(id){const v=dsC('vay').find(x=>x.id===id);if(!v)return;const g=coGhi(),nay=homNay(),tkT=i=>esc((tk(i)||{}).ten||'—');
   const html=`<div class="m-pn-h"><h2>${esc(v.ten)}</h2>${v.da_tat_toan?pill('Đã tất toán','ok'):!+v.tong_nhan?pill('Thiếu giải ngân','warn'):pill('Đang vay','info')}<span class="r"><button class="x" onclick="dongVayCT()">✕</button></span></div><div class="m-pn-b">
     <div class="m-kv"><div>Bên cho vay</div><div>${esc(v.ben_cho_vay||'—')}</div><div>Hạn mức / hợp đồng</div><div>${+v.so_tien?fmt(v.so_tien):'—'}</div>
       <div>Đã nhận (giải ngân)</div><div><b>${fmt(v.tong_nhan||0)}</b></div><div>Gốc đã trả</div><div>${fmt(v.goc_da_tra)}</div>
@@ -8284,7 +8410,7 @@ function xemVay(id){const v=S.cache.vay.find(x=>x.id===id);if(!v)return;const g=
   setTimeout(ganCT,0);setTimeout(()=>hdTai('vay',v.id),0);
 }
 function dongVayCT(){if($('#modal')){closeModal();return}S.f.vay_chon=null;const p=$('#vay-ct');if(p){p.innerHTML='';p.closest('.m-split').classList.remove('co')}document.querySelectorAll('.m-t tr.on').forEach(r=>r.classList.remove('on'))}
-function formVayNhan(vid,id){const v=S.cache.vay.find(x=>x.id===vid);const x=id?(v.nhan||[]).find(n=>n.id===id):{ngay:homNay(),tai_khoan_id:v.tai_khoan_id};
+function formVayNhan(vid,id){const v=dsC('vay').find(x=>x.id===vid);const x=id?(v.nhan||[]).find(n=>n.id===id):{ngay:homNay(),tai_khoan_id:v.tai_khoan_id};
   modal(`<h2>${id?'Sửa':'Ghi'} lần nhận tiền vay — ${esc(v.ten)}</h2><div class="form" id="f">
     <label><span>Ngày nhận${BB}</span><input type="date" name="ngay" value="${x.ngay}"></label><label><span>Số tiền nhận${BB}</span>${moneyIn('so_tien',x.so_tien)}</label>
     <label class="full"><span>Tài khoản nhận${BB}</span><select name="tai_khoan_id">${opts(tkOn(),x.tai_khoan_id,'— chọn —')}</select></label>
@@ -8293,7 +8419,7 @@ function formVayNhan(vid,id){const v=S.cache.vay.find(x=>x.id===vid);const x=id?
     <div class="acts">${id?`<button class="btn bad left" onclick="xoa('vay_nhan',${id})">Xoá</button>`:''}<button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" onclick="luuVayNhan(${vid},${id||'null'})">Lưu</button></div>`)}
 async function luuVayNhan(vid,id){const o=formData($('#f'));o.id=id;o.vay_id=vid;o.so_tien=so(o.so_tien)||0;if(!o.so_tien||!o.ngay||!o.tai_khoan_id)return alert('Cần ngày, số tiền, tài khoản nhận');
   await save('kt_luu_vay_nhan',{p_dong:o});S.f.vay_chon=vid;render()}
-function formVayTra(vid,id){const v=S.cache.vay.find(x=>x.id===vid);const x=id?(v.lan_tra||[]).find(t=>t.id===id):{ngay:homNay(),goc:0,lai:0,da_tra:true,tai_khoan_id:v.tai_khoan_id};
+function formVayTra(vid,id){const v=dsC('vay').find(x=>x.id===vid);const x=id?(v.lan_tra||[]).find(t=>t.id===id):{ngay:homNay(),goc:0,lai:0,da_tra:true,tai_khoan_id:v.tai_khoan_id};
   modal(`<h2>${id?'Sửa':'Thêm'} lần trả — ${esc(v.ten)}</h2><div class="form" id="f">
     <label><span>Ngày${BB}</span><input type="date" name="ngay" value="${x.ngay}"></label><label class="chk" style="align-self:end"><input type="checkbox" name="da_tra" ${x.da_tra?'checked':''}> Đã trả (bỏ tick = lịch dự kiến)</label>
     <label>Tiền gốc${moneyIn('goc',x.goc)}</label><label>Tiền lãi${moneyIn('lai',x.lai)}</label>
@@ -8354,7 +8480,7 @@ async function pageTamUng(){
       <aside class="m-pn" id="tu-ct"></aside></div>`;
   if(chon&&tab!=='goi_y'){if(!KHUNG_PHAI)S.f.tu_chon=null;xemTU(chon)}
 }
-function xemTU(id){const x=S.cache.tu.find(t=>t.id===id);if(!x)return;const g=coGhi();
+function xemTU(id){const x=dsC('tu').find(t=>t.id===id);if(!x)return;const g=coGhi();
   const html=`<div class="m-pn-h"><h2>${esc(x.nguoi_nhan)}</h2>${tuPill(x)}<span class="r"><button class="x" onclick="dongTUCT()">✕</button></span></div><div class="m-pn-b">
     <div class="m-kv"><div>Ngày ứng</div><div>${fmtD(x.ngay)}</div><div>Số tiền ứng</div><div><b>${fmt(x.so_tien)}</b></div>
       <div>Đã hoàn</div><div>${fmt(x.da_hoan)}</div><div>Còn phải hoàn</div><div><b class="${x.con>0?'neg':''}">${fmt(x.con)}</b></div>
@@ -8381,7 +8507,7 @@ function formXNHU(tid,chiId){const c=chiId?(S.cache.tu_hc||[]).find(x=>x.id===ch
   const ds=tid?mo.filter(t=>t.id===tid):[...mo.filter(t=>gy.includes(t.id)),...mo.filter(t=>!gy.includes(t.id))],t0=ds[0];
   modal(`<h2>Xác nhận tiền hoàn ứng đã về${c?' — '+esc(c.nguoi):t0?' — '+esc(t0.nguoi_nhan):''}</h2>
     ${c?`<div class="m-kv" style="margin-bottom:10px"><div>Phiếu</div><div>${maPC(c.id)} · ${esc(c.noi_dung)}</div><div>Người trả báo</div><div><b>${fmt(c.so_tien)}</b>${c.tu_da_ung?' · đã ứng '+fmt(c.tu_da_ung):''}</div></div>`:''}
-    <div class="form" id="f"><label class="full"><span>Khoản tạm ứng${BB}</span><select name="tu" onchange="const t=S.cache.tu.find(z=>z.id==this.value);if(t)$('#xnhu-con').textContent=fmt(t.con)">${ds.map(t=>`<option value="${t.id}">${gy.includes(t.id)?'★ ':''}${t.chi?maPC(t.chi.id)+' · ':''}${fmtD(t.ngay)} · ${esc(t.nguoi_nhan)} · ứng ${fmt(t.so_tien)} · còn ${fmt(t.con)}${t.ly_do?' · '+esc(String(t.ly_do).slice(0,40)):''}</option>`).join('')||'<option value="">— không có khoản tạm ứng nào chưa clear —</option>'}</select></label>
+    <div class="form" id="f"><label class="full"><span>Khoản tạm ứng${BB}</span><select name="tu" onchange="const t=dsC('tu').find(z=>z.id==this.value);if(t)$('#xnhu-con').textContent=fmt(t.con)">${ds.map(t=>`<option value="${t.id}">${gy.includes(t.id)?'★ ':''}${t.chi?maPC(t.chi.id)+' · ':''}${fmtD(t.ngay)} · ${esc(t.nguoi_nhan)} · ứng ${fmt(t.so_tien)} · còn ${fmt(t.con)}${t.ly_do?' · '+esc(String(t.ly_do).slice(0,40)):''}</option>`).join('')||'<option value="">— không có khoản tạm ứng nào chưa clear —</option>'}</select></label>
       <label><span>Số tiền đã về${BB}</span>${moneyIn('so_tien',c?Math.min(+c.so_tien,t0?t0.con:+c.so_tien):(t0||{}).con)}</label><label><span>Ngày tiền về${BB}</span><input type="date" name="ngay" value="${c&&c.ngay?c.ngay:homNay()}"></label>
       <label class="full"><span>Tiền về tài khoản${BB}</span><select name="tk">${opts(tkOn().filter(t=>t.loai!=='vay'),null,'— chọn tài khoản / két —')}</select></label></div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">Còn phải hoàn: <b id="xnhu-con">${t0?fmt(t0.con):'—'}</b> · ★ = cùng tên người. Đối chiếu sao kê / két trước khi xác nhận. App tạo phiếu thu "Thu hoàn ứng" vào tài khoản đã chọn; trả đủ thì khoản ứng chuyển "Đã clear".</div>
@@ -8393,7 +8519,7 @@ async function luuXNHU(chiId){const f=$('#f'),tu=+f.querySelector('[name=tu]').v
 function dongTUCT(){if($('#modal')){closeModal();return}S.f.tu_chon=null;const p=$('#tu-ct');if(p){p.innerHTML='';p.closest('.m-split').classList.remove('co')}document.querySelectorAll('.m-t tr.on').forEach(r=>r.classList.remove('on'))}
 // tạo / sửa khoản tạm ứng — tạo từ gợi ý phiếu chi thì điền sẵn người nhận, số tiền, ngày, bộ phận
 function formTU(id,chiId){const c=chiId?(S.cache.tu_gy||[]).find(r=>r.id===chiId):null;
-  const x=id?S.cache.tu.find(t=>t.id===id):c?{ngay:c.ngay||homNay(),nguoi_nhan:c.nguoi||'',so_tien:c.so_tien,ly_do:c.noi_dung,chi_id:c.id,bo_phan_id:c.bo_phan_id}:{ngay:homNay()};
+  const x=id?dsC('tu').find(t=>t.id===id):c?{ngay:c.ngay||homNay(),nguoi_nhan:c.nguoi||'',so_tien:c.so_tien,ly_do:c.noi_dung,chi_id:c.id,bo_phan_id:c.bo_phan_id}:{ngay:homNay()};
   modal(`<h2>${id?'Sửa khoản tạm ứng':'Tạo khoản tạm ứng'}</h2><div class="form" id="f">
     <label><span>Ngày ứng${BB}</span><input type="date" name="ngay" value="${x.ngay||''}"></label><label><span>Số tiền ứng${BB}</span>${moneyIn('so_tien',x.so_tien)}</label>
     <label><span>Người nhận ứng${BB}</span><input name="nguoi_nhan" value="${esc(x.nguoi_nhan||'')}"></label><label>Bộ phận<select name="bo_phan_id">${opts(S.dm.don_vi.filter(d=>d.hoat_dong&&d.la_bo_phan),x.bo_phan_id,'—')}</select></label>
@@ -8405,7 +8531,7 @@ function formTU(id,chiId){const c=chiId?(S.cache.tu_gy||[]).find(r=>r.id===chiId
 async function luuTU(id){const o=formData($('#f'));o.id=id;o.so_tien=so(o.so_tien);if(o.so_tien<0)return alert('Số tiền phải lớn hơn 0');o.chi_id=String(o.chi_id||'').replace(/\D/g,'')||null;
   if(!o.nguoi_nhan||!o.so_tien||!o.ngay)return alert('Cần ngày, người nhận, số tiền');
   const nid=await save('kt_luu_tam_ung',{p_dong:o});S.f.tu_chon=nid||id;if(S.f.tu_tab==='goi_y')S.f.tu_tab='dang';render()}
-function formTUHoan(tid,id){const t=S.cache.tu.find(x=>x.id===tid);const x=id?(t.hoan||[]).find(h=>h.id===id):{ngay:homNay(),hinh_thuc:'chung_tu',so_tien:t.con};
+function formTUHoan(tid,id){const t=dsC('tu').find(x=>x.id===tid);const x=id?(t.hoan||[]).find(h=>h.id===id):{ngay:homNay(),hinh_thuc:'chung_tu',so_tien:t.con};
   modal(`<h2>${id?'Sửa':'Ghi'} hoàn ứng — ${esc(t.nguoi_nhan)}</h2><div class="form" id="f">
     <label><span>Ngày${BB}</span><input type="date" name="ngay" value="${x.ngay}"></label><label><span>Số tiền${BB}</span>${moneyIn('so_tien',x.so_tien)}</label>
     <label class="full"><span>Hình thức${BB}</span><select name="hinh_thuc">${optsObj(HT_HOAN,x.hinh_thuc)}</select></label>
@@ -8444,7 +8570,7 @@ async function pageKhoaKy(){
       <aside class="m-pn" id="kk-ct"></aside></div>`;
   if(chon){if(!KHUNG_PHAI)S.f.kk_chon=null;xemKK(chon)}
 }
-function xemKK(t){const x=S.cache.kk.find(r=>r.thang===t);if(!x)return;const g=coGhi(),ql=['supreme','admin'].includes((S.toi||{}).vi_tri),nay=homNay().slice(0,7);
+function xemKK(t){const x=dsC('kk').find(r=>r.thang===t);if(!x)return;const g=coGhi(),ql=['supreme','admin'].includes((S.toi||{}).vi_tri),nay=homNay().slice(0,7);
   const thg='Tháng '+(+t.slice(5))+'/'+t.slice(0,4),lk=x.luc_khoa||{},ht=x.hien_tai;
   const dong=(ten,v,ok,go_)=>`<div>${ten}</div><div style="display:flex;align-items:center;gap:6px">${ok?pill('Xong','ok'):pill(fmt(v),'warn')}${go_&&!ok?`<span class="m-link" onclick="${go_}">Xem</span>`:''}</div>`;
   const tkL=Object.keys(ht.so_du||{}).map(k=>({id:+k,ten:(tk(+k)||{}).ten||('TK '+k),nay:+ht.so_du[k],luc:lk.so_du?+lk.so_du[k]:null})).filter(r=>r.nay||r.luc);
@@ -8485,7 +8611,7 @@ async function pageTaiSan(){
       ${ds.map(t=>`<tr class="${coGhi()?'click':''}" ${coGhi()?`onclick="formTS(${t.id})"`:''}><td><b>${esc(t.ten)}</b></td><td>${esc(t.nhom||'')}</td><td>${esc((dv(t.don_vi_id)||{}).ten||'')}</td><td class="nw">${fmtD(t.ngay_mua)}</td>
         <td class="num">${fmt(t.nguyen_gia)}</td><td class="num">${fmt(t.kh_thang)}</td><td class="num">${fmt(t.kh_luy_ke)}</td><td class="num"><b>${fmt(t.nguyen_gia-t.kh_luy_ke)}</b></td><td>${vb(TT_TS[t.tinh_trang],t.tinh_trang==='dang_dung'?'ok':'grey')}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Chưa có tài sản — bấm "+ Thêm tài sản"</td></tr>'}</table></div>`;
 }
-function formTS(id){const x=id?S.cache.ts.find(t=>t.id===id):{ngay_mua:homNay(),so_thang_kh:36,tinh_trang:'dang_dung',chung_tu:[]};
+function formTS(id){const x=id?dsC('ts').find(t=>t.id===id):{ngay_mua:homNay(),so_thang_kh:36,tinh_trang:'dang_dung',chung_tu:[]};
   modal(`<h2>${id?'Sửa tài sản':'Thêm tài sản'}</h2><div class="form" id="f">
     <label class="full">Tên tài sản<input name="ten" value="${esc(x.ten||'')}"></label>
     <label>Nhóm<input name="nhom" list="dl-nhom-ts" value="${esc(x.nhom||'')}"><datalist id="dl-nhom-ts">${['Máy móc thiết bị','Phương tiện vận tải','Nội thất cửa hàng','Thiết bị văn phòng','Phần mềm','Nhà cửa, cải tạo'].map(v=>`<option value="${v}">`).join('')}</datalist></label>
@@ -9131,7 +9257,7 @@ async function lhdMisa(){const d=S.f.lhd,t=lhdTinh(d);if(!d.dong.length)return;{
 async function lhdMisaDay(k){const d=S.f.lhd,kh=k||$('#lhd-kh').value,b=$('#lhd-day')||{};try{localStorage.setItem('kt_lhd_kh',kh)}catch(e){}
   b.disabled=true;b.textContent='Đang đẩy...';toast('Đang lưu và gửi nháp sang MISA...');
   try{const id=await rpc('kt_thue_don_luu',{p_don:lhdP(d)});d.id=id;const r=await lhdFn('day',{id,ky_hieu:kh});
-    dong2();closeModal(1);S.cache={};S.f.lhd=lhdMoiDon(d.hkd);toast('Đã tạo nháp '+r.ky_hieu+' trên MISA — vào meInvoice kiểm rồi ký phát hành');render()}
+    dong2();closeModal(1);nhapBo('lhd');S.cache={};S.f.lhd=lhdMoiDon(d.hkd);toast('Đã tạo nháp '+r.ky_hieu+' trên MISA — vào meInvoice kiểm rồi ký phát hành');render()}
   catch(e){b.disabled=false;b.textContent='Tạo nháp trên MISA';alert(e.message)}}
 async function lhdMisaXoa(){const d=S.f.lhd;if(!d.id||!confirm('Xoá hoá đơn nháp trên MISA của đơn này? (đơn trên app giữ nguyên)'))return;
   try{await lhdFn('xoa',{id:d.id});d.misa_ref=null;d.misa_ky_hieu=null;S.cache.lhd_ds=null;toast('Đã xoá nháp trên MISA');lhdVe()}catch(e){alert(e.message)}}
@@ -9670,7 +9796,7 @@ async function demLoi(){try{const ds=await rpc('kt_doi_soat');S.cache.ds_loi=ds;
 // Đổi lọc vẽ lại từ dữ liệu đã tải (không gọi lại máy chủ); "↻ Kiểm lại" mới tải lại. — Monsieur Claude
 async function pageDoiSoat(tai){
   const el=$('#page');if(tai!==false||!S.cache.ds_loi){el.innerHTML=head('Đối soát lỗi')+'<div class="empty">Đang kiểm...</div>';
-    S.cache.ds_loi=await rpc('kt_doi_soat');S.soLoi=S.cache.ds_loi.filter(g=>g.ai==='ke_toan').reduce((a,g)=>a+g.ds.length,0);shellBadges()}
+    cGan('ds_loi').v=await rpc('kt_doi_soat');S.soLoi=S.cache.ds_loi.filter(g=>g.ai==='ke_toan').reduce((a,g)=>a+g.ds.length,0);shellBadges()}
   const tat=!!S.f.ds_tat,trong=x=>{const n=String(x.ngay||'').slice(0,10);return !n||(n>=S.tu&&n<=S.den)};
   // 19/11 anh: "cho lọc theo từng bộ phận, để chụp cho mọi người xử lý cho nhanh" → mỗi dòng có bp / nguoi (kt_doi_soat_gan_bp); lọc trên dữ liệu đã tải. — Monsieur Claude
   const bpL=S.f.ds_bp||'',ngL=S.f.ds_ng||'',kyDs=S.cache.ds_loi.flatMap(g=>(tat?g.ds:g.ds.filter(trong)).filter(x=>!bpL||x.bp===bpL)),BPs=[...new Set(S.cache.ds_loi.flatMap(g=>(tat?g.ds:g.ds.filter(trong)).map(x=>x.bp)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi')),NGs=[...new Set(kyDs.map(x=>x.nguoi).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
@@ -9719,9 +9845,9 @@ async function pageGiaiDap(){
 function oTraLoi(x){return `<div class="tl-form">${(x.lua_chon||[]).map((c,i)=>`<button class="btn sm" onclick="chonTL(${x.id},${i})">${esc(c)}</button>`).join('')}
   <textarea id="tl${x.id}" rows="2" placeholder="Câu trả lời / ghi chú thêm (vd số dư từng tài khoản)">${esc(x.tra_loi||'')}</textarea>
   <div class="acts" style="margin-top:6px"><button class="btn pri" onclick="luuTL(${x.id})">Lưu trả lời</button></div></div>`}
-function chonTL(id,i){const x=S.cache.ch.find(c=>c.id===id);const t=$('#tl'+id);const v=x.lua_chon[i];
+function chonTL(id,i){const x=dsC('ch').find(c=>c.id===id);const t=$('#tl'+id);const v=x.lua_chon[i];
   t.value=t.value&&!x.lua_chon.includes(t.value.split('\n')[0])?v+'\n'+t.value:v+(t.value.includes('\n')?t.value.slice(t.value.indexOf('\n')):'');t.focus()}
-function suaTL(id){const x=S.cache.ch.find(c=>c.id===id);const box=$('#ch'+id);box.querySelector('.tl').outerHTML=oTraLoi(x)}
+function suaTL(id){const x=dsC('ch').find(c=>c.id===id);const box=$('#ch'+id);box.querySelector('.tl').outerHTML=oTraLoi(x)}
 async function luuTL(id){const v=$('#tl'+id).value.trim();if(!v)return alert('Chọn hoặc gõ câu trả lời');
   try{await rpc('kt_tra_loi_cau_hoi',{p_id:id,p_tra_loi:v});toast('Đã lưu trả lời');render()}catch(e){alert(e.message)}}
 
@@ -9962,6 +10088,7 @@ const LOGIC2=[
  ['thue','PDF hoá đơn MISA','HĐ đầu vào đã gắn phiếu chi (MISA Xử lý HĐ) + HĐ bán ra đã gắn phiếu thu (meInvoice /invoice/Download theo mã tra cứu) → tải PDF vào chứng từ phiếu, hiện nhỏ ngay dưới ô Số hoá đơn (ghi "HĐ đỏ"), không lặp ở ô ảnh khác. Ô Số hoá đơn chỉ hiện khi chọn Cần hoá đơn.','Chạy kèm job kéo HĐ 00:35; HĐ gắn tay trong ngày có PDF sau đêm.','23/10'],
  ['bao_cao','Khoản định kỳ P&L','P&L → tab Khoản định kỳ: thiết lập 1 lần (loại chi + mục con, số tiền / tháng, phân bổ, từ – đến tháng). Luôn tính: cộng mỗi tháng (thuê nhà không chi tiền…). Ước tính: tháng chưa có phiếu chi thật → P&L dùng ước tính; đã có phiếu thật (cùng mục, cả cây mục con, CHỈ phần phân bổ cho đúng đơn vị của khoản) → dùng phiếu thật, không bù cho đủ ước tính (kế toán 05/12); "Chốt số thật" tháng không có phiếu → 0.','CHỈ trang P&L — không phiếu chi, sổ quỹ, số dư, dòng tiền, Tổng quan, ngân sách. Chỉ từ T9/2026. Ô có số định kỳ có dấu ●; bấm ô thấy dòng [Định kỳ]. Tab P&L chi tiết bỏ (26/10). Phân bổ: số cố định từng đơn vị, hoặc "% doanh số từng tháng" (mỗi tháng tự chia HT / CT / BP Sales Sỉ theo doanh thu thuần Kiot chính tháng đó, tháng đang chạy tới hôm nay; chưa có doanh thu → chung). Phần lẻ làm tròn dồn dòng cuối — tổng phần chia = đúng số khoản.','26/10 · 09/11 · 05/12'],
  ['bao_cao','P&L — bấm ô xem phiếu','Từ T9: bấm ô số 1 tháng của dòng chi phí → danh sách phiếu chi tạo nên số đó (cùng nguồn kt_v_chi_ht nên tổng = ô), bấm phiếu mở popup.','T1–T8 số lấy theo 4 file P&L → không có phiếu để xem.','23/10'],
+ ['bao_cao','P&L — bấm Lãi vay & phí tài chính','P&L tính lãi ĐÃ TRẢ ghi ở Vay & lãi vay (theo ngày trả, bỏ khoản vay cá nhân) + phiếu chi loại Lãi vay & phí tài chính, chia cơ sở theo doanh thu tháng. Bấm dòng → từng khoản vay: lãi tính lại = dư nợ từng ngày × lãi suất ÷ 365 từ lần trả lãi trước đến lần này, đặt cạnh lãi đang ghi. Đúng = lệch ≤ 1%, Gần đúng ≤ 8%, Chưa ghi lãi = đủ kỳ mà lãi 0, Nghi lãi ghi vào gốc = có lần trả gốc xấp xỉ tiền lãi kỳ.','Chỉ để đối chiếu, không đổi số P&L. Lãi suất lấy mức đang khai ở khoản vay; khoản thả nổi đổi lãi suất giữa kỳ sẽ hiện Lệch.'],
  ['bao_cao','P&L — bấm doanh thu / giá vốn / lợi nhuận gộp','Bấm dòng (cả kỳ), ô 1 tháng, hoặc ô 1 cơ sở ở tab So sánh cơ sở của các dòng doanh thu theo kênh, trả hàng, trừ VAT, Tổng doanh thu ròng (+ từng cơ sở), Giá vốn (+ từng cơ sở), Lợi nhuận gộp → cửa sổ: theo cơ sở · theo kênh bán · danh sách hoá đơn Kiot (doanh thu, giá vốn, % giá vốn, lãi gộp; xếp mới nhất / lãi gộp thấp nhất…) · phiếu trả hàng · HĐ công ty bị trừ VAT; bấm hoá đơn → xem hoá đơn, Quay lại. Nguồn kt_pl_dt_ct dùng chung hàm với P&L (kt_tra_gv, kt_vat_599_hd, kt_pl_nhom_hd) nên tổng = ô từng đồng.','T1–T8: bảng số theo 4 file P&L (không có hoá đơn). HĐ VAT chưa gắn phiếu thu tính BP Sales Sỉ. Phiếu trả ghi khách + mã theo hoá đơn gốc. % giá vốn = giá vốn ÷ doanh thu (22/12, thay cột biên).','21/12'],
   ['bao_cao','P&L — khung tháng (09/11)','Mọi màn dùng chung plTinh (P&L, Tổng quan, Hiệu quả cơ sở) tính trên CÙNG khung tháng: tháng nằm trọn trong kỳ + tháng đang chạy (khi kỳ chứa hôm nay), BỎ tháng chưa tới. Khoản định kỳ tháng đang chạy = số tiền × số ngày đã qua / số ngày của tháng (ước tính: max(phần đã qua − phiếu thật, 0)); tháng chưa tới = 0.','Trước 09/11: P&L năm cộng cả tháng chưa tới + trọn định kỳ tháng đang chạy, Tổng quan bỏ hẳn tháng đang chạy → P&L năm lỗ hơn Tổng quan nhiều (kế toán mục 8).','09/11'],
   ['bao_cao','P&L — thuế (mã 10)','Nhóm loại chi mã 10 (và mục con) = THUẾ: không nằm trong chi phí vận hành; dòng "10 Thuế" sau Lợi nhuận trước thuế = phiếu chi nhóm này (từ T9) + thuế T1–T8 theo file P&L; Lợi nhuận ròng = trước thuế − thuế. Tổng quan, Hiệu quả cơ sở, tab So sánh cơ sở trừ y như vậy (cả thuế phần chung).','Kế toán 09/11 (mục 7): nhóm thuế tạo 03/11 không có mã nên P&L xếp ngoài 1–9 — đã gán mã 10.','09/11'],
@@ -10810,7 +10937,7 @@ function kiotXemThang(m){
 const KT_NHOM={hd:['Hoá đơn','Invoices'],th:['Trả hàng','Returns'],dh:['Đơn đặt','Order'],nh:['Phiếu nhập','PurchaseOrder'],sq:['Sổ quỹ','CashFlow']};
 async function kiotLechXem(m){
   modal('<h2>Phiếu lệch Kiot</h2><div class="m-empty">Đang tải...</div>');
-  try{if(!S.cache.kl)S.cache.kl=await rpc('kt_ds_keo_kiot');
+  try{if(!S.cache.kl)cGan('kl').v=await rpc('kt_ds_keo_kiot');
     const d=(S.cache.kl.thang||[]).find(x=>x.thang===m);if(!d)return modal('<h2>Phiếu lệch Kiot</h2><div class="m-empty">Chưa có lần so tháng này</div><div class="acts"><button class="btn" onclick="closeModal()">Đóng</button></div>');
     const q=d.ket_qua,ds=[];
     Object.keys(KT_NHOM).forEach(k=>{const g=q[k];if(!g)return;const kt=Object.fromEntries((g.thua_kt||[]).map(z=>[z.ma,z]));
@@ -10872,7 +10999,7 @@ async function luuDM(bang,id){const o=formData($('#f'));o.id=id;
   if('ton_dau' in o)o.ton_dau=so(o.ton_dau)||0;if('kiot_ma' in o)o.kiot_ma=arrIn(o.kiot_ma);if('kiot_chi_nhanh' in o)o.kiot_chi_nhanh=arrIn(o.kiot_chi_nhanh);
   if(id&&bang==='loai')o.nhom=S.dm.loai.find(x=>x.id===id).nhom;
   await save('kt_luu_danh_muc',{p_bang:bang,p_dong:o});await reloadDm();render()}
-function formND(id){const x=id?S.cache.nd.find(n=>n.id===id):{vi_tri:'nhan_vien',hoat_dong:true,quyen:[]};
+function formND(id){const x=id?dsC('nd').find(n=>n.id===id):{vi_tri:'nhan_vien',hoat_dong:true,quyen:[]};
   const q0=x.quyen||[],q=[...q0,...(q0.includes('dong_tien')?SQ4:[]),...(q0.includes('dong_tien:ghi')?SQ4.map(k=>k+':ghi'):[])],sup=x.vi_tri==='supreme',full=sup||x.vi_tri==='admin'||q.includes('*');
   modal(`<h2>${id?'Sửa tài khoản — '+esc(x.ho_ten||''):'Thêm tài khoản'}</h2>
     <div class="nd-tab"><button class="on" onclick="ndTab(this,'nd-tt')">Thông tin tài khoản</button><button onclick="ndTab(this,'nd-pq')">Phân quyền</button></div>
@@ -10898,7 +11025,7 @@ function pqNhom(el){const g=el.dataset.nh,c=el.dataset.c,on=el.checked;
   $$('#nd-pq [data-g="'+g+'"]').forEach(b=>{const k=b.dataset.c;if(k===c||k==='1'||(on&&c==='s'&&k==='x'))b.checked=on});
   if(c==='s'&&on){const x=$('#nd-pq [data-nh="'+g+'"][data-c="x"]');if(x)x.checked=true}}
 function ndTab(b,id){$$('.nd-tab button').forEach(x=>x.classList.toggle('on',x===b));$$('.nd-p').forEach(p=>p.style.display=p.id===id?'':'none')}
-async function luuND(id){const f=$('#f');const x=id?S.cache.nd.find(n=>n.id===id):{};const all=$('#q_all');
+async function luuND(id){const f=$('#f');const x=id?dsC('nd').find(n=>n.id===id):{};const all=$('#q_all');
   const toan=x.vi_tri==='supreme'||(all&&all.checked);
   const o={id,ten_dang_nhap:f.querySelector('[name=ten_dang_nhap]').value.trim().toLowerCase(),ho_ten:f.querySelector('[name=ho_ten]').value.trim(),
     vi_tri:x.vi_tri==='supreme'?'supreme':toan?'admin':'nhan_vien',mk_moi:f.querySelector('[name=mk_moi]').value,hoat_dong:f.querySelector('[name=hoat_dong]').checked};
@@ -10914,14 +11041,14 @@ async function luuND(id){const f=$('#f');const x=id?S.cache.nd.find(n=>n.id===id
   if(!o.ho_ten)return alert('Nhập họ tên');if(!id&&o.mk_moi.length<8)return alert('Mật khẩu từ 8 ký tự');
   if(!toan&&!o.quyen.filter(k=>k!=='chi_gd').length){ndTab($$('.nd-tab button')[1],'nd-pq');return alert('Chưa tick quyền trang nào (tab Phân quyền)')}
   await save('kt_luu_nguoi_dung',{p_dong:o});render()}
-function datLaiMK(id){const x=S.cache.nd.find(n=>n.id===id);
+function datLaiMK(id){const x=dsC('nd').find(n=>n.id===id);
   modal(`<h2>Đặt lại mật khẩu — ${esc(x.ho_ten)}</h2><div class="form" id="f" style="grid-template-columns:1fr">
     <label>Mật khẩu mới (từ 8 ký tự)<input type="password" name="m1" autocomplete="new-password"></label></div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">Người này bị đăng xuất ngay, đăng nhập lại bằng mật khẩu mới.</div>
     <div class="acts"><button class="btn" onclick="closeModal()">Đóng</button><button class="btn pri" onclick="luuDatLaiMK(${id})">Lưu</button></div>`)}
-async function luuDatLaiMK(id){const x=S.cache.nd.find(n=>n.id===id);const m=$('#f [name=m1]').value;if(m.length<8)return alert('Mật khẩu từ 8 ký tự');
+async function luuDatLaiMK(id){const x=dsC('nd').find(n=>n.id===id);const m=$('#f [name=m1]').value;if(m.length<8)return alert('Mật khẩu từ 8 ký tự');
   await save('kt_luu_nguoi_dung',{p_dong:{id,ten_dang_nhap:x.ten_dang_nhap,ho_ten:x.ho_ten,vi_tri:x.vi_tri,quyen:x.quyen,hoat_dong:x.hoat_dong,mk_moi:m}},'Đã đặt lại mật khẩu');render()}
-async function khoaND(id,mo){const x=S.cache.nd.find(n=>n.id===id);if(!mo&&!confirm('Khoá tài khoản '+x.ho_ten+'? Người này bị đăng xuất ngay.'))return;
+async function khoaND(id,mo){const x=dsC('nd').find(n=>n.id===id);if(!mo&&!confirm('Khoá tài khoản '+x.ho_ten+'? Người này bị đăng xuất ngay.'))return;
   await save('kt_luu_nguoi_dung',{p_dong:{id,ten_dang_nhap:x.ten_dang_nhap,ho_ten:x.ho_ten,vi_tri:x.vi_tri,quyen:x.quyen,hoat_dong:mo}},mo?'Đã mở lại':'Đã khoá');render()}
 async function doiMa(){const o=formData($('#f'));if(o.m1.length<8)return alert('Mật khẩu mới từ 8 ký tự');if(o.m1!==o.m2)return alert('Hai lần nhập không khớp');
   try{await rpc('kt_doi_mat_khau',{p_mk_cu:o.m0,p_mk_moi:o.m1});toast('Đã đổi mật khẩu');render()}catch(e){alert(e.message)}}
@@ -11304,7 +11431,7 @@ const theLoaiOpts=cur=>{const L=S.dm.loai.filter(x=>x.hoat_dong&&x.nhom==='chi')
 const theDsThe=cur=>{const m=new Map();S.dm.tai_khoan.filter(t=>t.loai==='the_tin_dung').sort((a,c)=>(+(c.id===+cur)-+(a.id===+cur))||(c.hoat_dong-a.hoat_dong)||a.id-c.id).forEach(t=>{const k=t.ten.replace(/\D/g,'').slice(-6)||'id'+t.id;
   if(!m.has(k)&&(t.id===+cur||t.hoat_dong||k.length===6))m.set(k,t)});return [...m.values()]};
 async function theGhi(id){modal('<h2>Ghi chi phí thẻ</h2><div class="m-empty">Đang tải...</div>');
-  try{S.cache.the_D=await rpc('kt_ds_the_sao_ke',{p_ky:id})}catch(e){closeModal();return alert(e.message)}
+  try{cGan('the_D').v=await rpc('kt_ds_the_sao_ke',{p_ky:id})}catch(e){closeModal();return alert(e.message)}
   S.cache.the_M=theMo(S.cache.the_D);theVe()}
 function theMo(D){const gy=Object.fromEntries(D.goi_y.map(g=>[g.khoa,g])),kc=(a,b)=>Math.abs(new Date(a)-new Date(b))/864e5,dung=new Set(),dungT=new Set();
   const daGhi=Object.fromEntries(D.chi_the.filter(c=>/^the:/.test(c.ma||'')).map(c=>{dung.add(c.id);return [c.ma.slice(4),c]}));
@@ -11435,7 +11562,7 @@ const skkLech=t=>t.dau!=null&&t.cuoi!=null?Math.round(t.dau+sumBy(t.dong,d=>d.co
 // tab dùng: tab có số TK khớp TK đã chọn → tab đó; không thì tab đầu
 const skkTab=N=>{if(!N||!N.T||!N.T.length)return null;const i=N.T.findIndex(t=>t.tk_id&&t.tk_id==N.tk);return N.T[N.tab??(i>=0?i:0)]};
 async function skKho(){const N=S.cache.sk_nap=S.cache.sk_nap||{};if(N.tk==null){const k=S.f.sk_ky&&((S.cache.sk_ds||[]).find(x=>x.id===S.f.sk_ky)||{}).tk_id;N.tk=k&&skkTK().some(t=>t.id==k)?String(k):''}
-  if(!S.cache.sk_ds){modal('<h2>Kho sao kê</h2><div class="m-empty">Đang tải...</div>').classList.add('sk-m');try{S.cache.sk_ds=await rpc('kt_sao_ke_ds')}catch(e){return alert(e.message)}}
+  if(!S.cache.sk_ds){modal('<h2>Kho sao kê</h2><div class="m-empty">Đang tải...</div>').classList.add('sk-m');try{cGan('sk_ds').v=await rpc('kt_sao_ke_ds')}catch(e){return alert(e.message)}}
   skKhoVe()}
 function skKhoVe(){const N=S.cache.sk_nap,g=can('hoa_don_thue',true),ds=S.cache.sk_ds||[],tk=N.tk,t=skkTab(N),TK=skkTK();
   const tenTK=id=>((S.dm.tai_khoan.find(x=>x.id==id)||{}).ten||'');
