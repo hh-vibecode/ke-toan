@@ -6,6 +6,7 @@ const { taoTam, xoaTam } = require('./tk-tam');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 const [THANG, DS = 'tat_ca', REF = 'HEAD'] = process.argv.slice(2);
+const TEN = 'tam-so-trang' + (process.env.KT_PHAN ? '-' + process.env.KT_PHAN : '');   // 28/12: chia nhóm trang chạy song song → đặt KT_PHAN=1,2,3 (mỗi phần 1 TK tạm riêng)
 async function moTrang(html, phien, ds) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sotrang-')), tep = path.join(dir, 'app.html');
   fs.writeFileSync(tep, html.replace('<div id="app"></div>', `<div id="app"></div><script>sessionStorage.setItem("kt_phien",${JSON.stringify(phien)});window.alert=()=>{};window.confirm=()=>false;</script>`));
@@ -35,9 +36,9 @@ async function moTrang(html, phien, ds) {
   if (!/^(\d{4}-\d{2}|nam)$/.test(THANG || '')) { console.log('Dùng: so-trang.js <YYYY-MM|nam> <trang,...|tat_ca> [ref]'); return; }
   const cu = execSync(`git show ${REF}:index.html`, { cwd: path.join(__dirname, '..'), maxBuffer: 64 << 20 }).toString('utf8');
   const moi = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const tk = await taoTam('tam-so-trang', 'admin', ['*'], 'THỬ HỆ THỐNG So trang');
+  const tk = await taoTam(TEN, 'admin', ['*'], 'THỬ HỆ THỐNG So trang');
   try {
-    const [A, B] = [await moTrang(cu, tk.phien, DS), await moTrang(moi, tk.phien, DS)];
+    const [A, B] = [await moTrang(cu, tk.phien, DS), await moTrang(moi, tk.phien, DS)];   // lần lượt, không song song: 28/12 đã làm sập CSDL dùng chung
     let tong = 0;
     for (const k of Object.keys(B)) {
       const a = (A[k] || '').split('\n').map(s => s.trim()).filter(Boolean), b = (B[k] || '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -47,5 +48,5 @@ async function moTrang(html, phien, ds) {
       bo.slice(0, 15).forEach(x => console.log('   − ' + x.slice(0, 150))); them.slice(0, 15).forEach(x => console.log('   + ' + x.slice(0, 150)));
     }
     console.log(`\n${tong} trang khác bản ${REF} (kỳ ${THANG})`);
-  } finally { await xoaTam('tam-so-trang'); }
+  } finally { await xoaTam(TEN); }
 })();

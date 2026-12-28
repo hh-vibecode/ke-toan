@@ -47,6 +47,7 @@ Mốc nền toàn app: `truoc-chuan-hoa-08-12` (08/12/2026, trước đợt chu�
 | Quyền theo vai | `kiem-thu-quyen-vai.js`, `kiem-thu-quyen-chi.js` | |
 | Độ rối từng trang (thẻ, nút, tab, bảng, chữ dài, nhãn lặp, chiều cao, số lệnh gọi + chậm) | `qa-cau-truc.js [YYYY-MM]` | chỉ đọc; ~3 phút; so trước / sau khi đơn giản hoá |
 | So trang bản đã commit ↔ bản đang sửa (từng dòng chữ / số hiển thị) | `so-trang.js <YYYY-MM\|nam> <trang,...\|tat_ca> [ref]` | sửa giao diện / bỏ chữ: chỉ được mất đúng dòng định bỏ, số không đổi |
+| Chụp ảnh mọi trang để soi mắt | `chup-moi-trang.js <thư mục> [trang,...\|tat_ca] [YYYY-MM]` | sửa CSS chung. **Giờ làm: chỉ vài trang, 1 tab (mặc định). `tat_ca` / so-trang / qa-giao-dien toàn app chỉ chạy NGOÀI GIỜ, lần lượt — 28/12 chạy song song đã làm sập máy chủ dùng chung 2 lần** |
 | Liệt kê chữ giải thích dài trên mọi trang + tab | `qa-chu-thich.js [YYYY-MM]` | anh 08/12: tiêu đề gọn, không chú thích |
 | Nhảy màn hình khi gõ trong form (PO, phiếu chi / thu, NCC, vay…) | `qa-nhay-man.js [tên form]` | đo vẽ lại cả form, lệch px, mất con trỏ; không lưu gì |
 | Bật về đầu trang khi lọc / đổi tab / đổi kỳ | `qa-cuon.js [trang,...]` | mục tiêu 0 trang nhảy |
