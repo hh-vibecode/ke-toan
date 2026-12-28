@@ -1292,6 +1292,39 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 .sb-nv.on.mo{position:sticky;top:0;z-index:2}
 .sb{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 @media (min-width:901px){.sb,body.sb-an.sb-rong .sb{width:252px}body.sb-an.sb-rong .lay{padding-left:252px}}
+/* ── CHUYỂN ĐỘNG GIAO DIỆN (28/12/2026 anh: "tương tác app mượt tí") — Monsieur Claude
+   Ngắn (0,12–0,26 s), chỉ opacity / transform (không làm chậm máy). Popup: nền mờ dần + hộp trồi nhẹ; khung bên phải: trượt vào / ra;
+   thông báo: trồi lên / chìm xuống; menu xổ: hiện mờ dần; chuyển trang: nội dung hiện dần; nút: nhún nhẹ khi bấm; thẻ / dòng bấm được: đổi màu mượt.
+   Cửa sổ vẽ lại cùng tiêu đề KHÔNG chạy lại hiệu ứng (vá tại chỗ). Máy bật "giảm chuyển động" → tắt hết. */
+:root{--ez:cubic-bezier(.2,.8,.2,1);--ez-ra:cubic-bezier(.4,0,1,1)}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes ktMo{from{opacity:0}}
+  @keyframes ktTroi{from{opacity:0;transform:translateY(12px)}}
+  @keyframes ktTruot{from{transform:translateX(100%)}}
+  @keyframes ktXo{from{opacity:0;transform:translateY(-4px)}}
+  @keyframes ktToast{from{opacity:0;transform:translate(-50%,12px)}}
+  .modal.vao{animation:ktMo .18s ease-out}
+  .modal.vao>div{animation:ktTroi .24s var(--ez)}
+  .modal.doi>div{animation:ktMo .16s ease-out}
+  .modal.drawer.vao>div{animation:ktTruot .26s var(--ez)}
+  .modal.ra{animation:ktMo .16s var(--ez-ra) reverse forwards;pointer-events:none}
+  .modal.ra>div{animation:ktTroi .16s var(--ez-ra) reverse forwards}
+  .modal.drawer.ra>div{animation:ktTruot .2s var(--ez-ra) reverse forwards}
+  .toast{animation:ktToast .24s var(--ez)}
+  .toast.ra{opacity:0;transform:translate(-50%,8px);transition:opacity .18s var(--ez-ra),transform .18s var(--ez-ra)}
+  .tb-dd.open .tb-menu-dd,.ncc-them.on .ncc-menu,.dx:hover .dx-pop{animation:ktXo .14s var(--ez)}
+  #page.vao-trang{animation:ktMo .2s ease-out}
+  .chat,.sb{transition-timing-function:var(--ez)}
+  .btn,.seg button,.m-seg button,.m-btn{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .1s}
+  .btn:active:not(:disabled),.seg button:active,.m-seg button:active,.m-btn:active:not(:disabled){transform:scale(.97)}
+  .tabs .btn:active{transform:none}
+  tr.click td,.sb-nv,.sb-sub{transition:background-color .12s,color .12s}
+  .kpi.click,.m-k.click{transition:border-color .15s,box-shadow .18s,transform .18s var(--ez)}
+  .kpi.click:hover:not(.on),.m-k.click:hover:not(.on){transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+  .kpi.click:active,.m-k.click:active{transform:none;box-shadow:none}
+  input,select,textarea{transition:border-color .15s,box-shadow .15s}
+  .vc-card{transition:opacity .15s,border-color .15s,box-shadow .15s}
+}
 </style>
 </head>
 <body>
@@ -1303,8 +1336,8 @@ tr.td-dinh>th{position:sticky;z-index:3;box-shadow:inset 0 -1px 0 var(--border)}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.534';
-const APP_VERSION='22/12/2026 16:04';
+const APP_SO='1.535';
+const APP_VERSION='28/12/2026 08:52';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1362,7 +1395,7 @@ const DV_CP=[[1,'Tổng công ty'],[2,'HT — Hiền Thủy'],[3,'CT — Chánh 
 const dvCPTen=id=>(DV_CP.find(d=>d[0]===+id)||[])[1]||((dv(id)||{}).ten||'');
 const vb=(t,c)=>`<span class="vb" style="background:var(--${c}-bg);color:var(--${c})">${esc(t)}</span>`;
 const sumBy=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
-function toast(m,ms){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),+ms>100?+ms:2600)}
+function toast(m,ms){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.classList.add('ra');setTimeout(()=>t.remove(),200)},+ms>100?+ms:2600)}
 function opts(list,cur,trong){return (trong!=null?`<option value="">${esc(trong)}</option>`:'')+list.map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(cur??'')?'selected':''}>${esc(x.ten)}</option>`).join('')}
 function optsObj(o,cur){return Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('')}
 // ô tiền: gõ số → tự thêm dấu chấm hàng nghìn
@@ -2112,7 +2145,7 @@ function ganGiu(el){if(!el||el._giu)return;el._giu=1;Object.defineProperty(el,'i
 const giuKey=a=>[a.tagName,a.id||'',a.name||'',a.getAttribute('onchange')||'',a.getAttribute('oninput')||'',a.getAttribute('onclick')||'',a.placeholder||''].join('|');
 async function render(){
   const el=$('#page');if(!el)return;ganGiu(el);
-  const moi=S._trangMoi;S._trangMoi=0;if(moi){giuCuon.tha&&giuCuon.tha();window.scrollTo(0,0);return renderTrang()}
+  const moi=S._trangMoi;S._trangMoi=0;if(moi){giuCuon.tha&&giuCuon.tha();window.scrollTo(0,0);await renderTrang();const p=$('#page');if(p){p.classList.remove('vao-trang');void p.offsetWidth;p.classList.add('vao-trang')}return}   // 28/12: sang trang khác → nội dung hiện dần 0,2 s
   const y=S._yShell!=null?S._yShell:window.scrollY,sc=[...el.querySelectorAll('.scroll')].map(e=>[e.scrollLeft,e.scrollTop]),a=document.activeElement,co=a&&a!==document.body&&el.contains(a);
   const k=co?giuKey(a):null,ki=co?[...el.querySelectorAll(a.tagName)].filter(x=>giuKey(x)===k).indexOf(a):-1,ss=co&&typeof a.selectionStart==='number'?[a.selectionStart,a.selectionEnd]:null;
   S._yShell=null;const mh=Math.max(el.offsetHeight,y+window.innerHeight-el.getBoundingClientRect().top-window.scrollY);
@@ -2201,18 +2234,24 @@ document.addEventListener('change',e=>{if(e.target)e.target._go=0},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target)e.target._go=0},true);
 function modal(html,drawer,va){const o=$('#modal'),h2=e=>((e&&e.querySelector('h2'))||{}).textContent;
   if(va!==0&&o&&o.firstElementChild&&h2(o)!=null){const t=document.createElement('div');t.innerHTML=html;
-    if(h2(t)===h2(o)){o.className='modal'+(drawer?' drawer':'');domVa(o.firstElementChild,t);setTimeout(ganCT,0);nhapMo(o);return o}}
+    if(h2(t)===h2(o)){o.className='modal'+(drawer?' drawer':'')+['vao','doi'].filter(c=>o.classList.contains(c)).map(c=>' '+c).join('');domVa(o.firstElementChild,t);setTimeout(ganCT,0);nhapMo(o);return o}}
   const cu=o&&o.firstElementChild?{h:h2(o),top:o.firstElementChild.scrollTop,sl:[...o.querySelectorAll('.scroll')].map(e=>[e.scrollLeft,e.scrollTop]),
     fi:[...o.querySelectorAll(M_FOC)].indexOf(document.activeElement),nav:_mNav&&Date.now()-_mNav.t<600?_mNav:null}:null;
+  const fa=document.querySelector('.modal.ra:not([data-m2])');if(fa)fa.remove();
   closeModal(1);const m=document.createElement('div');m.className='modal'+(drawer?' drawer':'');m.id='modal';
-  m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal(0,'nen')};document.body.appendChild(m);setTimeout(ganCT,0);nhapMo(m);
+  m.innerHTML=`<div>${html}</div>`;const ak=!o&&!fa?'vao':cu&&cu.h!=null&&cu.h===h2(m)?'':'doi';if(ak)m.classList.add(ak);m.onclick=e=>{if(e.target===m)closeModal(0,'nen')};document.body.appendChild(m);setTimeout(ganCT,0);nhapMo(m);
   if(cu&&cu.h!=null&&cu.h===h2(m)&&_mDown&&cu.nav&&cu.nav.k==='bam'&&cu.nav.nut){const z=cu.nav.nut;
-    document.addEventListener('mouseup',function f(){document.removeEventListener('mouseup',f,true);setTimeout(()=>{if(!m.isConnected)return;const n=[...m.querySelectorAll('[onclick]')].filter(x=>x.getAttribute('onclick')===z.k)[z.i];if(n&&!n.disabled&&n.textContent.trim()===z.t)n.click()},0)},true)}
+    document.addEventListener('mouseup',function f(){document.removeEventListener('mouseup',f,true);setTimeout(()=>{if(!m.isConnected||m.inert)return;const n=[...m.querySelectorAll('[onclick]')].filter(x=>x.getAttribute('onclick')===z.k)[z.i];if(n&&!n.disabled&&n.textContent.trim()===z.t)n.click()},0)},true)}
   if(cu&&cu.h!=null&&cu.h===h2(m)){m.firstElementChild.scrollTop=cu.top;m.querySelectorAll('.scroll').forEach((e,i)=>{const v=cu.sl[i];if(v){e.scrollLeft=v[0];e.scrollTop=v[1]}});
     const F=[...m.querySelectorAll(M_FOC)],n=cu.nav,i=n&&n.k==='bam'?n.i:n&&n.k==='tab'&&cu.fi>=0?cu.fi+(n.lui?-1:1):-1;
     if(i>=0&&F[i])setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!m.contains(a)){F[i].focus({preventScroll:true});if(F[i].select&&F[i].tagName==='INPUT')try{F[i].select()}catch(e){}}},0)}
   return m}
-function closeModal(thay,kieu){const m=$('#modal');nhapDong(kieu);if(S.can_tai_lai&&!thay){location.reload();return}if(m){const c=m.dataset.chi;if(c)S.f.chi_chon=null;m.remove();if(c&&!thay&&S.f.chi_doi){S.f.chi_doi=0;render()}}}   // thay = mở cửa sổ khác đè lên, không tải lại
+function closeModal(thay,kieu){const m=$('#modal');nhapDong(kieu);if(S.can_tai_lai&&!thay){location.reload();return}if(m){const c=m.dataset.chi;if(c)S.f.chi_chon=null;if(thay)m.remove();else raModal(m);if(c&&!thay&&S.f.chi_doi){S.f.chi_doi=0;render()}}}   // thay = mở cửa sổ khác đè lên, không tải lại
+// 28/12/2026 anh "tương tác mượt tí": đóng cửa sổ = mờ / trượt ra 0,2 s. Gỡ id + name NGAY (code sau khi đóng không đọc nhầm ô cũ), khoá bấm (inert);
+// cửa sổ mới mở trong lúc đang mờ thì xoá hẳn cái cũ. Máy bật "giảm chuyển động" → xoá ngay như trước. — Monsieur Claude
+const KT_RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:true};
+function raModal(m){if(!m)return;if(KT_RM.matches){m.remove();return}m.removeAttribute('id');m.querySelectorAll('[id],[name]').forEach(e=>{e.removeAttribute('id');e.removeAttribute('name')});
+  m.inert=true;m.onclick=null;m.classList.remove('vao','doi');m.classList.add('ra');setTimeout(()=>m.remove(),240)}
 // ── GIỮ DỮ LIỆU ĐANG ĐIỀN (22/12/2026, anh: "mấy dữ liệu điền rồi mà lỗi, sau khi fix hiện điền y như vậy, tránh mất công nhập lại") ──
 // Mọi cửa sổ có nút lưu + form đề nghị / đề xuất công khai + PO + lập hoá đơn: vừa gõ vừa giữ bản nháp ngay trên máy (localStorage, theo tài khoản, tối đa 3 ngày, 20 cửa sổ).
 // Bỏ nháp khi: lưu xong · tự bấm Đóng. Giữ nháp khi: lưu lỗi · app lỗi · tải lại trang · lỡ bấm ra ngoài cửa sổ. Mở lại ĐÚNG cửa sổ đó (cùng tiêu đề + cùng nút lưu, có mã phiếu) → tự điền lại.
@@ -6013,8 +6052,8 @@ async function nccTLLuu(ctId){const c=S.cache.ncc_ct,f=$('#ftl'),v=k=>f.querySel
 async function nccTLXoa(ctId){if(!confirm('Xoá tài liệu này? (ẩn khỏi hồ sơ, vẫn còn trong nhật ký)'))return;const c=S.cache.ncc_ct;
   try{await rpc('kt_xoa_chung_tu',{p_id:ctId})}catch(e){return alert(e.message)}toast('Đã xoá tài liệu');dong2();nccMo(c.ncc.id,'hs')}
 // popup chi tiết 1 giao dịch (anh: "phần xổ ra thông tin khi click vào thì làm thành popup") — tab Chi tiết giao dịch · Liên quan
-function modal2(html,w){dong2();const m=document.createElement('div');m.className='modal';m.id='modal2';m.style.zIndex=60;m.innerHTML=`<div style="width:min(${w||600}px,96vw);max-width:${w||600}px">${html}</div>`;m.onclick=e=>{if(e.target===m)dong2()};document.body.appendChild(m);return m}
-function dong2(){const m=$('#modal2');if(m)m.remove()}
+function modal2(html,w){const cu=$('#modal2'),fa=document.querySelector('.modal.ra[data-m2]');if(cu)cu.remove();if(fa)fa.remove();const m=document.createElement('div');m.className='modal '+(cu||fa?'doi':'vao');m.dataset.m2=1;m.id='modal2';m.style.zIndex=60;m.innerHTML=`<div style="width:min(${w||600}px,96vw);max-width:${w||600}px">${html}</div>`;m.onclick=e=>{if(e.target===m)dong2()};document.body.appendChild(m);return m}
+function dong2(){raModal($('#modal2'))}
 // popup chi tiết 1 giao dịch theo ảnh mẫu — Chi tiết phiếu nhập (tổng tiền hàng / giảm giá / tổng giá trị · đã thanh toán / còn phải trả; tab Chi tiết hàng hoá · Thanh toán liên quan)
 // · Chi tiết phiếu chi (số tiền chi · tài khoản · hình thức · trạng thái; tab Phân bổ thanh toán · Thông tin khác)
 async function nccGDMo(i,tab){const L=S.cache.ncc_gd_all||[],x=L[i];if(!x)return;const c=S.cache.ncc_ct,n=c.ncc,g=nccGhi(),pb=c.pb||[];
