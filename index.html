@@ -1367,8 +1367,8 @@ td{padding:10px 12px}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.536';
-const APP_VERSION='28/12/2026 10:36';
+const APP_SO='1.537';
+const APP_VERSION='29/12/2026 14:39';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1460,8 +1460,10 @@ const chiCT=x=>coGhi('chi')||(can('chi_de_nghi')&&x&&x.tao_boi===S.toi.ho_ten);
 // Gọi hàm kt_* kèm phiên đăng nhập. Ô để trống ('') đổi thành null trước khi gửi (hàm SQL ép kiểu ngày / số).
 // 08/12/2026: lệnh GHI (lưu, xoá, đổi, ghép, duyệt…) tăng S.ghiVer → đệm danh sách (Phiếu chi / thu) tự hết hạn, lọc / tab giữa 2 lần ghi không gọi lại máy chủ. — Monsieur Claude
 const GHI_RE=/^kt_(luu|xoa|the_ghi|doi|dat|xac|danh|gan|ghep|tach|huy|lap|chia|them|sua|bill|an_|gui|duyet|nap|thu_hoi|khoa|bo_|chot|tu_|xn_|sao_ke_(nap|sua|xoa|luu)|hh_ma_luu|po_|bg_|tt_nn_|vc_|lo_nk|vay_|pl_dinh_ky_(luu|xoa|chot)|dx_|thue_(luu|don_luu|hd_luu|nhom)|hkd_(luu|chot)|ncc_(gan|tu_gan|dong_bo)|gtgt_tk_)/;
+// 28/12/2026: các lệnh CHỈ ĐỌC trùng mẫu tên lệnh ghi (vd kt_danh_muc trúng "danh") → trước đây mỗi lần gọi là xoá hết đệm, bấm lọc phải tải lại từ máy chủ. — Monsieur Claude
+const CHI_DOC=/^kt_(danh_muc|doi_soat|doi_soat_gd|chia_luong_ty_le|po_ds|po_gia_nhap|tt_nn_ds|dx_ds|vc_ds|vc_goi_y|bg_ds|lo_nk_ct|lo_nk_tim_chi|lo_nk_kk_ds|lo_nk_kk_tra)$/,laGhi=fn=>GHI_RE.test(fn)&&!CHI_DOC.test(fn);
 const demKy=k=>S.tu+'|'+S.den+'|'+(S.ghiVer||0)+'|'+k,demCon=(k,khoa)=>S.cache[k]&&S.cache[k+'_k']===khoa&&Date.now()-(S.cache[k+'_t']||0)<12e4;   // đệm 2 phút
-async function rpc(fn,args={},khongPhien){if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1;if(NHAP.dien&&NHAP_GHI.test(fn))throw new Error('Đang điền lại dữ liệu');try{const r=await rpc0(fn,args,khongPhien);nhapKq(fn,1);return r}catch(e){nhapKq(fn,0);throw e}finally{if(GHI_RE.test(fn))S.ghiVer=(S.ghiVer||0)+1}}
+async function rpc(fn,args={},khongPhien){if(laGhi(fn))S.ghiVer=(S.ghiVer||0)+1;if(NHAP.dien&&NHAP_GHI.test(fn))throw new Error('Đang điền lại dữ liệu');try{const r=await rpc0(fn,args,khongPhien);nhapKq(fn,1);return r}catch(e){nhapKq(fn,0);throw e}finally{if(laGhi(fn))S.ghiVer=(S.ghiVer||0)+1}}
 // 28/12/2026: máy chủ dùng chung (gói nhỏ) sập khi nhiều lệnh đọc nặng tới cùng lúc → mỗi trình duyệt tối đa 4 lệnh ĐỌC chạy song song, còn lại xếp hàng; lệnh GHI không xếp hàng. — Monsieur Claude
 const HANG={chay:0,cho:[]},hangVao=()=>HANG.chay<4?(HANG.chay++,Promise.resolve()):new Promise(z=>HANG.cho.push(z)),hangRa=()=>{const z=HANG.cho.shift();if(z)z();else HANG.chay--};
 async function rpc0(fn,args={},khongPhien){
