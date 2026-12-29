@@ -2,7 +2,14 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b2a43">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kế toán">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Kế Toán</title>
@@ -1356,6 +1363,12 @@ td{padding:10px 12px}
   input,select,textarea{transition:border-color .15s,box-shadow .15s}
   .vc-card{transition:opacity .15s,border-color .15s,box-shadow .15s}
 }
+/* 29/12/2026 app cài trên điện thoại: thanh Cài app, màn mất mạng, chừa tai thỏ / vạch dưới iPhone — Monsieur Claude */
+#cai-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:22;display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 6px 8px 14px;box-shadow:0 8px 26px rgba(0,0,0,.22);font-size:15px;font-weight:600}
+#cai-bar span{flex:1;min-width:0}#cai-bar button{height:44px;border:0;cursor:pointer;font:inherit}.cai-n{background:var(--accent);color:#fff;border-radius:9px;padding:0 16px}.cai-x{background:none;color:var(--muted);width:44px}
+.cai-b{margin:6px 0 18px;padding-left:22px;font-size:16px;line-height:1.75}
+.mat-mang{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}.mat-mang b{font-size:17px}.mat-mang span{color:var(--muted);max-width:420px}.mat-mang .btn{min-width:200px;min-height:44px}
+@media (max-width:900px){.hd{padding-top:calc(8px + env(safe-area-inset-top))}.sb{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.gt{padding-top:env(safe-area-inset-top)}}
 </style>
 </head>
 <body>
@@ -1367,8 +1380,8 @@ td{padding:10px 12px}
 // Khoá công khai (anon) chỉ gọi được các hàm kt_* — hàm tự kiểm MÃ TRUY CẬP rồi mới trả dữ liệu
 // (xem supabase-schema-kt.sql). Bảng kt_* không cho đọc thẳng. KHÔNG đặt khoá quản trị ở đây.
 // số phiên bản tăng 1 mỗi lần cập nhật app (scripts/dong-dau.js) + giờ đẩy lên
-const APP_SO='1.537';
-const APP_VERSION='29/12/2026 14:39';
+const APP_SO='1.538';
+const APP_VERSION='29/12/2026 16:54';
 const SB_URL='https://bcrpxfvvjsjpvbksqzls.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 // Mốc dữ liệu (09/10/2026, anh: xử lý cả năm 2026): Kiot + tiền vào (thu Kiot) + tiền ra (chi) từ 01/01; điều chuyển từ 01/05 —
@@ -1504,9 +1517,24 @@ async function rpc0(fn,args={},khongPhien){
 // Link thẳng: #de-nghi = mở phần phiếu · #phieu=<mã> = người gửi xem trạng thái phiếu. Máy đã gửi nhớ 20 phiếu gần nhất (chỉ trên máy đó).
 const DN={dm:null,files:[],gui:false};
 const dnDa=()=>{try{return JSON.parse(localStorage.getItem('kt_dn_ds')||'[]')}catch(e){return []}};
-function renderGate(err){
+// ── CÀI APP RA MÀN HÌNH CHÍNH (29/12/2026) — chỉ điện thoại, đã đăng nhập, chưa mở từ app đã cài; máy tính không hiện gì. Mẫu: app Vận hành đơn. — Monsieur Claude
+let hopCai=null;
+const laDT=/Android.*Mobile|iPhone|iPod/.test(navigator.userAgent),laIOS=/iPhone|iPod/.test(navigator.userAgent),trongZalo=/Zalo|FBAN|FBAV/.test(navigator.userAgent);
+const daCai=()=>!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,caiDuoc=()=>laDT&&!daCai();
+function veCai(){let an='';try{an=localStorage.getItem('kt_an_cai')}catch(e){}
+  const c=$('#cai-bar'),on=caiDuoc()&&!!S.toi&&!xnDoc()&&!an&&(hopCai||laIOS||trongZalo);if(!on){if(c)c.remove();return}if(c)return;
+  const d=document.createElement('div');d.id='cai-bar';d.innerHTML='<span>Đưa app ra màn hình chính</span><button class="cai-n" onclick="caiApp()">Cài app</button><button class="cai-x" aria-label="Ẩn" onclick="anCai()">✕</button>';document.body.appendChild(d)}
+function anCai(){try{localStorage.setItem('kt_an_cai','1')}catch(e){}veCai();toast('Cần cài lại: bấm hình tên mình ở góc trên')}
+async function caiApp(){if(hopCai){const h=hopCai;hopCai=null;h.prompt();await h.userChoice.catch(()=>null);return veCai()}
+  const b=trongZalo?['Bấm nút ⋯ hoặc ⋮ ở góc trên',laIOS?'Chọn mở bằng Safari':'Chọn mở bằng Chrome','Đăng nhập rồi bấm lại Cài app']
+    :laIOS?['Bấm nút Chia sẻ (ô vuông có mũi tên lên)','Chọn Thêm vào MH chính, rồi bấm Thêm','Mở app từ biểu tượng mới, đăng nhập lại 1 lần']:['Bấm nút ⋮ của Chrome','Chọn Thêm vào màn hình chính'];
+  modal('<h2>Cài app</h2><ol class="cai-b">'+b.map(x=>'<li>'+x+'</li>').join('')+'</ol><button class="btn pri" style="width:100%" onclick="closeModal()">Đã hiểu</button>')}
+if(laDT){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();hopCai=e;veCai()});window.addEventListener('appinstalled',()=>{hopCai=null;try{localStorage.setItem('kt_an_cai','1')}catch(e){}veCai()});
+  // khung app lưu trên máy (sw.js) chỉ bật cho điện thoại — máy tính chạy y như cũ
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function renderGate(err){veCai();
   const h=location.hash;let tab=/^#(de-nghi|phieu=|de-xuat-mua|dx=)/.test(h)?'phieu':err?'dang_nhap':null;
-  if(!tab){try{tab=localStorage.getItem('kt_gate')}catch(e){}tab=tab==='dang_nhap'?'dang_nhap':'phieu'}
+  if(!tab){try{tab=localStorage.getItem('kt_gate')}catch(e){}tab=tab==='dang_nhap'||(!tab&&daCai())?'dang_nhap':'phieu'}
   if(innerWidth>=1000){   // 15/10: 2 bên — trái phiếu đề xuất, phải đăng nhập
     $('#app').innerHTML=`<div class="gt gt2"><div class="gt-brand"><div><b>TÂN HƯNG THỊNH</b><span>KẾ TOÁN QUẢN TRỊ</span></div></div>
       <div class="gt2-cot"><div class="gt-body" id="gt-body"></div><div class="gt-body gate" id="gt-login"></div></div></div>`;
@@ -1519,7 +1547,6 @@ function renderGate(err){
 function dnLoginHTML(err){return `<h1>Đăng nhập</h1><div class="muted" style="font-size:12px;margin:-6px 0 12px">Dành cho kế toán, giám đốc, quản lý</div>
     <input id="tk" placeholder="Tài khoản" autocomplete="username" autocapitalize="none" style="width:100%;margin-bottom:10px;padding:9px 12px">
     <input type="password" id="mk" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-    <label style="display:flex;gap:7px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:10px"><input type="checkbox" id="nho"> Ghi nhớ đăng nhập trên máy này (30 ngày)</label>
     <div class="err" id="err">${esc(err||'')}</div>
     <button class="btn pri" style="width:100%" onclick="login()">Đăng nhập</button>
     <div class="hh-tra"><div class="hh-tra-h">Tra cứu hoa hồng</div><div class="muted" style="font-size:12px;margin:0 0 10px">Dành cho nhân sự — nhập mã riêng kế toán cấp</div>
@@ -1528,7 +1555,7 @@ function gateTab(t,err){
   if($('#gt-login')){if(t==='phieu')dnMo();return}   // màn 2 bên: không có tab
   try{localStorage.setItem('kt_gate',t)}catch(e){}
   $$('.gt-tabs button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(t==='phieu')));
-  const b=$('#gt-body');
+  let b=$('#gt-body');{const m=b.cloneNode(false);b.replaceWith(m);b=m}   // 29/12: khung mới → phiếu đang tải dở (mạng chậm) không đè lên ô đăng nhập. — Monsieur Claude
   if(t==='dang_nhap'){if(/^#(de-nghi|phieu=|de-xuat-mua|dx=)/.test(location.hash))history.replaceState(null,'',location.pathname);
     b.className='gt-body gate';b.innerHTML=dnLoginHTML(err);
     setTimeout(()=>$('#tk')&&$('#tk').focus(),50);return}
@@ -1564,7 +1591,7 @@ function dxLoai(k){dxDoc();DX.loai=k;dxForm()}
 // "file ảnh khác tuỳ chọn để làm gì?" → bỏ (ảnh mẫu đã gắn từng dòng). NCC do người mua hàng chọn — app gợi ý theo phiếu nhập Kiot gần nhất của mã. — Monsieur Claude
 const DX_TEN={bo_sung:'Bổ sung cửa hàng',khach_dat:'Đơn hàng khách đặt',trung_bay:'Cửa hàng đặt trưng bày'};
 async function dxForm(){const b=$('#gt-body');if(!b)return;
-  if(!DN.dm){b.innerHTML='<div class="empty">Đang tải...</div>';try{DN.dm=await rpc('kt_dm_de_nghi',{},true)}catch(e){b.innerHTML=`<div class="empty neg">${esc(e.message)}</div>`;return}}
+  if(!DN.dm){b.innerHTML='<div class="empty">Đang tải...</div>';try{DN.dm=await rpc('kt_dm_de_nghi',{},true)}catch(e){b.innerHTML=`<div class="empty neg">${esc(e.message)}</div>`;return}if(!b.isConnected)return}
   if(!S.toi&&location.hash!=='#de-xuat-mua')history.replaceState(null,'',location.pathname+'#de-xuat-mua');
   if(!DX.dong.some(x=>Object.keys(x).length)&&!Object.keys(DX.v||{}).length){const c=nhapDoc().dx;if(c){DX.loai=c.loai;DX.v=c.v||{};DX.dong=(c.dong||[]).length?c.dong:[{}];toast('Đã điền lại đơn đang nhập dở',4000)}}
   if(!['khach_dat','trung_bay'].includes(DX.loai))DX.loai='khach_dat';{const g2=document.querySelector('.gt.gt2');if(g2)g2.classList.add('gt-rong')}   // bảng hàng cần chỗ rộng
@@ -1688,7 +1715,7 @@ async function dxTheoDoi(){const b=$('#gt-body');if(!b)return;b.innerHTML='<div 
       <td class="ten">${esc(x.khach||'')}</td><td class="nw">${dxBuocMini(x.buoc,x.loai==='khach_dat',x.tt==='tu_choi')}</td><td class="nw">${x.ve.length?x.ve.map(fmtD).join(', '):x.nk?'<span class="muted">chưa có</span>':'<span class="muted">—</span>'}${x.gui.length?`<div class="muted" style="font-size:11px">NCC gửi từ kho ${x.gui.map(fmtD).join(', ')}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="m-empty">Chưa có đơn nào</td></tr>'}</table></div>`}
 async function dnForm(){
   const b=$('#gt-body');if(!b)return;if(!S.toi&&/^#(de-xuat-mua|dx=)/.test(location.hash))history.replaceState(null,'',location.pathname+'#de-nghi');
-  if(!DN.dm){b.innerHTML='<div class="empty">Đang tải...</div>';try{DN.dm=await rpc('kt_dm_de_nghi',{},true)}catch(e){b.innerHTML=`<div class="empty neg">${esc(e.message)}</div>`;return}}
+  if(!DN.dm){b.innerHTML='<div class="empty">Đang tải...</div>';try{DN.dm=await rpc('kt_dm_de_nghi',{},true)}catch(e){b.innerHTML=`<div class="empty neg">${esc(e.message)}</div>`;return}if(!b.isConnected)return}
   DN.files=[];let ten='';try{ten=localStorage.getItem('kt_dn_ten')||''}catch(e){}if(S.toi&&S.toi.ho_ten)ten=S.toi.ho_ten;
   {const g2=document.querySelector('.gt.gt2');if(g2)g2.classList.remove('gt-rong')}
   const da=dnDa().slice(0,5),h=homNay();
@@ -1873,18 +1900,21 @@ async function dnHuy(ma){const ly=prompt('Huỷ phiếu này để làm lại? G
 async function dnBoSung(ma,list){DN.files=[];dnThemFile(list);DN.gui=true;dnVeFile();const loi=await dnTaiFile(ma,DN.files,i=>'dn-tt-'+i);DN.gui=false;
   if(loi.length)alert('Chưa tải được: '+loi.join('; '));setTimeout(()=>dnXem(ma),1200)}
 async function login(){
-  const tk=$('#tk').value.trim(),mk=$('#mk').value,nho=$('#nho').checked;if(!tk||!mk)return;
+  const tk=$('#tk').value.trim(),mk=$('#mk').value;if(!tk||!mk)return;
   $('#err').textContent='Đang kiểm tra...';
-  try{const r=await rpc('kt_dang_nhap',{p_tk:tk,p_mk:mk,p_nho:nho},true);
+  try{const r=await rpc('kt_dang_nhap',{p_tk:tk,p_mk:mk,p_nho:true},true);
     if(r.loi)return renderGate(r.loi);
-    S.phien=r.phien;try{(nho?localStorage:sessionStorage).setItem('kt_phien',r.phien)}catch(e){}
-    await boot();
-  }catch(e){S.phien=null;renderGate(e.message)}
+    // 29/12/2026 anh: "đăng nhập để full đi trừ khi logout, cả đt lẫn mt" — giữ trên máy tới khi bấm Đăng xuất (bỏ ô Ghi nhớ 30 ngày). — Monsieur Claude
+    S.phien=r.phien;try{localStorage.setItem('kt_phien',r.phien);sessionStorage.removeItem('kt_phien')}catch(e){}
+  }catch(e){S.phien=null;return renderGate(e.message)}
+  try{await boot()}catch(e){if(S.phien)matKetNoi(e.message)}
 }
 function lock(hetHan){if(xnDoc())return thoatXemNhu();if(!hetHan){const o=nhapDoc();Object.keys(o).forEach(k=>{if(!o[k].loi)delete o[k]});nhapCat(o)}const p=S.phien;if(p&&!hetHan)rpc('kt_bao_danh',{p_phien:p,p_ma:dxMa(),p_roi:true},true).catch(()=>{});S.phien=null;S.toi=null;S.cache={};
-  try{localStorage.removeItem('kt_phien');sessionStorage.removeItem('kt_phien')}catch(e){}
+  try{if(!hetHan||localStorage.getItem('kt_phien')===p)localStorage.removeItem('kt_phien');sessionStorage.removeItem('kt_phien')}catch(e){}   // tab cũ hết phiên không xoá lần đăng nhập mới của tab khác
   if(p&&!hetHan)rpc('kt_dang_xuat',{p_phien:p},true).catch(()=>{});
   renderGate(hetHan?'Phiên đăng nhập hết hạn — đăng nhập lại':'')}
+// Còn phiên mà không tải được (mất mạng, máy chủ bận) → KHÔNG đẩy về màn đăng nhập, chỉ báo + Thử lại. — Monsieur Claude 29/12/2026
+function matKetNoi(l){$('#app').innerHTML=`<div class="mat-mang"><b>Chưa kết nối được</b><span>${esc(navigator.onLine===false?'Máy đang mất mạng':l||'')}</span><button class="btn pri" onclick="location.reload()">Thử lại</button><button class="btn" onclick="lock()">Đăng xuất</button></div>`}
 async function boot(){
   $('#app').innerHTML='<div class="empty">Đang tải...</div>';
   const [dm,gy,ch]=await Promise.all([rpc('kt_danh_muc'),rpc('kt_goi_y'),rpc('kt_dem_cau_hoi').catch(()=>0)]);S.cauHoi=ch;
@@ -2153,9 +2183,9 @@ function shell(){if(!S._trangMoi)S._yShell=window.scrollY;   // 08/12: đổi k�
       <div class="hd-r">${dxHtml()}<select class="hd-ky" onchange="chonKy(this.value)">${optKy()}</select>${kyTuy()}
         ${csHtml()}
         ${xnHtml()}${chatNut()}${chuongHtml()}<div class="tb-dd"><div class="hd-u" onclick="event.stopPropagation();const d=this.parentNode,o=d.classList.contains('open');document.querySelectorAll('.tb-dd.open').forEach(x=>x.classList.remove('open'));if(!o)d.classList.add('open')"><span class="av">${esc(av)}</span><div class="nm"><b>${esc(ten)}</b><span>${esc(vt)}</span></div><span class="cv">▾</span></div>
-          <div class="tb-menu-dd"><div class="dd-i" onclick="doiGiaoDien()">◐ Giao diện sáng / tối</div><div class="dd-i" onclick="thuAmBao()">▶ Thử âm báo</div>${coXem('cd_doi_mk')?`<div class="dd-i" onclick="go('cd_doi_mk')">Đổi mật khẩu</div>`:''}<div class="dd-i" onclick="baoLoi('chung',0,'')">${IC_LOI} Báo lỗi</div><div class="dd-i" onclick="lock()">Đăng xuất</div></div></div></div></header>
+          <div class="tb-menu-dd"><div class="dd-i" onclick="doiGiaoDien()">◐ Giao diện sáng / tối</div><div class="dd-i" onclick="thuAmBao()">▶ Thử âm báo</div>${coXem('cd_doi_mk')?`<div class="dd-i" onclick="go('cd_doi_mk')">Đổi mật khẩu</div>`:''}<div class="dd-i" onclick="baoLoi('chung',0,'')">${IC_LOI} Báo lỗi</div>${caiDuoc()?'<div class="dd-i" onclick="caiApp()">Cài app ra màn hình chính</div>':''}<div class="dd-i" onclick="lock()">Đăng xuất</div></div></div></div></header>
       <div class="wrap" id="page"></div></main></div>`;
-  document.body.classList.remove('sb-mo');veDX();
+  document.body.classList.remove('sb-mo');veDX();veCai();
   render();
 }
 // 08/12/2026 kế toán + anh: "bấm / gõ vào cứ bị nhảy màn hình, khó chịu" — vẽ lại CÙNG trang (lọc, tìm, tab, kỳ, lưu xong…) giữ nguyên chỗ đang xem:
@@ -11572,8 +11602,8 @@ async function xuSaoKe(tu,den){const ds=(await rpc('kt_sao_ke_ds')).filter(x=>x.
 try{const th=localStorage.getItem('kt_theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
 (async()=>{const skTok=(location.hash.match(/^#sao-ke=([0-9a-f]{30,64})$/)||[])[1];if(skTok)return skCongKhai(skTok);
   const dcTok=(location.hash.match(/^#doi-chieu=([0-9a-f]{30,64})$/)||[])[1];if(dcTok)return dc3CongKhai(dcTok);
-  let p=null;try{p=sessionStorage.getItem('kt_phien')||localStorage.getItem('kt_phien')}catch(e){}
-  if(!p)return renderGate();S.phien=p;try{await boot()}catch(e){if(S.phien)renderGate(e.message)}})();
+  let p=null;try{p=sessionStorage.getItem('kt_phien');if(p&&!xnDoc()){localStorage.setItem('kt_phien',p);sessionStorage.removeItem('kt_phien')}p=p||localStorage.getItem('kt_phien')}catch(e){}   // phiên cũ chỉ giữ theo tab → chuyển sang giữ luôn
+  if(!p)return renderGate();S.phien=p;try{await boot()}catch(e){if(S.phien)matKetNoi(e.message)}})();
 document.addEventListener('click',()=>{const d=$('.tb-dd.open');if(d)d.classList.remove('open')});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(PAGES[h]&&h!==S.page&&S.toi){S._trangMoi=1;S.page=h;shell()}});
 
